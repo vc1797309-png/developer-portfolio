@@ -47,7 +47,7 @@
   --pricing-surface: #f1f5f9;
   --text: #0f172a;
   --body: #475569;
-  --label: #64748b;
+  --label: #526174;
   --line: #dce3ec;
   --soft-line: #e6ebf1;
   --blue: #2563eb;
@@ -205,7 +205,7 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.hero-employment-note { margin: 12px 0 0; color: #64748b; font: 12px/1.6 var(--mono); }
+.hero-employment-note { margin: 12px 0 0; color: var(--label); font: 12px/1.6 var(--mono); }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 27px; }
 .button {
   display: inline-flex;
