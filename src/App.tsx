@@ -46,6 +46,8 @@ type Project = {
   visual: 'literacy' | 'woodcraft' | 'mobile' | 'api' | 'health' | 'blueprint' | 'courier';
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   state: string;
   url?: string;
 };
@@ -67,6 +69,8 @@ const projects: Project[] = [
     visual: 'literacy',
     image: `${import.meta.env.BASE_URL}computer-literacy.jpg`,
     imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
+    imageWidth: 1200,
+    imageHeight: 850,
     state: 'Опубликован на Netlify',
     url: 'https://ponyatny-computer.netlify.app/',
   },
@@ -82,6 +86,8 @@ const projects: Project[] = [
     visual: 'woodcraft',
     image: `${import.meta.env.BASE_URL}woodcraft-school.jpg`,
     imageAlt: 'Скриншот сайта «Столярная мастерская» с учебными материалами',
+    imageWidth: 1200,
+    imageHeight: 850,
     state: 'Опубликован на Netlify',
     url: 'https://stolyarnaya-masterskaya.netlify.app/',
   },
@@ -97,6 +103,8 @@ const projects: Project[] = [
     visual: 'health',
     image: `${import.meta.env.BASE_URL}health-guide.webp`,
     imageAlt: 'Скриншот главной страницы сайта «Здоровье в ритме природы» с лесным фоном и заголовком',
+    imageWidth: 960,
+    imageHeight: 667,
     state: 'Скриншот опубликованного сайта',
     url: 'https://zdorov-snowy.vercel.app/',
   },
@@ -112,6 +120,8 @@ const projects: Project[] = [
     visual: 'blueprint',
     image: `${import.meta.env.BASE_URL}chisty-chertozh.webp`,
     imageAlt: 'Скриншот главной страницы «Чистый чертёж» с каталогом проектов, калькуляторами и базой знаний',
+    imageWidth: 960,
+    imageHeight: 667,
     state: 'Скриншот опубликованного сайта',
     url: 'https://chisty-chertozh-wood-hayp.bolt.host/',
   },
@@ -127,6 +137,8 @@ const projects: Project[] = [
     visual: 'courier',
     image: `${import.meta.env.BASE_URL}courier-guide.webp`,
     imageAlt: 'Скриншот главной страницы «Основы работы курьером» с иллюстрацией форматов доставки и маршрутом новичка',
+    imageWidth: 960,
+    imageHeight: 667,
     state: 'Скриншот опубликованного сайта',
     url: 'https://app-01a220a2-8943-7cb2-ab3d-ceea1fcb13a0-storage.website.yandexcloud.net/',
   },
@@ -137,6 +149,14 @@ const businessConcepts = [
   { id: 'auto-service', image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp` },
   { id: 'coffee-shop', image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp` },
 ];
+
+const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
+const conceptImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
+
+function getResponsiveWebpSrcSet(image: string, originalWidth: number) {
+  const webpImage = image.replace(/\.jpe?g$/i, '.webp');
+  return `${webpImage.replace(/\.webp$/i, '-768.webp')} 768w, ${webpImage} ${originalWidth}w`;
+}
 
 const projectFilters = [
   { id: 'all', kind: 'all' },
@@ -184,15 +204,21 @@ function formatPrice(price: number, language: Language) {
 function ProjectVisual({ project, language }: { project: Project; language: Language }) {
   const text = portfolioCopy[language].visuals;
   if (project.image && project.imageAlt) {
+    const imageWidth = project.imageWidth ?? 1200;
+    const imageHeight = project.imageHeight ?? 850;
     return (
       <div className={`case-visual case-image case-image-${project.visual}`}>
         <picture>
-          <source type="image/webp" srcSet={project.image.replace(/\.jpg$/i, '.webp')} />
+          <source
+            type="image/webp"
+            srcSet={getResponsiveWebpSrcSet(project.image, imageWidth)}
+            sizes={projectImageSizes}
+          />
           <img
             src={project.image}
             alt={project.imageAlt}
-            width="1200"
-            height="850"
+            width={imageWidth}
+            height={imageHeight}
             loading="lazy"
             decoding="async"
           />
@@ -435,6 +461,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <div className="hero-showcase reveal">
               <img
                 src={`${import.meta.env.BASE_URL}computer-literacy.webp`}
+                  srcSet={getResponsiveWebpSrcSet(`${import.meta.env.BASE_URL}computer-literacy.webp`, 1200)}
+                  sizes="(max-width: 900px) calc(100vw - 32px), 50vw"
                 alt={t.hero.screenshotAlt}
                 width="1200"
                 height="850"
@@ -527,6 +555,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   <img
                     className="concept-screenshot"
                     src={image}
+                    srcSet={getResponsiveWebpSrcSet(image, 1440)}
+                    sizes={conceptImageSizes}
                     alt={imageAlt}
                     width="1440"
                     height="900"
