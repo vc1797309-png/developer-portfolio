@@ -768,6 +768,24 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
         <div className="container footer-inner">
           <a className="footer-brand" href="#top"><span className="brand-mark"><Braces size={15} /></span><span>{t.footer.brand}</span></a>
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a
+            className="footer-metrika"
+            href="https://metrika.yandex.ru/stat/?id=115049685&amp;from=informer"
+            target="_blank"
+            rel="nofollow noopener noreferrer"
+            aria-label={language === 'en' ? 'Open Yandex Metrica statistics' : 'Открыть статистику Яндекс.Метрики'}
+          >
+            <img
+              src="https://metrika-informer.com/informer/115049685/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
+              alt={language === 'en' ? 'Yandex Metrica' : 'Яндекс.Метрика'}
+              title={language === 'en'
+                ? "Yandex Metrica: today's pageviews, visits and unique visitors"
+                : 'Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)'}
+              className="footer-metrika-image"
+              data-cid="115049685"
+              data-lang={language}
+            />
+          </a>
           <span className="footer-note">{t.footer.note}</span>
           <a className="back-top" href="#top" aria-label={t.footer.backTopAria}>{t.footer.backTop} <ArrowUp size={14} /></a>
         </div>
