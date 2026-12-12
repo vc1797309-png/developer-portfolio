@@ -155,7 +155,7 @@ const conceptImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 11
 
 function getResponsiveWebpSrcSet(image: string, originalWidth: number) {
   const webpImage = image.replace(/\.jpe?g$/i, '.webp');
-  return `${webpImage.replace(/\.webp$/i, '-480.webp')} 480w, ${webpImage.replace(/\.webp$/i, '-768.webp')} 768w, ${webpImage} ${originalWidth}w`;
+  return `${webpImage.replace(/\.webp$/i, '-400.webp')} 400w, ${webpImage.replace(/\.webp$/i, '-768.webp')} 768w, ${webpImage} ${originalWidth}w`;
 }
 
 const projectFilters = [
