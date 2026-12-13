@@ -188,6 +188,15 @@ export type PortfolioCopy = {
   };
 };
 
+function projectNoun(count: number) {
+  const lastTwo = Math.abs(count) % 100;
+  const last = Math.abs(count) % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return 'проектов';
+  if (last === 1) return 'проект';
+  if (last >= 2 && last <= 4) return 'проекта';
+  return 'проектов';
+}
+
 export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
@@ -232,8 +241,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'html-css': 'HTML / CSS',
         javascript: 'JavaScript',
       },
-      allCount: (count) => `Показаны все ${count === 1 ? 'проект' : count >= 2 && count <= 4 ? 'проекта' : 'проектов'}`,
-      foundCount: (count) => `Найдено ${count === 1 ? 'проект' : count >= 2 && count <= 4 ? 'проекта' : 'проектов'}`,
+      allCount: (count) => count === 1 ? 'Показан 1 проект' : `Показаны все ${count} ${projectNoun(count)}`,
+      foundCount: (count) => `Найдено ${count} ${projectNoun(count)}`,
       screenshotCaption: 'Реальный скриншот проекта',
       openSite: 'Открыть сайт',
       openSiteAria: (title) => `Открыть сайт «${title}» в новой вкладке`,

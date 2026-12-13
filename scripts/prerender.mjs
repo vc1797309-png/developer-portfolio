@@ -11,12 +11,15 @@ const outputPath = path.join(projectRoot, 'dist/public/index.html');
 const sourceSiteBase =
   'https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/';
 const siteOrigin = (
-  process.env.SITE_URL ?? 'https://woodcraft-academy--VladislavB5.replit.app'
+  process.env.SITE_URL ?? 'https://developer-portfolio-229.netlify.app'
 ).replace(/\/+$/, '');
-const basePath = process.env.BASE_PATH ?? '/';
+const basePath = process.env.BASE_PATH;
 
+if (!basePath) {
+  throw new Error('BASE_PATH is required to build the portfolio.');
+}
 
-const siteBase = new URL(basePath.replace(/^\/+/, ''), `${siteOrigin}/`).toString();
+const siteBase = new URL('/', `${siteOrigin}/`).toString();
 const vite = await createServer({
   configFile: path.join(projectRoot, 'vite.config.ts'),
   mode: 'production',
