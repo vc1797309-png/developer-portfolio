@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Bike,
   Braces,
-  Camera,
   Check,
   ChevronRight,
   Leaf,
@@ -146,9 +145,9 @@ const projects: Project[] = [
 ];
 
 const businessConcepts = [
-  { id: 'beauty-salon' },
-  { id: 'auto-service' },
-  { id: 'coffee-shop' },
+  { id: 'beauty-salon', image: `${import.meta.env.BASE_URL}concept-salon-preview.webp` },
+  { id: 'auto-service', image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp` },
+  { id: 'coffee-shop', image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp` },
 ];
 
 const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
@@ -551,17 +550,19 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description }) => (
+              {localizedConcepts.map(({ id, title, description, image }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
-                  <div
-                    className="concept-screenshot-placeholder"
-                    role="img"
-                    aria-label={t.concepts.screenshotPlaceholder}
-                    data-testid={`visual-business-concept-${id}`}
-                  >
-                    <Camera size={25} strokeWidth={1.6} aria-hidden="true" />
-                    <span>{t.concepts.screenshotPlaceholder}</span>
-                  </div>
+                  <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
+                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
+                    <img
+                      src={image}
+                      alt={language === 'ru' ? `Скриншот сайта-концепта «${title}»` : `Screenshot of the ${title} website concept`}
+                      width={1440}
+                      height={900}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                   <div className="business-concept-body">
                     <h3>{title}</h3>
                     <p>{description}</p>
