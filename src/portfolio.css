@@ -703,6 +703,7 @@
 .footer-github:hover { color: var(--text); }
 .footer-metrika { display: inline-flex; width: 88px; height: 31px; flex: 0 0 88px; align-items: center; justify-content: center; }
 .footer-metrika-image { display: block; width: 88px; height: 31px; border: 0; }
+.footer-metrika-fallback { display: inline-flex; width: 88px; height: 31px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 4px; color: var(--label); background: var(--surface); font-size: 10px; text-align: center; }
 .back-top { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; color: #475569; font-size: 13px; text-decoration: none; }
 .back-top:hover { color: var(--blue); }
 .reveal { animation: reveal-in .45s ease both; }

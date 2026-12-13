@@ -316,6 +316,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [language] = useState<Language>(() => initialLanguage ?? detectLanguageFromPath());
   const t = portfolioCopy[language];
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [metrikaImageFailed, setMetrikaImageFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -775,7 +776,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       {t.nav.max} <ArrowUpRight size={15} />
                   </a>
                 </div>
-                  <p className="contact-number">WhatsApp / MAX: {contactPhone}</p>
+                  <p className="contact-number">{language === 'en' ? 'WhatsApp / phone:' : 'WhatsApp / телефон:'} {contactPhone}</p>
                   <a className="contact-email" href="mailto:vc1797309@gmail.com" data-testid="link-contact-email">{t.contact.email} <ArrowUpRight size={13} /></a>
                   <p className="contact-honesty">{t.contact.honesty}</p>
               </div>
@@ -805,16 +806,23 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             rel="nofollow noopener noreferrer"
             aria-label={language === 'en' ? 'Open Yandex Metrica statistics' : 'Открыть статистику Яндекс.Метрики'}
           >
-            <img
-              src="https://metrika-informer.com/informer/115049685/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
-              alt={language === 'en' ? 'Yandex Metrica' : 'Яндекс.Метрика'}
-              title={language === 'en'
-                ? "Yandex Metrica: today's pageviews, visits and unique visitors"
-                : 'Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)'}
-              className="footer-metrika-image"
-              data-cid="115049685"
-              data-lang={language}
-            />
+            {metrikaImageFailed ? (
+              <span className="footer-metrika-fallback" aria-hidden="true">
+                {language === 'en' ? 'Yandex Metrica' : 'Яндекс.Метрика'}
+              </span>
+            ) : (
+              <img
+                src="https://metrika-informer.com/informer/115049685/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
+                alt={language === 'en' ? 'Yandex Metrica' : 'Яндекс.Метрика'}
+                title={language === 'en'
+                  ? "Yandex Metrica: today's pageviews, visits and unique visitors"
+                  : 'Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)'}
+                className="footer-metrika-image"
+                data-cid="115049685"
+                data-lang={language}
+                onError={() => setMetrikaImageFailed(true)}
+              />
+            )}
           </a>
           <span className="footer-note">{t.footer.note}</span>
           <a className="back-top" href="#top" aria-label={t.footer.backTopAria}>{t.footer.backTop} <ArrowUp size={14} /></a>

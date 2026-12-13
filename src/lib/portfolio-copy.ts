@@ -442,7 +442,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     contact: {
       kicker: '06 — КОНТАКТЫ',
       title: 'Обсудим задачу?',
-      intro: 'Напишите в WhatsApp или MAX — отвечу в день обращения. Номер:',
+      intro: 'Напишите в WhatsApp или позвоните — отвечу в день обращения. Номер:',
       maxAria: (phone) => `Позвонить по номеру ${phone}`,
       email: 'Написать на почту',
       honesty: 'Работаю как самозанятый. Выдаю чек. Оплата на карту или по СБП.',
@@ -724,7 +724,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     contact: {
       kicker: '06 — CONTACT',
       title: 'Let’s discuss your project',
-      intro: 'Message me on WhatsApp or MAX — I reply the same day. Phone:',
+      intro: 'Message me on WhatsApp or call — I reply the same day. Phone:',
       maxAria: (phone) => `Call ${phone}`,
       email: 'Send an email',
       honesty: 'Registered as self-employed in Russia. Receipt provided. Payment by card or Faster Payments System.',
