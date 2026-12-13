@@ -92,6 +92,7 @@ export type PortfolioCopy = {
     title: string;
     intro: string;
     cta: string;
+    screenshotPlaceholder: string;
     whatsappMessage: (title: string) => string;
     note: string;
     items: Record<string, { title: string; description: string; imageAlt: string }>;
@@ -104,8 +105,6 @@ export type PortfolioCopy = {
     addOns: string;
     estimateKicker: string;
     estimateHeading: string;
-    selectedHeading: string;
-    selectedAria: string;
     disclaimer: string;
     whatsapp: string;
     selectType: string;
@@ -173,6 +172,7 @@ export type PortfolioCopy = {
       messageTooLong: string;
       messageTooShort: string;
       privacy: string;
+      responseNote: string;
       honeypot: string;
       submit: string;
       sending: string;
@@ -201,8 +201,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
       title: 'Сайты для малого бизнеса в Омске — Владислав Булов',
-      description: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске. Владислав Булов: быстро и с ручной проверкой. Первая консультация бесплатно.',
-      ogDescription: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске. Быстро и с ручной проверкой.',
+      description: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске. Владислав Булов: под ключ, от структуры до хостинга. Первая консультация бесплатно.',
+      ogDescription: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске — под ключ, от структуры до хостинга.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
     theme: { switchToDark: 'Включить тёмную тему', switchToLight: 'Включить светлую тему' },
@@ -223,7 +223,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     hero: {
       eyebrow: 'Владислав Булов · сайты для бизнеса · Омск',
       title: 'Делаю сайты для малого бизнеса в Омске.',
-      titleAccent: 'Быстро, с ручной проверкой.',
+      titleAccent: 'Под ключ — от структуры до хостинга.',
       description: 'Лендинги, сайты-визитки, справочники и каталоги. Отвечаю в день обращения. Первая консультация — бесплатно.',
       employmentNote: 'Работаю как самозанятый: договор, чек, фиксированная цена до старта.',
       screenshotAlt: 'Главная страница проекта «Понятный компьютер»',
@@ -257,7 +257,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           solution: 'Организовал разделы, поиск и фильтрацию материалов; проверил основные сценарии навигации.',
           result: 'Сайт опубликован на Netlify; главная страница и материалы справочника доступны без входа.',
           imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
-          state: 'Опубликован на Netlify',
+          state: 'Скриншот опубликованного сайта',
         },
         '02': {
           title: 'Столярная мастерская',
@@ -267,7 +267,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           solution: 'Связал тематические разделы, уроки, планы проектов, справочник древесины, глоссарий и материалы по безопасности.',
           result: 'Сайт доступен на Netlify и служит источником контента для мобильного приложения.',
           imageAlt: 'Скриншот сайта «Столярная мастерская» с учебными материалами',
-          state: 'Опубликован на Netlify',
+          state: 'Скриншот опубликованного сайта',
         },
         '03': {
           title: 'Здоровье в ритме природы',
@@ -330,6 +330,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'Как будет выглядеть ваш сайт',
       intro: 'Три концепции для малого бизнеса в Омске.',
       cta: 'Хочу такой же',
+      screenshotPlaceholder: 'Скриншот скоро',
       whatsappMessage: (title) => `Здравствуйте! Хочу сайт как в примере ${title}`,
       note: 'Это концепции. Ваш сайт будет с вашими фото, ценами и адресом',
       items: {
@@ -356,11 +357,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Это ориентир. Точную цену назову после короткого обсуждения — бесплатно.',
       siteType: 'Тип сайта',
       addOns: 'Что добавить',
-      estimateKicker: '03 / ВАШ ОРИЕНТИР',
-      estimateHeading: 'Примерная стоимость:',
-      selectedHeading: 'В расчёте',
-      selectedAria: 'Выбранный тип сайта и опции',
-      disclaimer: 'В цену уже входит адаптация под телефон. Финальную стоимость назову после обсуждения.',
+      estimateKicker: '03 / ИТОГ',
+      estimateHeading: 'Примерная стоимость',
+      disclaimer: 'Адаптация под телефон уже в цене. Точную стоимость назову после обсуждения — бесплатно.',
       whatsapp: 'Обсудить в WhatsApp',
       selectType: 'Выберите тип сайта',
       addOptionsHint: 'Добавьте нужные опции — стоимость обновится сразу.',
@@ -425,8 +424,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Вы понимаете, что происходит на каждом этапе и когда ждать результат.',
       steps: [
         { title: 'Уточняю задачу', text: 'Разбираю цель, аудиторию и сценарии, которые должны работать в первую очередь.' },
-        { title: 'Собираю сайт', text: 'Превращаю согласованную структуру в рабочую версию и проверяю основные сценарии.' },
-        { title: 'Проверяю вручную', text: 'Читаю код, исправляю логику, сверяю интерфейс с задачей.', detail: 'Проверяю адаптивность, основные сценарии и отправку заявок до сдачи.' },
+        { title: 'Собираю с AI', text: 'Превращаю согласованную структуру в рабочую версию и проверяю основные сценарии.' },
+        { title: 'Проверяю вручную', text: 'Читаю код, исправляю логику, сверяю интерфейс с задачей.' },
         { title: 'Тестирую и сдаю', text: 'Проверяю адаптивность и основные сценарии, передаю готовый результат.' },
       ],
       caption: 'Сроки: лендинг — 5–7 дней, справочник — 10–14 дней. Точный срок называю после уточнения задачи.',
@@ -466,6 +465,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageTooLong: 'Сообщение должно быть короче 500 символов.',
         messageTooShort: 'Сообщение должно содержать не менее 10 символов.',
         privacy: 'Имя, почта и сообщение передаются через Netlify Forms и доступны владельцу сайта для ответа. Не указывайте чувствительные данные.',
+        responseNote: 'Отвечу в течение дня. Если срочно — напишите в WhatsApp.',
         honeypot: 'Не заполняйте это поле',
         submit: 'Отправить заявку',
         sending: 'Отправляю заявку…',
@@ -483,8 +483,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   en: {
     seo: {
       title: 'Websites for Omsk Small Businesses — Vladislav Bulov',
-      description: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk. Vladislav Bulov builds and manually checks each project. The first consultation is free.',
-      ogDescription: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk, with manual testing and a free first consultation.',
+      description: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk. Vladislav Bulov delivers projects from structure to hosting. The first consultation is free.',
+      ogDescription: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk, delivered from structure to hosting.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
     theme: { switchToDark: 'Switch to dark theme', switchToLight: 'Switch to light theme' },
@@ -505,7 +505,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     hero: {
       eyebrow: 'Vladislav Bulov · websites for small businesses · Omsk',
       title: 'I build websites for small businesses in Omsk.',
-      titleAccent: 'Fast, with manual checks.',
+      titleAccent: 'End-to-end — from structure to hosting.',
       description: 'Landing pages, business websites, guides, and catalogs. I reply the same day. The first consultation is free.',
       employmentNote: 'Registered as self-employed in Russia: written agreement, receipt, and a fixed price before work begins.',
       screenshotAlt: 'Homepage screenshot of Clear Computer Guide, a Russian-language project',
@@ -539,7 +539,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           solution: 'Organized the sections, search, and content filters, then checked the main navigation flows.',
           result: 'Published on Netlify; the homepage and guide materials are available without signing in.',
           imageAlt: 'Screenshot of the Russian-language Clear Computer Guide website and its article catalog',
-          state: 'Published on Netlify',
+          state: 'Screenshot of published website',
         },
         '02': {
           title: 'Woodworking Workshop (Столярная мастерская)',
@@ -549,7 +549,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           solution: 'Connected topic sections, lessons, project plans, a wood guide, a glossary, and safety materials.',
           result: 'Published on Netlify and used as the content source for a companion mobile app.',
           imageAlt: 'Screenshot of the Russian-language Woodworking Workshop learning site',
-          state: 'Published on Netlify',
+          state: 'Screenshot of published website',
         },
         '03': {
           title: 'Health in Nature’s Rhythm (Здоровье в ритме природы)',
@@ -612,6 +612,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'A preview of your future website',
       intro: 'Three website concepts for small businesses in Omsk.',
       cta: 'I want one like this',
+      screenshotPlaceholder: 'Screenshot coming soon',
       whatsappMessage: (title) => `Hello! I’d like a website like the ${title} concept.`,
       note: 'These are portfolio concepts, not active businesses. Your website will use your photos, prices, and address.',
       items: {
@@ -638,11 +639,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'This is a starting estimate. I’ll confirm the price after a short, free discussion.',
       siteType: 'Website type',
       addOns: 'Optional add-ons',
-      estimateKicker: '03 / YOUR ESTIMATE',
-      estimateHeading: 'Estimated starting price:',
-      selectedHeading: 'Included in estimate',
-      selectedAria: 'Selected website type and add-ons',
-      disclaimer: 'Mobile adaptation is included. I’ll confirm the final price after discussing the project.',
+      estimateKicker: '03 / TOTAL',
+      estimateHeading: 'Estimated price',
+      disclaimer: 'Mobile adaptation is included. I’ll confirm the exact price after a free discussion.',
       whatsapp: 'Discuss on WhatsApp',
       selectType: 'Choose a website type',
       addOptionsHint: 'Select any add-ons to update the estimate.',
@@ -707,8 +706,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'You know what is happening at each stage and when to expect a result.',
       steps: [
         { title: 'Clarify the task', text: 'I learn about your goal, audience, and the user flows that matter most.' },
-        { title: 'Build the website', text: 'I turn the agreed structure into a working version and check the main flows.' },
-        { title: 'Review it manually', text: 'I read the code, fix logic issues, and check the interface against the brief.', detail: 'Before handoff, I check mobile layout, key flows, and form submission.' },
+        { title: 'Build with AI', text: 'I turn the agreed structure into a working version and check the main flows.' },
+        { title: 'Review it manually', text: 'I read the code, fix logic issues, and check the interface against the brief.' },
         { title: 'Test and hand off', text: 'I check responsive behavior and key flows, then hand over the finished result.' },
       ],
       caption: 'Typical timing: 5–7 days for a landing page and 10–14 days for a guide or catalog. I confirm the schedule after reviewing the brief.',
@@ -748,6 +747,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageTooLong: 'Message must be fewer than 500 characters.',
         messageTooShort: 'Message must contain at least 10 characters.',
         privacy: 'Your name, email, and message are sent through Netlify Forms and are available to the site owner for a reply. Do not include sensitive information.',
+        responseNote: 'I’ll reply within a day. If it’s urgent, message me on WhatsApp.',
         honeypot: 'Leave this field empty',
         submit: 'Send request',
         sending: 'Sending request…',

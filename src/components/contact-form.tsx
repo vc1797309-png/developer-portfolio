@@ -55,15 +55,18 @@ export default function ContactForm({ language }: { language: Language }) {
   };
 
   return (
-    <Form {...form}>
-      <form
-        className="contact-form ym-hide-content"
-        name="portfolio-contact"
-        method="POST"
-        onSubmit={form.handleSubmit(submitRequest)}
-        noValidate
-        data-testid="form-contact"
-      >
+    <>
+      <Form {...form}>
+        <form
+          className="contact-form ym-hide-content"
+          name="portfolio-contact"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          onSubmit={form.handleSubmit(submitRequest)}
+          noValidate
+          data-testid="form-contact"
+        >
         <input type="hidden" name="form-name" value="portfolio-contact" />
         <input type="hidden" name="subject" value={language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry'} />
         <div className="contact-honeypot" aria-hidden="true">
@@ -183,7 +186,9 @@ export default function ContactForm({ language }: { language: Language }) {
             {copy.error}
           </p>
         )}
-      </form>
-    </Form>
+        </form>
+      </Form>
+      <p className="contact-form-response-note">{copy.responseNote}</p>
+    </>
   );
 }

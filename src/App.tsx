@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Bike,
   Braces,
+  Camera,
   Check,
   ChevronRight,
   Leaf,
@@ -71,7 +72,7 @@ const projects: Project[] = [
     imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
     imageWidth: 1200,
     imageHeight: 850,
-    state: 'Опубликован на Netlify',
+    state: 'Скриншот опубликованного сайта',
     url: 'https://ponyatny-computer.netlify.app/',
   },
   {
@@ -88,7 +89,7 @@ const projects: Project[] = [
     imageAlt: 'Скриншот сайта «Столярная мастерская» с учебными материалами',
     imageWidth: 1200,
     imageHeight: 850,
-    state: 'Опубликован на Netlify',
+    state: 'Скриншот опубликованного сайта',
     url: 'https://stolyarnaya-masterskaya.netlify.app/',
   },
   {
@@ -145,13 +146,12 @@ const projects: Project[] = [
 ];
 
 const businessConcepts = [
-  { id: 'beauty-salon', image: `${import.meta.env.BASE_URL}concept-salon-preview.webp` },
-  { id: 'auto-service', image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp` },
-  { id: 'coffee-shop', image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp` },
+  { id: 'beauty-salon' },
+  { id: 'auto-service' },
+  { id: 'coffee-shop' },
 ];
 
 const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
-const conceptImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
 
 function getResponsiveWebpSrcSet(image: string, originalWidth: number) {
   const webpImage = image.replace(/\.jpe?g$/i, '.webp');
@@ -551,20 +551,17 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image, imageAlt }) => (
+              {localizedConcepts.map(({ id, title, description }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
-                  <img
-                    className="concept-screenshot"
-                    src={image}
-                    srcSet={getResponsiveWebpSrcSet(image, 1440)}
-                    sizes={conceptImageSizes}
-                    alt={imageAlt}
-                    width="1440"
-                    height="900"
-                    loading="lazy"
-                    decoding="async"
+                  <div
+                    className="concept-screenshot-placeholder"
+                    role="img"
+                    aria-label={t.concepts.screenshotPlaceholder}
                     data-testid={`visual-business-concept-${id}`}
-                  />
+                  >
+                    <Camera size={25} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{t.concepts.screenshotPlaceholder}</span>
+                  </div>
                   <div className="business-concept-body">
                     <h3>{title}</h3>
                     <p>{description}</p>
@@ -591,82 +588,80 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <div><p className="section-kicker">{t.calculator.kicker}</p><h2>{t.calculator.title}</h2></div>
               <p className="section-intro">{t.calculator.intro}</p>
             </div>
-            <div className="estimate-layout">
-              <div className="estimate-choices">
-                <fieldset className="estimate-fieldset">
-                  <legend><span>01</span> {t.calculator.siteType}</legend>
-                  <div className="estimate-choice-list">
-                    {localizedSiteTypes.map(({ id, label, price }, index) => (
-                      <label className={`estimate-choice${siteType === id ? ' is-selected' : ''}`} key={label}>
-                        <input
-                          type="radio"
-                          name="estimate-site-type"
-                          value={id}
-                          checked={siteType === id}
-                          onChange={() => setSiteType(id)}
-                          data-testid={`input-estimate-type-${index + 1}`}
-                        />
-                        <span className="choice-radio" aria-hidden="true" />
-                        <span className="choice-label">{label}</span>
-                        <span className="choice-price">{t.calculator.priceFrom} {formatPrice(price, language)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset className="estimate-fieldset">
-                  <legend><span>02</span> {t.calculator.addOns}</legend>
-                  <div className="estimate-choice-list">
-                    {localizedOptions.map(({ id, label, price }, index) => (
-                      <label className={`estimate-choice estimate-checkbox${selectedOptions.includes(id) ? ' is-selected' : ''}`} key={id}>
-                        <input
-                          type="checkbox"
-                          checked={selectedOptions.includes(id)}
-                          onChange={(event) => setSelectedOptions((current) => event.target.checked ? [...current, id] : current.filter((option) => option !== id))}
-                          data-testid={`input-estimate-option-${index + 1}`}
-                        />
-                        <span className="choice-check" aria-hidden="true"><Check size={13} /></span>
-                        <span className="choice-label">{label}</span>
-                        <span className="choice-price">{language === 'ru' ? '+' : '+ '}{formatPrice(price, language)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              </div>
-              <aside className={`estimate-result${selectedSiteType ? ' has-estimate' : ''}`} aria-live="polite">
+            <div className="estimate-card" data-testid="card-estimate">
+              <fieldset className={`estimate-step${siteType ? '' : ' is-active'}`}>
+                <legend><span>01</span> {t.calculator.siteType}</legend>
+                <div className="estimate-choice-list estimate-plan-list">
+                  {localizedSiteTypes.map(({ id, label, price }, index) => (
+                    <label className={`estimate-choice${siteType === id ? ' is-selected' : ''}`} key={id}>
+                      <input
+                        type="radio"
+                        name="estimate-site-type"
+                        value={id}
+                        checked={siteType === id}
+                        onChange={() => setSiteType(id)}
+                        data-testid={`input-estimate-type-${index + 1}`}
+                      />
+                      <span className="choice-radio" aria-hidden="true" />
+                      <span className="choice-label">{label}</span>
+                      <span className="choice-price">{t.calculator.priceFrom} {formatPrice(price, language)}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className={`estimate-step${siteType && selectedOptions.length === 0 ? ' is-active' : ''}`}>
+                <legend><span>02</span> {t.calculator.addOns}</legend>
+                <div className="estimate-choice-list estimate-addon-list">
+                  {localizedOptions.map(({ id, label, price }, index) => (
+                    <label className={`estimate-choice estimate-checkbox${selectedOptions.includes(id) ? ' is-selected' : ''}`} key={id}>
+                      <input
+                        type="checkbox"
+                        checked={selectedOptions.includes(id)}
+                        onChange={(event) => setSelectedOptions((current) => event.target.checked ? [...current, id] : current.filter((option) => option !== id))}
+                        data-testid={`input-estimate-option-${index + 1}`}
+                      />
+                      <span className="choice-check" aria-hidden="true"><Check size={13} /></span>
+                      <span className="choice-label">{label}</span>
+                      <span className="choice-price">{language === 'ru' ? '+' : '+ '}{formatPrice(price, language)}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="estimate-step-hint">{t.calculator.addOptionsHint}</p>
+              </fieldset>
+              <div className={`estimate-step estimate-summary-step${selectedSiteType ? ' is-active' : ''}`} aria-live="polite">
                 <p className="estimate-result-kicker">{t.calculator.estimateKicker}</p>
+                <p className="estimate-total-label">{t.calculator.estimateHeading}</p>
+                <p className="estimate-total" data-testid="text-estimate-total">
+                  {selectedSiteType ? `${t.calculator.priceFrom} ${formatPrice(estimateTotal, language)}` : '—'}
+                </p>
+                <p className="estimate-selection-summary" data-testid="list-estimate-selected">
+                  {selectedSiteType
+                    ? [selectedSiteType.label, ...selectedOptionLabels].join(' · ')
+                    : t.calculator.selectType}
+                </p>
                 {selectedSiteType ? (
-                  <>
-                    <h3>{t.calculator.estimateHeading}</h3>
-                    <p className="estimate-total" data-testid="text-estimate-total">{t.calculator.priceFrom} {formatPrice(estimateTotal, language)}</p>
-                    <div className="estimate-selected" data-testid="list-estimate-selected">
-                      <p className="estimate-selected-heading">{t.calculator.selectedHeading}</p>
-                      <ul className="estimate-selected-list" aria-label={t.calculator.selectedAria}>
-                        <li><Check size={15} aria-hidden="true" /><span>{selectedSiteType.label}</span></li>
-                        {localizedOptions.filter((option) => selectedOptions.includes(option.id)).map((option) => (
-                          <li key={option.id}><Check size={15} aria-hidden="true" /><span>{option.label}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                    <p className="estimate-disclaimer">{t.calculator.disclaimer}</p>
-                    <a
-                      className="button button-primary estimate-cta"
-                      href={estimateWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid="link-estimate-whatsapp"
-                    >
-                      {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                    </a>
-                  </>
+                  <a
+                    className="button button-primary estimate-cta"
+                    href={estimateWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="link-estimate-whatsapp"
+                  >
+                    {t.calculator.whatsapp} <ArrowUpRight size={16} />
+                  </a>
                 ) : (
-                  <>
-                    <h3 data-testid="text-estimate-total">{t.calculator.selectType}</h3>
-                    <p className="estimate-disclaimer">{t.calculator.addOptionsHint}</p>
-                    <span className="button button-primary estimate-cta is-disabled" aria-disabled="true">{t.calculator.whatsapp} <ArrowUpRight size={16} /></span>
-                  </>
+                  <button
+                    className="button button-primary estimate-cta"
+                    type="button"
+                    disabled
+                    data-testid="link-estimate-whatsapp"
+                  >
+                    {t.calculator.whatsapp} <ArrowUpRight size={16} />
+                  </button>
                 )}
-              </aside>
+              </div>
             </div>
+            <p className="estimate-disclaimer">{t.calculator.disclaimer}</p>
           </div>
         </section>
 
