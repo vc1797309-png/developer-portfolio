@@ -57,7 +57,7 @@ export default function ContactForm({ language }: { language: Language }) {
   return (
     <Form {...form}>
       <form
-        className="contact-form"
+        className="contact-form ym-hide-content"
         name="portfolio-contact"
         method="POST"
         onSubmit={form.handleSubmit(submitRequest)}
@@ -86,6 +86,7 @@ export default function ContactForm({ language }: { language: Language }) {
               <FormControl>
                 <input
                   {...field}
+                  className="ym-hide-content ym-disable-keys"
                   required
                   maxLength={80}
                   autoComplete="name"
@@ -115,6 +116,7 @@ export default function ContactForm({ language }: { language: Language }) {
               <FormControl>
                 <input
                   {...field}
+                  className="ym-hide-content ym-disable-keys"
                   required
                   type="email"
                   maxLength={254}
@@ -145,6 +147,7 @@ export default function ContactForm({ language }: { language: Language }) {
               <FormControl>
                 <textarea
                   {...field}
+                  className="ym-hide-content ym-disable-keys"
                   required
                   maxLength={500}
                   rows={4}
