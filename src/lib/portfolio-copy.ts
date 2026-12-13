@@ -218,7 +218,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       about: 'Обо мне',
       contact: 'Контакты',
       whatsapp: 'Написать в WhatsApp',
-      max: 'Написать в MAX',
+      max: 'Позвонить',
     },
     hero: {
       eyebrow: 'Владислав Булов · сайты для бизнеса · Омск',
@@ -500,7 +500,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       about: 'About',
       contact: 'Contact',
       whatsapp: 'Message on WhatsApp',
-      max: 'Message on MAX',
+      max: 'Call',
     },
     hero: {
       eyebrow: 'Vladislav Bulov · websites for small businesses · Omsk',
