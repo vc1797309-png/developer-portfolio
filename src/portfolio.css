@@ -755,7 +755,6 @@
   .nav-whatsapp { display: none; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .business-concept-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .business-concept-card:last-child { grid-column: 1 / -1; }
   .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process-step { min-height: 238px; padding-inline: 15px; }
   .contact-panel { grid-template-columns: minmax(0, 1fr) minmax(230px, .72fr); gap: 28px; }
@@ -802,7 +801,6 @@
   .filter-button { min-height: 48px; padding-inline: 12px; font-size: 13px; }
   .project-grid { grid-template-columns: 1fr; gap: 16px; }
   .business-concept-grid { grid-template-columns: 1fr; gap: 16px; }
-  .business-concept-card:last-child { grid-column: auto; }
   .case-visual { min-height: 190px; }
   .case-image { aspect-ratio: 16 / 10; }
   .project-body { padding: 18px; }

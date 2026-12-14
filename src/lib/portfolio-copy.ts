@@ -328,7 +328,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     concepts: {
       kicker: 'ИДЕИ ДЛЯ ВАШЕГО ДЕЛА',
       title: 'Как будет выглядеть ваш сайт',
-      intro: 'Три концепции для малого бизнеса в Омске.',
+      intro: 'Восемь концепций сайтов для малого бизнеса и локальных проектов в Омске.',
       cta: 'Хочу такой же',
       openSite: 'Открыть сайт',
       whatsappMessage: (title) => `Здравствуйте! Хочу сайт как в примере ${title}`,
@@ -348,6 +348,31 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Кофейня',
           description: 'Розетки, Wi-Fi, завтраки до 12:00 — то, что важно каждый день',
           imageAlt: 'Скриншот первого экрана дизайн-концепта кофейни «Тихое утро»',
+        },
+        barbershop: {
+          title: 'Барбершоп «Бритва и ломбард»',
+          description: 'Тёмный выразительный первый экран, услуги барбершопа и запись на визит.',
+          imageAlt: 'Скриншот концепта барбершопа «Бритва и ломбард» с тёмной фотографией и кнопкой записи',
+        },
+        'stolyarnaya-sloboda': {
+          title: 'Столярная слобода',
+          description: 'Каталог вещей ручной работы, мастера Омска и заказы на изделия.',
+          imageAlt: 'Скриншот концепта «Столярная слобода» с мастерской и изделиями из дерева',
+        },
+        'lyumen-photo-studio': {
+          title: 'Фотостудия «Люмен»',
+          description: 'Атмосферная фотостудия, портфолио и запись на съёмку.',
+          imageAlt: 'Скриншот концепта фотостудии «Люмен» с интерьером студии и предложением записаться на съёмку',
+        },
+        'hlebny-omsk': {
+          title: 'Пекарня «Хлебный Омск»',
+          description: 'Каталог выпечки и тортов, заказ и поиск пекарни в районе.',
+          imageAlt: 'Скриншот концепта пекарни «Хлебный Омск» с хлебом и каталогом выпечки',
+        },
+        'velodvizh-omsk': {
+          title: 'ВелоДвиж Омск',
+          description: 'Каталог велокомпонентов, подбор деталей и запись в сервис.',
+          imageAlt: 'Скриншот концепта «ВелоДвиж Омск» с каталогом велотоваров и записью в сервис',
         },
       },
     },
@@ -603,7 +628,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     concepts: {
       kicker: 'CONCEPTS FOR YOUR BUSINESS',
       title: 'A preview of your future website',
-      intro: 'Three website concepts for small businesses in Omsk.',
+      intro: 'Eight website concepts for small businesses and local projects in Omsk.',
       cta: 'I want one like this',
       openSite: 'Open site',
       whatsappMessage: (title) => `Hello! I’d like a website like the ${title} concept.`,
@@ -623,6 +648,31 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Coffee shop',
           description: 'Power outlets, Wi-Fi, and breakfast until noon — everyday details that matter.',
           imageAlt: 'First-screen screenshot of the Quiet Morning coffee shop website concept',
+        },
+        barbershop: {
+          title: 'Britva i Lombard Barbershop',
+          description: 'A bold dark hero, barbershop services, and a clear booking action.',
+          imageAlt: 'Screenshot of the Britva i Lombard barbershop concept with a dark hero and booking button',
+        },
+        'stolyarnaya-sloboda': {
+          title: 'Stolyarnaya Sloboda',
+          description: 'A catalog of handmade goods, Omsk makers, and custom orders.',
+          imageAlt: 'Screenshot of the Stolyarnaya Sloboda concept with a woodworking shop and handmade goods',
+        },
+        'lyumen-photo-studio': {
+          title: 'Lyumen Photo Studio',
+          description: 'An atmospheric photo studio concept with a portfolio and booking flow.',
+          imageAlt: 'Screenshot of the Lyumen photo studio concept with a studio interior and booking action',
+        },
+        'hlebny-omsk': {
+          title: 'Khlebny Omsk Bakery',
+          description: 'A bakery and cake catalog with ordering and neighborhood locations.',
+          imageAlt: 'Screenshot of the Khlebny Omsk bakery concept showing bread and baked goods',
+        },
+        'velodvizh-omsk': {
+          title: 'Velodvizh Omsk',
+          description: 'A cycling parts catalog, component selection, and repair service booking.',
+          imageAlt: 'Screenshot of the Velodvizh Omsk concept with a cycling products catalog and service booking',
         },
       },
     },

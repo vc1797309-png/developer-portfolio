@@ -160,6 +160,26 @@ const businessConcepts = [
     image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
     url: 'https://omsk-coffee-shop.netlify.app/',
   },
+  {
+    id: 'barbershop',
+    image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
+  },
+  {
+    id: 'stolyarnaya-sloboda',
+    image: `${import.meta.env.BASE_URL}concept-stolyarnaya-sloboda.webp`,
+  },
+  {
+    id: 'lyumen-photo-studio',
+    image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
+  },
+  {
+    id: 'hlebny-omsk',
+    image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
+  },
+  {
+    id: 'velodvizh-omsk',
+    image: `${import.meta.env.BASE_URL}concept-velodvizh-omsk.webp`,
+  },
 ];
 
 const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
@@ -562,13 +582,13 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image, url }) => (
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
                     <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
                     <img
                       src={image}
-                      alt={language === 'ru' ? `Скриншот сайта-концепта «${title}»` : `Screenshot of the ${title} website concept`}
+                      alt={imageAlt}
                       width={1440}
                       height={900}
                       loading="lazy"
@@ -587,15 +607,17 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                     >
                       {t.concepts.cta} <ArrowUpRight size={15} />
                     </a>
-                    <a
-                      className="concept-live-link"
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid={`link-live-concept-${id}`}
-                    >
-                      {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
+                    {url && (
+                      <a
+                        className="concept-live-link"
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`link-live-concept-${id}`}
+                      >
+                        {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </article>
               ))}
