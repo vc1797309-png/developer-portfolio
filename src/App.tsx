@@ -145,9 +145,21 @@ const projects: Project[] = [
 ];
 
 const businessConcepts = [
-  { id: 'beauty-salon', image: `${import.meta.env.BASE_URL}concept-salon-preview.webp` },
-  { id: 'auto-service', image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp` },
-  { id: 'coffee-shop', image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp` },
+  {
+    id: 'beauty-salon',
+    image: `${import.meta.env.BASE_URL}concept-salon-preview.webp`,
+    url: 'https://omsk-beauty-salon.netlify.app/',
+  },
+  {
+    id: 'auto-service',
+    image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp`,
+    url: 'https://omsk-auto-service.netlify.app/',
+  },
+  {
+    id: 'coffee-shop',
+    image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
+    url: 'https://omsk-coffee-shop.netlify.app/',
+  },
 ];
 
 const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
@@ -550,7 +562,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image }) => (
+              {localizedConcepts.map(({ id, title, description, image, url }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
                     <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
@@ -574,6 +586,15 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       data-testid={`link-business-concept-${id}`}
                     >
                       {t.concepts.cta} <ArrowUpRight size={15} />
+                    </a>
+                    <a
+                      className="concept-live-link"
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`link-live-concept-${id}`}
+                    >
+                      {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
                   </div>
                 </article>
