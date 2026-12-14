@@ -149,57 +149,16 @@ const businessConcepts = [
     id: 'beauty-salon',
     image: `${import.meta.env.BASE_URL}concept-salon-preview.webp`,
     url: 'https://omsk-beauty-salon.netlify.app/',
-    imageWidth: 1440,
-    imageHeight: 900,
   },
   {
     id: 'auto-service',
     image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp`,
     url: 'https://omsk-auto-service.netlify.app/',
-    imageWidth: 1440,
-    imageHeight: 900,
   },
   {
     id: 'coffee-shop',
     image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
     url: 'https://omsk-coffee-shop.netlify.app/',
-    imageWidth: 1440,
-    imageHeight: 900,
-  },
-  {
-    id: 'salon-hair',
-    image: `${import.meta.env.BASE_URL}concept-beauty-hair.webp`,
-    imageWidth: 768,
-    imageHeight: 768,
-    status: 'new',
-  },
-  {
-    id: 'salon-nails',
-    image: `${import.meta.env.BASE_URL}concept-beauty-nails.webp`,
-    imageWidth: 768,
-    imageHeight: 768,
-    status: 'new',
-  },
-  {
-    id: 'salon-brows',
-    image: `${import.meta.env.BASE_URL}concept-beauty-brows.webp`,
-    imageWidth: 768,
-    imageHeight: 768,
-    status: 'new',
-  },
-  {
-    id: 'salon-spa',
-    image: `${import.meta.env.BASE_URL}concept-beauty-space.webp`,
-    imageWidth: 768,
-    imageHeight: 768,
-    status: 'new',
-  },
-  {
-    id: 'salon-atelier',
-    image: `${import.meta.env.BASE_URL}concept-beauty-atelier.webp`,
-    imageWidth: 768,
-    imageHeight: 401,
-    status: 'new',
   },
 ];
 
@@ -404,8 +363,6 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     ...concept,
     ...t.concepts.items[concept.id],
   }));
-  const publishedConcepts = localizedConcepts.filter((concept) => !('status' in concept));
-  const additionalBeautyConcepts = localizedConcepts.filter((concept) => 'status' in concept);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -605,15 +562,15 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {publishedConcepts.map(({ id, title, description, image, imageAlt, imageWidth, imageHeight, url }) => (
+              {localizedConcepts.map(({ id, title, description, image, url }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
-                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, imageWidth)} sizes={projectImageSizes} />
+                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
                     <img
                       src={image}
-                      alt={imageAlt}
-                      width={imageWidth}
-                      height={imageHeight}
+                      alt={language === 'ru' ? `Скриншот сайта-концепта «${title}»` : `Screenshot of the ${title} website concept`}
+                      width={1440}
+                      height={900}
                       loading="lazy"
                       decoding="async"
                     />
@@ -642,42 +599,6 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   </div>
                 </article>
               ))}
-            </div>
-            <div className="concept-expansion">
-              <div className="concept-expansion-head">
-                <h3>{t.concepts.moreTitle}</h3>
-                <p>{t.concepts.moreIntro}</p>
-              </div>
-              <div className="business-concept-grid">
-                {additionalBeautyConcepts.map(({ id, title, description, image, imageAlt, imageWidth, imageHeight }) => (
-                  <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
-                    <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
-                      <img
-                        src={image}
-                        alt={imageAlt}
-                        width={imageWidth}
-                        height={imageHeight}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </picture>
-                    <div className="business-concept-body">
-                      <span className="concept-status">{t.concepts.draftLabel}</span>
-                      <h3>{title}</h3>
-                      <p>{description}</p>
-                      <a
-                        className="button button-primary concept-cta"
-                        href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-testid={`link-business-concept-${id}`}
-                      >
-                        {t.concepts.cta} <ArrowUpRight size={15} />
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
             </div>
             <p className="business-concept-note" data-testid="text-business-concept-note">{t.concepts.note}</p>
           </div>
