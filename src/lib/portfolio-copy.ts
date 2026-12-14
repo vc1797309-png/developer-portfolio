@@ -91,6 +91,9 @@ export type PortfolioCopy = {
     kicker: string;
     title: string;
     intro: string;
+    moreTitle: string;
+    moreIntro: string;
+    draftLabel: string;
     cta: string;
     openSite: string;
     whatsappMessage: (title: string) => string;
@@ -328,7 +331,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     concepts: {
       kicker: 'ИДЕИ ДЛЯ ВАШЕГО ДЕЛА',
       title: 'Как будет выглядеть ваш сайт',
-      intro: 'Три концепции для малого бизнеса в Омске.',
+      intro: 'Три концепции для малого бизнеса и пять новых идей для бьюти-сферы.',
+      moreTitle: 'Ещё пять концептов для бьюти-сферы',
+      moreIntro: 'Новые эскизы на основе визуального проекта салона: каждый показывает отдельный формат сайта. Они пока не опубликованы.',
+      draftLabel: 'Новый эскиз · не опубликован',
       cta: 'Хочу такой же',
       openSite: 'Открыть сайт',
       whatsappMessage: (title) => `Здравствуйте! Хочу сайт как в примере ${title}`,
@@ -348,6 +354,31 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Кофейня',
           description: 'Розетки, Wi-Fi, завтраки до 12:00 — то, что важно каждый день',
           imageAlt: 'Скриншот первого экрана дизайн-концепта кофейни «Тихое утро»',
+        },
+        'salon-hair': {
+          title: 'Студия волос',
+          description: 'Концепт для записи на стрижку и окрашивание с отдельной презентацией услуг и образов.',
+          imageAlt: 'Сгенерированный визуальный образ для концепта сайта студии волос',
+        },
+        'salon-nails': {
+          title: 'Ногтевая студия',
+          description: 'Эскиз сайта с акцентом на направления маникюра, палитру и примеры дизайна.',
+          imageAlt: 'Сгенерированный визуальный образ для концепта сайта ногтевой студии',
+        },
+        'salon-brows': {
+          title: 'Студия бровей и ресниц',
+          description: 'Компактная структура: услуги, галерея образов и понятный путь к записи.',
+          imageAlt: 'Сгенерированный визуальный образ для концепта сайта студии бровей и ресниц',
+        },
+        'salon-spa': {
+          title: 'Пространство ухода',
+          description: 'Спокойный сайт-концепт, где визуальная атмосфера помогает выбрать направление ухода.',
+          imageAlt: 'Сгенерированный интерьер для концепта сайта пространства ухода',
+        },
+        'salon-atelier': {
+          title: 'Ателье красоты',
+          description: 'Многонаправленный формат с отдельными разделами для волос, ногтей и оформления взгляда.',
+          imageAlt: 'Коллаж направлений волос, ногтей и бровей для концепта сайта ателье красоты',
         },
       },
     },
@@ -603,7 +634,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     concepts: {
       kicker: 'CONCEPTS FOR YOUR BUSINESS',
       title: 'A preview of your future website',
-      intro: 'Three website concepts for small businesses in Omsk.',
+      intro: 'Three small-business concepts plus five new ideas for beauty businesses.',
+      moreTitle: 'Five more beauty website concepts',
+      moreIntro: 'New sketches based on the salon’s visual project. Each explores a different website format and is not published yet.',
+      draftLabel: 'New sketch · not published',
       cta: 'I want one like this',
       openSite: 'Open site',
       whatsappMessage: (title) => `Hello! I’d like a website like the ${title} concept.`,
@@ -623,6 +657,31 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Coffee shop',
           description: 'Power outlets, Wi-Fi, and breakfast until noon — everyday details that matter.',
           imageAlt: 'First-screen screenshot of the Quiet Morning coffee shop website concept',
+        },
+        'salon-hair': {
+          title: 'Hair studio',
+          description: 'A concept for haircut and color appointments, with dedicated service and style galleries.',
+          imageAlt: 'Generated visual for a hair studio website concept',
+        },
+        'salon-nails': {
+          title: 'Nail studio',
+          description: 'A website sketch focused on manicure services, color choices, and design examples.',
+          imageAlt: 'Generated visual for a nail studio website concept',
+        },
+        'salon-brows': {
+          title: 'Brow and lash studio',
+          description: 'A compact structure for services, a style gallery, and a clear path to booking.',
+          imageAlt: 'Generated visual for a brow and lash studio website concept',
+        },
+        'salon-spa': {
+          title: 'Self-care space',
+          description: 'A calm website concept where the visual atmosphere helps visitors explore services.',
+          imageAlt: 'Generated interior for a self-care space website concept',
+        },
+        'salon-atelier': {
+          title: 'Beauty atelier',
+          description: 'A multi-service concept with separate sections for hair, nails, and brow styling.',
+          imageAlt: 'Collage of hair, nail, and brow visuals for a beauty atelier website concept',
         },
       },
     },
