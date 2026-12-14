@@ -19,16 +19,6 @@ export const siteTypes = [
     term: 'Срок: 10–14 дней',
     featured: true,
   },
-  {
-    id: 'update',
-    label: 'Доработка существующего',
-    price: 5000,
-    kicker: '03 / ДОРАБОТКА',
-    cardTitle: 'Доработка существующего сайта',
-    includes: 'правки вёрстки, адаптив, исправление ошибок, консультация.',
-    term: 'Срок — по задаче',
-    featured: false,
-  },
 ] as const;
 
 export type SiteTypeId = (typeof siteTypes)[number]['id'];

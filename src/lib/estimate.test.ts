@@ -5,7 +5,6 @@ import { calculateEstimate, estimateOptions, siteTypes } from './estimate.ts';
 const expectedPlans = [
   { id: 'landing', label: 'Лендинг / визитка', price: 15000 },
   { id: 'catalog', label: 'Справочник / каталог', price: 25000 },
-  { id: 'update', label: 'Доработка существующего', price: 5000 },
 ] as const;
 
 test('each price card maps to the same calculator type and base price', () => {

@@ -380,13 +380,6 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           includes: 'навигация, поиск/фильтры, адаптив, домен + хостинг на 1 год, SSL, инструкция.',
           term: 'Срок: 10–14 дней',
         },
-        update: {
-          label: 'Доработка существующего',
-          kicker: '03 / ДОРАБОТКА',
-          cardTitle: 'Доработка существующего сайта',
-          includes: 'правки вёрстки, адаптив, исправление ошибок, консультация.',
-          term: 'Срок — по задаче',
-        },
       },
       addOnLabels: {
         domain: 'Настройка домена + хостинга + SSL',
@@ -661,13 +654,6 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           cardTitle: 'Guide / catalog',
           includes: 'navigation, search and filters, responsive layout, domain + 1 year of hosting, SSL, and handoff instructions.',
           term: 'Typical timing: 10–14 days',
-        },
-        update: {
-          label: 'Existing website updates',
-          kicker: '03 / UPDATES',
-          cardTitle: 'Updates to an existing website',
-          includes: 'layout fixes, responsive updates, bug fixes, and a consultation.',
-          term: 'Timing depends on the task',
         },
       },
       addOnLabels: {
