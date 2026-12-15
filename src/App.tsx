@@ -492,12 +492,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             </div>
             <div className="hero-showcase reveal">
               <img
-                src={`${import.meta.env.BASE_URL}computer-literacy.webp`}
-                  srcSet={getResponsiveWebpSrcSet(`${import.meta.env.BASE_URL}computer-literacy.webp`, 1200)}
-                  sizes="(max-width: 900px) calc(100vw - 32px), 50vw"
+                src={`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`}
+                srcSet={getResponsiveWebpSrcSet(`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`, 1440)}
+                sizes="(max-width: 900px) calc(100vw - 32px), 50vw"
                 alt={t.hero.screenshotAlt}
-                width="1200"
-                height="850"
+                width="1440"
+                height="1000"
                 fetchPriority="high"
               />
             </div>

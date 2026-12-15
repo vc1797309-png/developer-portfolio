@@ -226,7 +226,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       titleAccent: 'Под ключ — от структуры до хостинга.',
       description: 'Лендинги, сайты-визитки, справочники и каталоги. Отвечаю в день обращения. Первая консультация — бесплатно.',
       employmentNote: 'Работаю как самозанятый: договор, чек, фиксированная цена до старта.',
-      screenshotAlt: 'Главная страница проекта «Понятный компьютер»',
+      screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
     },
     projects: {
       kicker: '01 — ПРОЕКТЫ',
@@ -526,7 +526,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       titleAccent: 'End-to-end — from structure to hosting.',
       description: 'Landing pages, business websites, guides, and catalogs. I reply the same day. The first consultation is free.',
       employmentNote: 'Registered as self-employed in Russia: written agreement, receipt, and a fixed price before work begins.',
-      screenshotAlt: 'Homepage screenshot of Clear Computer Guide, a Russian-language project',
+      screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
     },
     projects: {
       kicker: '01 — PROJECTS',
