@@ -432,7 +432,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       items: [
         'Сайт, который открывается на телефоне и компьютере',
         'Клиент может найти информацию и написать вам — проверено на телефоне и компьютере',
-        'На связи в WhatsApp, отвечаю в день обращения',
+        'На связи в WhatsApp / Телеграм / Макс, отвечаю в день обращения',
         'Фиксированная цена до старта и чек самозанятого',
       ],
     },
@@ -732,7 +732,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       items: [
         'A website that works on phones and computers',
         'Visitors can find information and contact you; checked on both phone and computer',
-        'Available on WhatsApp and reply the same day',
+        'Available on WhatsApp / Telegram / Max; reply the same day',
         'A fixed price before work begins and a self-employment receipt',
       ],
     },
