@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUpRight } from 'lucide-react';
 import {
@@ -20,24 +20,29 @@ type ContactValues = {
   name: string;
   email: string;
   message: string;
+  botcheck: string;
 };
 
 export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
   const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
-    defaultValues: { name: '', email: '', message: '' },
+    defaultValues: { name: '', email: '', message: '', botcheck: '' },
   });
 
   const submitRequest = async (values: ContactValues) => {
+    if (values.botcheck.trim() || submissionLock.current) return;
+
+    submissionLock.current = true;
     setSubmissionState('sending');
-    if (!WEB3FORMS_ACCESS_KEY.trim()) {
-      setSubmissionState('error');
-      return;
-    }
 
     try {
+      if (!WEB3FORMS_ACCESS_KEY.trim()) {
+        throw new Error('Web3Forms access key is missing.');
+      }
+
       const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         headers: {
@@ -50,6 +55,7 @@ export default function ContactForm({ language }: { language: Language }) {
           name: values.name.trim(),
           email: values.email.trim(),
           message: values.message.trim(),
+          botcheck: values.botcheck,
         }),
       });
 
@@ -64,6 +70,8 @@ export default function ContactForm({ language }: { language: Language }) {
       setSubmissionState('success');
     } catch {
       setSubmissionState('error');
+    } finally {
+      submissionLock.current = false;
     }
   };
 
@@ -77,6 +85,14 @@ export default function ContactForm({ language }: { language: Language }) {
           noValidate
           data-testid="form-contact"
         >
+        <input
+          type="text"
+          {...form.register('botcheck')}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ display: 'none' }}
+        />
         <FormField
           control={form.control}
           name="name"
@@ -172,7 +188,7 @@ export default function ContactForm({ language }: { language: Language }) {
         <button
           type="submit"
           className="button button-primary contact-submit"
-          disabled={form.formState.isSubmitting}
+          disabled={submissionState === 'sending' || form.formState.isSubmitting}
           data-testid="button-contact-submit"
         >
           {submissionState === 'sending' ? copy.sending : copy.submit}
