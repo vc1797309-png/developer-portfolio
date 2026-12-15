@@ -106,7 +106,7 @@ const projects: Project[] = [
     task: 'Собрать понятную структуру справочника по компьютерной грамотности.',
     solution: 'Организовал разделы, поиск и фильтрацию материалов; проверил основные сценарии навигации.',
     result: 'Опубликованная версия доступна по ссылке; главная страница и материалы справочника открыты без входа.',
-    stack: 'React · TypeScript · Vite',
+    stack: 'React · TypeScript · Vite · Tailwind CSS · LocalStorage',
     visual: 'literacy',
     image: `${import.meta.env.BASE_URL}computer-literacy.jpg`,
     imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
@@ -123,7 +123,7 @@ const projects: Project[] = [
     task: 'Собрать учебный сайт, где столяр найдёт уроки, проекты и справочные материалы.',
     solution: 'Связал тематические разделы, уроки, планы проектов, справочник древесины, глоссарий и материалы по безопасности.',
     result: 'Опубликованная версия доступна по ссылке и служит источником контента для мобильного приложения.',
-    stack: 'React · TypeScript · Vite',
+    stack: 'React · TypeScript · Vite · Tailwind CSS · Quizzes',
     visual: 'woodcraft',
     image: `${import.meta.env.BASE_URL}woodcraft-school.jpg`,
     imageAlt: 'Скриншот сайта «Столярная мастерская» с учебными материалами',
@@ -140,7 +140,7 @@ const projects: Project[] = [
     task: 'Собрать в одном месте вводные материалы о питании, движении, сне и привычках.',
     solution: 'В предоставленной HTML-странице краткие обзоры ведут к полным статьям по девяти темам.',
     result: 'Публичная версия открывается по ссылке; на карточке показан скриншот её главной страницы.',
-    stack: 'HTML · CSS · JavaScript · v0',
+    stack: 'React · Next.js · Tailwind CSS · HTML · CSS',
     visual: 'health',
     image: `${import.meta.env.BASE_URL}health-guide.webp`,
     imageAlt: 'Скриншот главной страницы сайта «Здоровье в ритме природы» с лесным фоном и заголовком',
@@ -157,7 +157,7 @@ const projects: Project[] = [
     task: 'Собрать практический справочник по деревянному строительству для самостоятельной работы.',
     solution: 'Объединил каталог проектов, калькуляторы материалов и конструкций, а также базу знаний с терминами и схемами.',
     result: 'Публичная версия открывается по ссылке; на карточке показан скриншот главной страницы.',
-    stack: 'HTML · CSS · JavaScript · Bolt',
+    stack: 'React · TypeScript · Tailwind CSS · Calculators',
     visual: 'blueprint',
     image: `${import.meta.env.BASE_URL}chisty-chertozh.webp`,
     imageAlt: 'Скриншот главной страницы «Чистый чертёж» с каталогом проектов, калькуляторами и базой знаний',
@@ -174,7 +174,7 @@ const projects: Project[] = [
     task: 'Собрать практическое введение в работу курьером — от выбора формата до безопасной доставки заказа.',
     solution: 'В HTML-версии есть чек-лист, этапы заказа, советы, мифы о доставке и ответы на частые вопросы.',
     result: 'Публичная версия доступна по ссылке; карточка показывает скриншот главной страницы.',
-    stack: 'Next.js · HTML · CSS · JavaScript',
+    stack: 'Next.js · React · TypeScript · PWA · LocalStorage',
     visual: 'courier',
     image: `${import.meta.env.BASE_URL}courier-guide.webp`,
     imageAlt: 'Скриншот главной страницы «Основы работы курьером» с иллюстрацией форматов доставки и маршрутом новичка',
@@ -234,6 +234,7 @@ const projectFilters = [
   { id: 'all', kind: 'all' },
   { id: 'sites', kind: 'category' },
   { id: 'react', kind: 'stack' },
+  { id: 'nextjs', kind: 'stack' },
   { id: 'typescript', kind: 'stack' },
   { id: 'html-css', kind: 'stack' },
   { id: 'javascript', kind: 'stack' },
@@ -249,6 +250,8 @@ function matchesProjectFilter(project: Project, filter: ProjectFilter) {
       return project.category.startsWith('Сайт') || project.category.startsWith('Website');
     case 'react':
       return project.stack.split(' · ').some((technology) => technology === 'React' || technology === 'React Native');
+    case 'nextjs':
+      return project.stack.split(' · ').includes('Next.js');
     case 'typescript':
       return project.stack.split(' · ').includes('TypeScript');
     case 'html-css':
@@ -531,7 +534,10 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           <div className="container hero-grid">
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
-              <h1>{t.hero.title} <span>{t.hero.titleAccent}</span></h1>
+              <h1>
+                {t.hero.title}{' '}
+                <span><span className="hero-key-accent">{t.hero.titleAccentLead}</span>{t.hero.titleAccent}</span>
+              </h1>
               <p className="hero-copy">{t.hero.description}</p>
               <p className="hero-employment-note">{t.hero.employmentNote}</p>
               <div className="hero-actions">
@@ -604,6 +610,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                     <h3>{project.title}</h3>
                     <p className="project-description">{project.description}</p>
                     <div className="project-state"><span className="state-dot" />{project.state}</div>
+                    <div className="project-stack" role="list" aria-label={language === 'ru' ? 'Технологии проекта' : 'Project technologies'}>
+                      {project.stack.split(' · ').map((technology) => (
+                        <span role="listitem" key={technology}>{technology}</span>
+                      ))}
+                    </div>
                     {project.url && (
                       <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)}>
                         {t.projects.openSite} <ArrowUpRight size={13} />
@@ -732,43 +743,48 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 <p className="estimate-step-hint">{t.calculator.addOptionsHint}</p>
               </fieldset>
               <div className={`estimate-step estimate-summary-step${selectedSiteType ? ' is-active' : ''}`} aria-live="polite">
-                <p className="estimate-result-kicker">{t.calculator.estimateKicker}</p>
-                <p className="estimate-total-label">{t.calculator.estimateHeading}</p>
-                <p className="estimate-total" data-testid="text-estimate-total">
-                  {selectedSiteType ? `${t.calculator.priceFrom} ${formatPrice(estimateTotal, language)}` : '—'}
-                </p>
-                <p className="estimate-selection-summary" data-testid="list-estimate-selected">
-                  {selectedSiteType
-                    ? [selectedSiteType.label, ...selectedOptionLabels].join(' · ')
-                    : t.calculator.selectType}
-                </p>
-                {selectedSiteType ? (
-                  <>
-                    <a
-                      className="button button-primary estimate-cta"
-                      href={estimateWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid="link-estimate-whatsapp"
-                    >
-                      {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                    </a>
-                    <TelegramAction
-                      label={t.contact.telegram}
-                      unavailableLabel={t.contact.telegramUnavailable}
-                      testId="link-estimate-telegram"
-                    />
-                  </>
-                ) : (
-                  <button
-                    className="button button-primary estimate-cta"
-                    type="button"
-                    disabled
-                    data-testid="link-estimate-whatsapp"
-                  >
-                    {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                  </button>
-                )}
+                <div className="estimate-summary-card">
+                  <p className="estimate-result-kicker">{t.calculator.estimateKicker}</p>
+                  <p className="estimate-total-label">{t.calculator.estimateHeading}</p>
+                  <p className="estimate-total" data-testid="text-estimate-total">
+                    {selectedSiteType ? `${t.calculator.priceFrom} ${formatPrice(estimateTotal, language)}` : '—'}
+                  </p>
+                  <p className="estimate-selection-summary" data-testid="list-estimate-selected">
+                    {selectedSiteType
+                      ? [selectedSiteType.label, ...selectedOptionLabels].join(' · ')
+                      : t.calculator.selectType}
+                  </p>
+                  <div className={`estimate-summary-actions${selectedSiteType ? ' has-selection' : ''}`}>
+                    {selectedSiteType ? (
+                      <>
+                        <a
+                          className="button button-primary estimate-cta"
+                          href={estimateWhatsAppUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="link-estimate-whatsapp"
+                        >
+                          {t.calculator.whatsapp} <ArrowUpRight size={16} />
+                        </a>
+                        <TelegramAction
+                          label={t.contact.telegram}
+                          unavailableLabel={t.contact.telegramUnavailable}
+                          testId="link-estimate-telegram"
+                          className="estimate-cta"
+                        />
+                      </>
+                    ) : (
+                      <button
+                        className="button button-primary estimate-cta"
+                        type="button"
+                        disabled
+                        data-testid="link-estimate-whatsapp"
+                      >
+                        {t.calculator.whatsapp} <ArrowUpRight size={16} />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
             <p className="estimate-disclaimer">{t.calculator.disclaimer}</p>
@@ -787,8 +803,15 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   <span className="price-number">{plan.kicker}</span>
                   <h3>{plan.cardTitle}</h3>
                   <p className="price-amount">{t.calculator.priceFrom} {formatPrice(plan.price, language)}</p>
-                  <p className="price-includes"><strong>{t.pricing.included}</strong> {plan.includes}</p>
-                  <ul><li>{plan.term}</li></ul>
+                  <ul className="price-features">
+                    {plan.features.map(({ title, detail }) => (
+                      <li key={title}>
+                        <Check size={14} aria-hidden="true" />
+                        <span><strong>{title}</strong> — {detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="price-term">{plan.term}</p>
                   <a className="button button-secondary price-select" href="#estimate" onClick={() => setSiteType(plan.id)} data-testid={`link-price-select-${plan.id}`}>{t.pricing.select}</a>
                 </article>
               ))}
@@ -797,6 +820,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="pricing-guarantee">{t.pricing.guarantee}</p>
               <div className="pricing-notes">
                 {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
+                <div className="pricing-addons">
+                  <p className="pricing-addons-title">{t.pricing.addOnsTitle}</p>
+                  <ul className="pricing-addon-list">
+                    {t.pricing.addOns.map((addOn) => <li key={addOn}>{addOn}</li>)}
+                  </ul>
+                </div>
               </div>
               <div className="pricing-contact">
                 <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={15} /></a>

@@ -43,6 +43,7 @@ export type PortfolioCopy = {
   hero: {
     eyebrow: string;
     title: string;
+    titleAccentLead: string;
     titleAccent: string;
     description: string;
     employmentNote: string;
@@ -112,7 +113,13 @@ export type PortfolioCopy = {
     addOptionsHint: string;
     priceFrom: string;
     rub: string;
-    plans: Record<SiteTypeId, { label: string; kicker: string; cardTitle: string; includes: string; term: string }>;
+    plans: Record<SiteTypeId, {
+      label: string;
+      kicker: string;
+      cardTitle: string;
+      features: { title: string; detail: string }[];
+      term: string;
+    }>;
     addOnLabels: Record<EstimateOptionId, string>;
     estimateMessage: (type: string, options: string, amount: string) => string;
   };
@@ -124,6 +131,8 @@ export type PortfolioCopy = {
     select: string;
     guarantee: string;
     notes: string[];
+    addOnsTitle: string;
+    addOns: string[];
   };
   benefits: {
     kicker: string;
@@ -205,8 +214,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
       title: 'Сайты для малого бизнеса в Омске — Владислав Булов',
-      description: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске. Владислав Булов: под ключ, от структуры до хостинга. Первая консультация бесплатно.',
-      ogDescription: 'Лендинги, сайты-визитки, справочники и каталоги для малого бизнеса в Омске — под ключ, от структуры до хостинга.',
+      description: 'Сайты в Омске на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage подключаю по задаче: лендинги, сайты услуг и базы знаний.',
+      ogDescription: 'Лендинги, сайты услуг и базы знаний на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage — по задаче проекта.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
     theme: { switchToDark: 'Включить тёмную тему', switchToLight: 'Включить светлую тему' },
@@ -227,8 +236,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     hero: {
       eyebrow: 'Владислав Булов · сайты для бизнеса · Омск',
       title: 'Делаю сайты для малого бизнеса в Омске.',
-      titleAccent: 'Под ключ — от структуры до хостинга.',
-      description: 'Лендинги, сайты-визитки, справочники и каталоги. Отвечаю в день обращения. Первая консультация — бесплатно.',
+      titleAccentLead: 'Под ключ',
+      titleAccent: ' — от структуры до хостинга.',
+      description: 'Сайты на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage — по задаче. Отвечаю в день обращения; первая консультация бесплатно.',
       employmentNote: 'Работаю как самозанятый: договор, чек, фиксированная цена до старта.',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
       previewBadge: 'Запуск за 5–7 дней · Адаптив + заявка в мессенджер',
@@ -242,6 +252,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         all: 'Все проекты',
         sites: 'Сайты',
         react: 'React',
+        nextjs: 'Next.js',
         typescript: 'TypeScript',
         'html-css': 'HTML / CSS',
         javascript: 'JavaScript',
@@ -334,7 +345,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: 'ИДЕИ ДЛЯ ВАШЕГО ДЕЛА',
       title: 'Как будет выглядеть ваш сайт',
       intro: 'Восемь концепций сайтов для малого бизнеса и локальных проектов в Омске.',
-      cta: 'Хочу такой же',
+      cta: 'Обсудить похожий проект',
       openSite: 'Открыть сайт',
       whatsappMessage: (title) => `Здравствуйте! Хочу сайт как в примере ${title}`,
       note: 'Это концепции. Ваш сайт будет с вашими фото, ценами и адресом',
@@ -397,24 +408,56 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       rub: '₽',
       plans: {
         landing: {
-          label: 'Лендинг / визитка',
-          kicker: '01 / СТАРТ',
-          cardTitle: 'Сайт-визитка / лендинг',
-          includes: '1–3 экрана, адаптив, форма заявки, инструкция.',
+          label: 'Лендинг / концепт-сайт',
+          kicker: '01 / ЛЕНДИНГ',
+          cardTitle: 'Лендинг или концепт-сайт',
+          features: [
+            { title: 'Структура и тексты', detail: 'логика экранов (УТП, прайс, кейсы, FAQ) и копирайтинг без «рыбы».' },
+            { title: 'Адаптив (Mobile-First)', detail: 'точная вёрстка под смартфоны от 320 px, планшеты и ПК.' },
+            { title: 'Заявки и мессенджеры', detail: 'форма на почту, кнопки WhatsApp, Telegram и звонка.' },
+            { title: 'SEO, скорость и сдача', detail: 'локальные шрифты, WebP, запуск на Beget (.ru), ZIP, GitHub и README.' },
+          ],
           term: 'Срок: 5–7 дней',
         },
-        catalog: {
-          label: 'Справочник / каталог',
-          kicker: '02 / КАТАЛОГ',
-          cardTitle: 'Справочник / каталог',
-          includes: 'навигация, поиск/фильтры, адаптив, инструкция.',
+        company: {
+          label: 'Сайт компании / услуг',
+          kicker: '02 / БИЗНЕС',
+          cardTitle: 'Многостраничный сайт компании или услуг',
+          features: [
+            { title: 'До 5–10 страниц', detail: 'главная, отдельные разделы услуг, тарифы, галерея работ и контакты.' },
+            { title: 'Навигация и сценарии', detail: 'адаптивное меню, сравнение пакетов, этапы работы и FAQ.' },
+            { title: 'Формы и аналитика', detail: 'захват заявок под каждую услугу, мессенджеры и Яндекс Метрика.' },
+            { title: 'SEO под регион и сдача', detail: 'метатеги и Schema.org на каждую страницу, чек НПД, исходники и 14 дней поддержки.' },
+          ],
           term: 'Срок: 10–14 дней',
+        },
+        portal: {
+          label: 'Портал / база знаний / справочник',
+          kicker: '03 / ПОРТАЛ',
+          cardTitle: 'Портал / база знаний / справочник',
+          features: [
+            { title: 'Масштабируемая архитектура', detail: 'тематические разделы, категории и маршрутизация материалов.' },
+            { title: 'Компоненты справочника', detail: 'оглавления, таблицы, чек-листы, пошаговые гайды и глоссарий.' },
+            { title: 'Скорость PageSpeed 90+', detail: 'статический пререндеринг страниц (SSG) и оптимизация графики.' },
+            { title: 'Чистый код и передача', detail: 'модульный React / TypeScript / Next.js, GitHub, README и 14 дней поддержки.' },
+          ],
+          term: 'Срок: от 14 дней',
         },
       },
       addOnLabels: {
         domain: 'Перенос на ваш действующий домен и корпоративная почта',
-        form: 'Форма заявки на почту или в Telegram',
+        form: 'Расширенная форма с отправкой заявки на почту или в Telegram',
         analytics: 'Яндекс.Метрика',
+        map: 'Интерактивная карта Яндекс / 2ГИС с меткой и построением маршрута',
+        theme: 'Переключатель светлой и тёмной темы с сохранением выбора',
+        pwaPrint: 'PWA-режим установки как приложения и версия для печати / PDF',
+        searchGlossary: 'Мгновенный поиск, фильтрация по тегам и словарь терминов',
+        quiz: 'Интерактивный квиз или тесты с подсчётом баллов',
+        copywriting: 'Проработка структуры и текстов с нуля без шаблонов и «рыбы»',
+        progress: 'Прогресс и чек-листы в LocalStorage, уровни и экспорт JSON',
+        bilingual: 'Русская и английская версии с SEO и hreflang',
+        engineering: 'Инженерный или расчётный модуль на сайте',
+        speed: 'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты',
       },
       estimateMessage: (type, options, amount) => `Здравствуйте! Интересует сайт. Тип: ${type}. Дополнительно: ${options}. Примерная стоимость от ${amount} руб.`,
     },
@@ -424,10 +467,24 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Фиксированная цена до старта. Работаю как самозанятый, выдаю чек.',
       included: 'Входит:',
       select: 'Выбрать',
-      guarantee: 'После сдачи — 14 дней бесплатных правок (тексты, фото, цвета). Дальше — по договорённости.',
+      guarantee: 'Официальная работа по договору: чек самозанятого и акт приёмки. Полностью передаю исходники: ZIP-архив проекта, репозиторий на GitHub и README-инструкцию. После запуска — 14 дней бесплатной поддержки по поиску и исправлению багов.',
       notes: [
-        'Перед стартом согласуем структуру и сценарии. Если на этапе прототипа что-то не подходит — правим до старта, без доплат.',
+        'До начала разработки фиксируем ТЗ, сроки и стоимость в договоре. Структуру и сценарии согласуем заранее; правки прототипа до старта кода входят в стоимость.',
+        'При сдаче подписываем акт приёмки, выдаю чек самозанятого и передаю ZIP-архив, репозиторий GitHub и README-инструкцию. 14 дней после запуска бесплатно исправляю баги; новый функционал согласуем отдельно.',
         'Точную цену назову после короткого созвона или переписки — бесплатно.',
+      ],
+      addOnsTitle: 'Дополнительные модули по запросу:',
+      addOns: [
+        'Интерактивная карта Яндекс / 2ГИС — 3 000 ₽',
+        'Переключатель светлой / тёмной темы — 5 000 ₽',
+        'PWA и версия для печати / PDF — 6 000 ₽',
+        'Мгновенный поиск, теги и словарь терминов — 7 000 ₽',
+        'Квиз или тесты с подсчётом баллов — 8 000 ₽',
+        'Копирайтинг с нуля без шаблонов — 8 000 ₽',
+        'Прогресс, чек-листы, уровни и экспорт JSON — 10 000 ₽',
+        'Версия RU / EN с SEO и hreflang — 10 000 ₽',
+        'Инженерный или расчётный модуль — 12 000 ₽',
+        'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты — 5 000 ₽',
       ],
     },
     benefits: {
@@ -439,6 +496,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'Клиент может найти информацию и написать вам — проверено на телефоне и компьютере',
         'На связи в WhatsApp/Telegram/Max, отвечаю в день обращения',
         'Фиксированная цена до старта и чек самозанятого',
+        'По задаче использую TypeScript, Next.js и Tailwind CSS; подключаю SEO, PWA и LocalStorage',
+        'Российский хостинг (например, Beget) и домен .ru на ваше имя — без ежемесячной подписки на конструктор; хостинг и домен оплачиваются провайдерам отдельно. Размещение в РФ снижает зависимость от зарубежных платформ и помогает с локализацией данных по 152-ФЗ; соблюдение закона также зависит от форм и обработки персональных данных.',
+        'Чистый код и полная передача исходников: вы получаете ZIP-архив проекта, репозиторий на GitHub и понятную README-инструкцию — сайт не привязан ко мне и готов к дальнейшей поддержке.',
+        'Официальная работа и гарантия: договор, чек самозанятого (подходит для отчётности ИП и ООО), акт приёмки и 2 недели бесплатной поддержки на поиск и устранение багов после запуска.',
       ],
     },
     process: {
@@ -446,12 +507,12 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'Как проходит работа: от задачи до сдачи',
       intro: 'Вы понимаете, что происходит на каждом этапе и когда ждать результат.',
       steps: [
-        { title: 'Уточняю задачу', text: 'Разбираю цель, аудиторию и сценарии, которые должны работать в первую очередь.' },
-        { title: 'Собираю с AI', text: 'Превращаю согласованную структуру в рабочую версию и проверяю основные сценарии.' },
-        { title: 'Проверяю вручную', text: 'Читаю код, исправляю логику, сверяю интерфейс с задачей.' },
-        { title: 'Тестирую и сдаю', text: 'Проверяю адаптивность и основные сценарии, передаю готовый результат.' },
+        { title: 'Бриф, прототип и ТЗ', text: 'Обсуждаю задачу и аудиторию, собираю структурный прототип. До начала разработки фиксируем ТЗ, сроки и стоимость в договоре.' },
+        { title: 'Чистый код и сборка', text: 'Пишу структурированный, читаемый код; собираю адаптивный mobile-first интерфейс, использую локальные шрифты, настраиваю SEO и оптимизирую PageSpeed.' },
+        { title: 'Демонстрация и правки', text: 'Проверяю сайт по ссылке на предпросмотре на телефонах и компьютерах, вношу согласованные правки, пока результат не соответствует ТЗ.' },
+        { title: 'Запуск, исходники и поддержка', text: 'Публикую сайт на российском хостинге (Beget) и подключаю домен .ru. Подписываем акт приёмки, выдаю чек самозанятого и передаю ZIP проекта, GitHub-репозиторий и README; 14 дней после запуска бесплатно исправляю баги.' },
       ],
-      caption: 'Сроки: лендинг — 5–7 дней, справочник — 10–14 дней. Точный срок называю после уточнения задачи.',
+      caption: 'Прозрачный процесс с письменными договорённостями на каждом этапе. Вы получаете исходники и документацию — сайт не привязан к одному исполнителю.',
     },
     about: {
       kicker: '05 — ОБО МНЕ',
@@ -459,7 +520,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       location: 'Омск, Россия',
       avatarAlt: 'Инициалы Владислава Булова',
       name: 'Владислав Булов',
-      description: 'Меня зовут Владислав, я из Омска. Делаю сайты для малого бизнеса: лендинги, визитки, справочники. Читаю код, проверяю сценарии, исправляю ошибки и довожу сайт до готового результата. Работаю как самозанятый, выдаю чек.',
+      description: 'Меня зовут Владислав, я из Омска. Делаю сайты для малого бизнеса и работаю с React, TypeScript, Next.js и Tailwind CSS. Настраиваю SEO; PWA и LocalStorage добавляю, когда они подходят задаче. Проверяю код и сценарии, работаю как самозанятый и выдаю чек.',
     },
     contact: {
       kicker: '06 — КОНТАКТЫ',
@@ -509,8 +570,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   en: {
     seo: {
       title: 'Websites for Omsk Small Businesses — Vladislav Bulov',
-      description: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk. Vladislav Bulov delivers projects from structure to hosting. The first consultation is free.',
-      ogDescription: 'Landing pages, business websites, guides, and catalogs for small businesses in Omsk, delivered from structure to hosting.',
+      description: 'Websites for Omsk businesses with React, TypeScript, Next.js and Tailwind CSS. Add SEO, PWA and LocalStorage features where the project needs them.',
+      ogDescription: 'Landing pages, service websites and knowledge bases with React, TypeScript, Next.js and Tailwind CSS. SEO, PWA and LocalStorage when useful.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
     theme: { switchToDark: 'Switch to dark theme', switchToLight: 'Switch to light theme' },
@@ -531,8 +592,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     hero: {
       eyebrow: 'Vladislav Bulov · websites for small businesses · Omsk',
       title: 'I build websites for small businesses in Omsk.',
-      titleAccent: 'End-to-end — from structure to hosting.',
-      description: 'Landing pages, business websites, guides, and catalogs. I reply the same day. The first consultation is free.',
+      titleAccentLead: 'End-to-end',
+      titleAccent: ' — from structure to hosting.',
+      description: 'React, TypeScript, Next.js and Tailwind CSS websites. SEO, PWA and LocalStorage when useful. I reply the same day; the first consultation is free.',
       employmentNote: 'Registered as self-employed in Russia: written agreement, receipt, and a fixed price before work begins.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
       previewBadge: 'Launch in 5–7 days · Responsive + messenger inquiry',
@@ -546,6 +608,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         all: 'All projects',
         sites: 'Websites',
         react: 'React',
+        nextjs: 'Next.js',
         typescript: 'TypeScript',
         'html-css': 'HTML / CSS',
         javascript: 'JavaScript',
@@ -638,7 +701,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: 'CONCEPTS FOR YOUR BUSINESS',
       title: 'A preview of your future website',
       intro: 'Eight website concepts for small businesses and local projects in Omsk.',
-      cta: 'I want one like this',
+      cta: 'Discuss a similar project',
       openSite: 'Open site',
       whatsappMessage: (title) => `Hello! I’d like a website like the ${title} concept.`,
       note: 'These are portfolio concepts, not active businesses. Your website will use your photos, prices, and address.',
@@ -701,24 +764,56 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       rub: 'RUB',
       plans: {
         landing: {
-          label: 'Landing page / business site',
-          kicker: '01 / START',
-          cardTitle: 'Landing page / business website',
-          includes: '1–3 sections, responsive layout, inquiry form, and handoff instructions.',
+          label: 'Landing page / concept site',
+          kicker: '01 / LANDING',
+          cardTitle: 'Landing page or concept site',
+          features: [
+            { title: 'Structure & copy', detail: 'conversion flow (USP, pricing, cases, FAQ) with zero placeholder text.' },
+            { title: 'Mobile-First layout', detail: 'responsive across phones from 320 px, tablets, and desktops.' },
+            { title: 'Leads & messengers', detail: 'email form plus quick WhatsApp, Telegram, and call buttons.' },
+            { title: 'SEO, speed & handoff', detail: 'local fonts, WebP, hosting launch, ZIP, GitHub, and README.' },
+          ],
           term: 'Typical timing: 5–7 days',
         },
-        catalog: {
-          label: 'Guide / catalog',
-          kicker: '02 / CATALOG',
-          cardTitle: 'Guide / catalog',
-          includes: 'navigation, search and filters, responsive layout, and handoff instructions.',
+        company: {
+          label: 'Company / service website',
+          kicker: '02 / BUSINESS',
+          cardTitle: 'Multi-page company or service website',
+          features: [
+            { title: 'Up to 5–10 pages', detail: 'home, dedicated service pages, pricing, gallery, and contacts.' },
+            { title: 'Navigation & flows', detail: 'responsive menu, package comparisons, workflow steps, and FAQ.' },
+            { title: 'Forms & analytics', detail: 'tailored lead capture per service, messengers, and analytics.' },
+            { title: 'Local SEO & handoff', detail: 'per-page meta tags & Schema.org, receipt, source code, and 14-day support.' },
+          ],
           term: 'Typical timing: 10–14 days',
+        },
+        portal: {
+          label: 'Content portal / knowledge base / guide',
+          kicker: '03 / PORTAL',
+          cardTitle: 'Content portal / knowledge base / guide',
+          features: [
+            { title: 'Scalable architecture', detail: 'organized sections, categories, and clean content routing.' },
+            { title: 'Knowledge-base UI', detail: 'tables of contents, data tables, checklists, step guides, and glossaries.' },
+            { title: 'PageSpeed 90+ speed', detail: 'static pre-rendering (SSG) and responsive asset optimization.' },
+            { title: 'Clean code & handoff', detail: 'modular React / TypeScript / Next.js, GitHub, README, and 14-day support.' },
+          ],
+          term: 'Typical timing: 14 days or more',
         },
       },
       addOnLabels: {
         domain: 'Move to your existing domain and business email',
-        form: 'Inquiry form sent to email or Telegram',
+        form: 'Advanced inquiry form with email or Telegram delivery',
         analytics: 'Yandex Metrica',
+        map: 'Interactive Yandex / 2GIS map with a pin and route planning',
+        theme: 'Light / dark theme switcher with saved preference',
+        pwaPrint: 'Installable PWA mode and print / PDF version',
+        searchGlossary: 'Instant search, tag filtering, and glossary',
+        quiz: 'Interactive quiz or tests with scoring',
+        copywriting: 'Custom structure and copywriting from scratch, without templates or filler',
+        progress: 'Client-side progress, checklists, levels, and JSON export with LocalStorage',
+        bilingual: 'Bilingual RU / EN version with SEO and hreflang',
+        engineering: 'Engineering or calculation module on the website',
+        speed: 'Speed & Core Web Vitals Optimization (Google PageSpeed Insights 90+ score, WebP images, local fonts)',
       },
       estimateMessage: (type, options, amount) => `Hello! I’m interested in a website. Type: ${type}. Add-ons: ${options}. Estimated starting price: ${amount} RUB.`,
     },
@@ -728,10 +823,24 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Fixed price before work begins. Registered as self-employed in Russia; receipt provided.',
       included: 'Includes:',
       select: 'Choose',
-      guarantee: 'After delivery, 14 days of free edits (text, photos, colors). Further work by agreement.',
+      guarantee: 'Official work under contract, with a self-employed receipt and acceptance act. Full source handoff: project ZIP, GitHub repository, and README guide. Includes 14 days of free post-launch bug-fix support.',
       notes: [
-        'We agree on the structure and key flows before work begins. If something needs changing during the prototype stage, I revise it before development at no extra cost.',
+        'Before development, we put the specification, timeline, and price in a contract. We agree on the structure and key flows first; prototype revisions before coding are included.',
+        'At handoff, we sign an acceptance act. I provide a self-employed receipt and deliver the project ZIP, GitHub repository, and README guide. Bug fixes are free for 14 days after launch; new features are scoped separately.',
         'I’ll confirm the exact price after a short call or message — free of charge.',
+      ],
+      addOnsTitle: 'Optional add-on modules:',
+      addOns: [
+        'Interactive Yandex / 2GIS map — RUB 3,000',
+        'Light / dark theme switcher — RUB 5,000',
+        'PWA and print / PDF version — RUB 6,000',
+        'Instant search, tags, and glossary — RUB 7,000',
+        'Quiz or tests with scoring — RUB 8,000',
+        'Custom copywriting from scratch — RUB 8,000',
+        'Progress, checklists, levels, and JSON export — RUB 10,000',
+        'RU / EN version with SEO and hreflang — RUB 10,000',
+        'Engineering or calculation module — RUB 12,000',
+        'Speed & Core Web Vitals Optimization (Google PageSpeed Insights 90+ score, WebP images, local fonts) — RUB 5,000',
       ],
     },
     benefits: {
@@ -743,6 +852,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'Visitors can find information and contact you; checked on both phone and computer',
         'Available on WhatsApp/Telegram/Max; reply the same day',
         'A fixed price before work begins and a self-employment receipt',
+        'TypeScript, Next.js, and Tailwind CSS when they fit; SEO, PWA, and LocalStorage as needed',
+        'Russian hosting such as Beget and a .ru domain registered in your name — no monthly website-builder subscription or reliance on its regional availability. Hosting and domain are paid directly to providers. Russian data residency helps with 152-FZ; compliance also depends on forms and personal-data handling.',
+        'Clean code & full source handoff: you receive a project ZIP archive, a GitHub repository, and a clear README guide — zero vendor lock-in for future maintenance.',
+        'Official contract & warranty: formal agreement, official self-employed receipt, acceptance act, and 2 weeks of free bug-fix support after launch.',
       ],
     },
     process: {
@@ -750,12 +863,12 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'From the first conversation to handoff',
       intro: 'You know what is happening at each stage and when to expect a result.',
       steps: [
-        { title: 'Clarify the task', text: 'I learn about your goal, audience, and the user flows that matter most.' },
-        { title: 'Build with AI', text: 'I turn the agreed structure into a working version and check the main flows.' },
-        { title: 'Review it manually', text: 'I read the code, fix logic issues, and check the interface against the brief.' },
-        { title: 'Test and hand off', text: 'I check responsive behavior and key flows, then hand over the finished result.' },
+        { title: 'Brief, Prototype & Spec', text: 'I discuss the brief and audience, create a structural prototype, and lock the specification, timeline, and price in a contract before development.' },
+        { title: 'Clean Code & Build', text: 'I write structured, readable code; build a responsive, mobile-first layout; use local fonts; set up SEO; and optimize PageSpeed.' },
+        { title: 'Preview & Revisions', text: 'I test the site through a live preview link on phones and desktops, then apply structured revisions until it matches the specification.' },
+        { title: 'Launch, Handoff & Support', text: 'I deploy the site to Russian hosting (Beget) and connect your .ru domain. We sign the acceptance act; I provide the official self-employed tax receipt and hand over the project ZIP, GitHub repository, and README. I provide 14 days of free post-launch bug-fix support.' },
       ],
-      caption: 'Typical timing: 5–7 days for a landing page and 10–14 days for a guide or catalog. I confirm the schedule after reviewing the brief.',
+      caption: 'A transparent, documented process from brief to handoff. You receive the source code and instructions, with no vendor lock-in.',
     },
     about: {
       kicker: '05 — ABOUT',
@@ -763,7 +876,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       location: 'Omsk, Russia',
       avatarAlt: 'Initials of Vladislav Bulov',
       name: 'Vladislav Bulov',
-      description: 'I’m Vladislav, based in Omsk. I build websites for small businesses: landing pages, business sites, guides, and catalogs. I read the code, test key flows, fix issues, and take each site to a working result. I am registered as self-employed in Russia and provide a receipt.',
+      description: 'I’m Vladislav, based in Omsk. I build websites for small businesses with React, TypeScript, Next.js, and Tailwind CSS. I set up SEO and add PWA or LocalStorage features when they fit the project. I test the code and key flows. I am self-employed in Russia and provide a receipt.',
     },
     contact: {
       kicker: '06 — CONTACT',

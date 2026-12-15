@@ -50,7 +50,7 @@ try {
           address: { '@type': 'PostalAddress', addressLocality: isEnglish ? 'Omsk' : 'Омск', addressCountry: 'RU' },
           email: 'vc1797309@gmail.com',
           description: pageDescription,
-          knowsAbout: ['HTML', 'CSS', 'JavaScript', 'React'],
+          knowsAbout: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite', 'Tailwind CSS', 'PWA', 'SEO'],
           sameAs: ['https://github.com/vc1797309-png'],
         },
         {
