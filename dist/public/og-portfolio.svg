@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#2563eb" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#f8f9fb"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <g transform="translate(88 74)">
+    <rect width="42" height="42" rx="9" fill="#fff" stroke="#dce3ec"/>
+    <text x="21" y="27" fill="#2563eb" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700">{ }</text>
+  </g>
+  <text x="146" y="101" fill="#64748b" font-family="monospace" font-size="14" font-weight="600" letter-spacing="2">ПОРТФОЛИО · ОМСК</text>
+
+  <text x="88" y="252" fill="#0f172a" font-family="Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-2">Владислав Булов</text>
+  <text x="91" y="316" fill="#2563eb" font-family="Arial, sans-serif" font-size="30" font-weight="700">Сайты для малого бизнеса</text>
+  <text x="91" y="359" fill="#475569" font-family="Arial, sans-serif" font-size="25">в Омске · ручная проверка</text>
+  <text x="91" y="413" fill="#64748b" font-family="Arial, sans-serif" font-size="19">Лендинги · справочники · каталоги</text>
+  <g transform="translate(91 458)">
+    <rect width="232" height="52" rx="8" fill="#2563eb"/>
+    <text x="116" y="33" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700">Посмотреть проекты</text>
+  </g>
+
+  <g transform="translate(680 108)">
+    <rect width="430" height="414" rx="14" fill="#fff" stroke="#dce3ec"/>
+    <text x="28" y="42" fill="#64748b" font-family="monospace" font-size="12" font-weight="600" letter-spacing="1">РАБОТЫ · 05</text>
+    <text x="28" y="83" fill="#0f172a" font-family="Arial, sans-serif" font-size="24" font-weight="700">Пять опубликованных сайтов</text>
+    <text x="28" y="110" fill="#64748b" font-family="Arial, sans-serif" font-size="14">Опубликованные сайты с понятными задачами</text>
+
+    <g transform="translate(28 142)">
+      <rect width="174" height="106" rx="8" fill="#f1f5f9" stroke="#dce3ec"/>
+      <rect x="12" y="12" width="150" height="28" rx="4" fill="#fff" stroke="#dce3ec"/>
+      <rect x="12" y="52" width="78" height="7" rx="3" fill="#0f172a" opacity=".78"/>
+      <rect x="12" y="67" width="126" height="5" rx="2.5" fill="#94a3b8" opacity=".65"/>
+      <rect x="12" y="81" width="58" height="14" rx="4" fill="#2563eb"/>
+      <text x="87" y="31" fill="#475569" font-family="Arial, sans-serif" font-size="9">СПРАВОЧНИК</text>
+    </g>
+    <g transform="translate(220 142)">
+      <rect width="174" height="106" rx="8" fill="#f1f5f9" stroke="#dce3ec"/>
+      <rect x="12" y="12" width="150" height="28" rx="4" fill="#fff" stroke="#dce3ec"/>
+      <rect x="12" y="52" width="96" height="7" rx="3" fill="#0f172a" opacity=".78"/>
+      <rect x="12" y="67" width="130" height="5" rx="2.5" fill="#94a3b8" opacity=".65"/>
+      <rect x="12" y="81" width="58" height="14" rx="4" fill="#2563eb"/>
+      <text x="87" y="31" fill="#475569" font-family="Arial, sans-serif" font-size="9">БАЗА ЗНАНИЙ</text>
+    </g>
+
+    <path d="M28 276H402" stroke="#e2e8f0"/>
+    <circle cx="37" cy="311" r="7" fill="#2563eb"/>
+    <text x="55" y="316" fill="#334155" font-family="Arial, sans-serif" font-size="16" font-weight="600">Сборка сайта</text>
+    <circle cx="37" cy="352" r="7" fill="#2563eb"/>
+    <text x="55" y="357" fill="#334155" font-family="Arial, sans-serif" font-size="16" font-weight="600">Ручная проверка</text>
+  </g>
+</svg>

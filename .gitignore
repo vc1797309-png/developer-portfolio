@@ -1,10 +1,8 @@
 node_modules/
-dist/
 .netlify/
-coverage/
-*.tsbuildinfo
 .env
 .env.*
 !.env.example
-.DS_Store
-*.log
+*.tsbuildinfo
+
+# Keep dist tracked for static shared-hosting deployment.

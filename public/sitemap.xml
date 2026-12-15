@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/" />
+    <loc>http://webdeveloper.chvlad0w.beget.tech/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="http://webdeveloper.chvlad0w.beget.tech/" />
+    <xhtml:link rel="alternate" hreflang="en" href="http://webdeveloper.chvlad0w.beget.tech/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="http://webdeveloper.chvlad0w.beget.tech/" />
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/en/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/" />
+    <loc>http://webdeveloper.chvlad0w.beget.tech/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="http://webdeveloper.chvlad0w.beget.tech/" />
+    <xhtml:link rel="alternate" hreflang="en" href="http://webdeveloper.chvlad0w.beget.tech/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="http://webdeveloper.chvlad0w.beget.tech/" />
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

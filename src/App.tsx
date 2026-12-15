@@ -28,6 +28,7 @@ import {
   type EstimateOptionId,
   type SiteTypeId,
 } from './lib/estimate';
+import { TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
 import './portfolio.css';
@@ -56,6 +57,46 @@ const contactPhone = '+7 995 515 2981';
 const maxFallbackUrl = 'tel:+79955152981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
 
+function TelegramAction({
+  label,
+  unavailableLabel,
+  testId,
+  className,
+}: {
+  label: string;
+  unavailableLabel: string;
+  testId: string;
+  className?: string;
+}) {
+  const url = TELEGRAM_URL.trim();
+  const actionClassName = `button button-secondary telegram-action${className ? ` ${className}` : ''}`;
+  if (!url) {
+    return (
+      <button
+        className={actionClassName}
+        type="button"
+        disabled
+        title={unavailableLabel}
+        data-testid={testId}
+      >
+        {label} <ArrowUpRight size={15} />
+      </button>
+    );
+  }
+
+  return (
+    <a
+      className={actionClassName}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid={testId}
+    >
+      {label} <ArrowUpRight size={15} />
+    </a>
+  );
+}
+
 const projects: Project[] = [
   {
     index: '01',
@@ -64,8 +105,8 @@ const projects: Project[] = [
     description: 'Русскоязычный гид по компьютерной грамотности: каталог тем, статьи и поиск по материалам.',
     task: 'Собрать понятную структуру справочника по компьютерной грамотности.',
     solution: 'Организовал разделы, поиск и фильтрацию материалов; проверил основные сценарии навигации.',
-    result: 'Сайт опубликован на Netlify; главная страница и материалы справочника доступны без входа.',
-    stack: 'React · TypeScript · Vite · Replit Agent',
+    result: 'Опубликованная версия доступна по ссылке; главная страница и материалы справочника открыты без входа.',
+    stack: 'React · TypeScript · Vite',
     visual: 'literacy',
     image: `${import.meta.env.BASE_URL}computer-literacy.jpg`,
     imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
@@ -81,7 +122,7 @@ const projects: Project[] = [
     description: 'Материалы о столярном деле: уроки, планы проектов, справочник пород древесины, глоссарий и безопасность.',
     task: 'Собрать учебный сайт, где столяр найдёт уроки, проекты и справочные материалы.',
     solution: 'Связал тематические разделы, уроки, планы проектов, справочник древесины, глоссарий и материалы по безопасности.',
-    result: 'Сайт доступен на Netlify и служит источником контента для мобильного приложения.',
+    result: 'Опубликованная версия доступна по ссылке и служит источником контента для мобильного приложения.',
     stack: 'React · TypeScript · Vite',
     visual: 'woodcraft',
     image: `${import.meta.env.BASE_URL}woodcraft-school.jpg`,
@@ -221,9 +262,8 @@ function matchesProjectFilter(project: Project, filter: ProjectFilter) {
 
 function detectLanguageFromPath(): Language {
   if (typeof window === 'undefined') return 'ru';
-  const route = window.location.pathname
-    .replace(import.meta.env.BASE_URL, '')
-    .replace(/^\/+|\/+$/g, '');
+  const segments = window.location.pathname.replace(/\/+$/g, '').split('/');
+  const route = segments[segments.length - 1] ?? '';
   return route === 'en' ? 'en' : 'ru';
 }
 
@@ -378,7 +418,9 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   );
   const estimateWhatsAppUrl = `https://wa.me/79955152981?text=${encodeURIComponent(estimateMessage)}`;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.')}`;
-  const languageHref = language === 'ru' ? `${import.meta.env.BASE_URL}en/` : import.meta.env.BASE_URL;
+  const languageHref = language === 'ru'
+    ? `${import.meta.env.BASE_URL}en/`
+    : import.meta.env.BASE_URL === './' ? '../' : import.meta.env.BASE_URL;
   const localizedConcepts = businessConcepts.map((concept) => ({
     ...concept,
     ...t.concepts.items[concept.id],
@@ -470,9 +512,17 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
-          <a className="button button-primary nav-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-header-whatsapp">
-            {t.nav.whatsapp} <ArrowUpRight size={15} />
-          </a>
+          <div className="nav-contact-actions">
+            <a className="button button-primary nav-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-header-whatsapp">
+              {t.nav.whatsapp} <ArrowUpRight size={15} />
+            </a>
+            <TelegramAction
+              label={t.contact.telegram}
+              unavailableLabel={t.contact.telegramUnavailable}
+              testId="link-header-telegram"
+              className="nav-telegram"
+            />
+          </div>
         </nav>
       </header>
 
@@ -486,11 +536,20 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="hero-employment-note">{t.hero.employmentNote}</p>
               <div className="hero-actions">
                 <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={16} /></a>
+                <TelegramAction
+                  label={t.contact.telegram}
+                  unavailableLabel={t.contact.telegramUnavailable}
+                  testId="link-hero-telegram"
+                />
                 <a className="button button-secondary" href={maxFallbackUrl} aria-label={t.contact.maxAria(contactPhone)} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
               </div>
               <p className="hero-phone">{contactPhone}</p>
             </div>
             <div className="hero-showcase reveal">
+              <span className="hero-showcase-badge">
+                <Check size={14} aria-hidden="true" />
+                {t.hero.previewBadge}
+              </span>
               <img
                 src={`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`}
                 srcSet={getResponsiveWebpSrcSet(`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`, 1440)}
@@ -684,15 +743,22 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                     : t.calculator.selectType}
                 </p>
                 {selectedSiteType ? (
-                  <a
-                    className="button button-primary estimate-cta"
-                    href={estimateWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="link-estimate-whatsapp"
-                  >
-                    {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                  </a>
+                  <>
+                    <a
+                      className="button button-primary estimate-cta"
+                      href={estimateWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="link-estimate-whatsapp"
+                    >
+                      {t.calculator.whatsapp} <ArrowUpRight size={16} />
+                    </a>
+                    <TelegramAction
+                      label={t.contact.telegram}
+                      unavailableLabel={t.contact.telegramUnavailable}
+                      testId="link-estimate-telegram"
+                    />
+                  </>
                 ) : (
                   <button
                     className="button button-primary estimate-cta"
@@ -734,6 +800,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               </div>
               <div className="pricing-contact">
                 <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={15} /></a>
+                <TelegramAction
+                  label={t.contact.telegram}
+                  unavailableLabel={t.contact.telegramUnavailable}
+                  testId="link-pricing-telegram"
+                />
                 <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
               </div>
             </div>
@@ -811,6 +882,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                     <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-contact-whatsapp">
                       {t.nav.whatsapp} <ArrowUpRight size={15} />
                   </a>
+                    <TelegramAction
+                      label={t.contact.telegram}
+                      unavailableLabel={t.contact.telegramUnavailable}
+                      testId="link-contact-telegram"
+                    />
                     <a className="button button-secondary" href={maxFallbackUrl} aria-label={t.contact.maxAria(contactPhone)} data-testid="link-contact-max">
                       {t.nav.max} <ArrowUpRight size={15} />
                   </a>

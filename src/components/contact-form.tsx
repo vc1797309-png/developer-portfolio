@@ -10,7 +10,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { TELEGRAM_URL } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
+
+export const WEB3FORMS_ACCESS_KEY: string = '2a6fe2e1-257e-45ae-8760-174176e0ccca';
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 type ContactValues = {
   name: string;
@@ -20,6 +24,7 @@ type ContactValues = {
 
 export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
+  const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
   const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const form = useForm<ContactValues>({
     defaultValues: { name: '', email: '', message: '' },
@@ -27,25 +32,33 @@ export default function ContactForm({ language }: { language: Language }) {
 
   const submitRequest = async (values: ContactValues) => {
     setSubmissionState('sending');
-    const body = new URLSearchParams({
-      'form-name': 'portfolio-contact',
-      subject: language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry',
-      name: values.name.trim(),
-      email: values.email.trim(),
-      message: values.message.trim(),
-      'bot-field': '',
-    });
+    if (!WEB3FORMS_ACCESS_KEY.trim()) {
+      setSubmissionState('error');
+      return;
+    }
 
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}__forms.html`, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-        body: body.toString(),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY.trim(),
+          subject: language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry',
+          name: values.name.trim(),
+          email: values.email.trim(),
+          message: values.message.trim(),
+        }),
       });
 
       if (!response.ok) {
-        throw new Error(`Netlify Forms вернул ${response.status}.`);
+        throw new Error(`Web3Forms returned ${response.status}.`);
       }
+
+      const result = (await response.json()) as { success?: boolean };
+      if (!result.success) throw new Error('Web3Forms did not confirm the request.');
 
       form.reset();
       setSubmissionState('success');
@@ -59,22 +72,11 @@ export default function ContactForm({ language }: { language: Language }) {
       <Form {...form}>
         <form
           className="contact-form ym-hide-content"
-          name="portfolio-contact"
           method="POST"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
           onSubmit={form.handleSubmit(submitRequest)}
           noValidate
           data-testid="form-contact"
         >
-        <input type="hidden" name="form-name" value="portfolio-contact" />
-        <input type="hidden" name="subject" value={language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry'} />
-        <div className="contact-honeypot" aria-hidden="true">
-          <label>
-            {copy.honeypot}
-            <input name="bot-field" tabIndex={-1} autoComplete="off" />
-          </label>
-        </div>
         <FormField
           control={form.control}
           name="name"
@@ -182,9 +184,23 @@ export default function ContactForm({ language }: { language: Language }) {
           </p>
         )}
         {submissionState === 'error' && (
-          <p className="contact-form-status is-error" role="alert" data-testid="status-contact-form">
-            {copy.error}
-          </p>
+          <div className="contact-form-error" role="alert" data-testid="status-contact-form">
+            <p className="contact-form-status is-error">{copy.error}</p>
+            <div className="contact-form-error-actions">
+              <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                {copy.errorWhatsapp} <ArrowUpRight size={14} />
+              </a>
+              {TELEGRAM_URL.trim() ? (
+                <a className="button button-secondary" href={TELEGRAM_URL.trim()} target="_blank" rel="noopener noreferrer">
+                  {copy.errorTelegram} <ArrowUpRight size={14} />
+                </a>
+              ) : (
+                <button className="button button-secondary" type="button" disabled title={portfolioCopy[language].contact.telegramUnavailable}>
+                  {copy.errorTelegram} <ArrowUpRight size={14} />
+                </button>
+              )}
+            </div>
+          </div>
         )}
         </form>
       </Form>

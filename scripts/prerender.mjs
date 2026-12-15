@@ -8,25 +8,18 @@ process.env.NODE_ENV = 'production';
 
 const projectRoot = process.cwd();
 const outputPath = path.join(projectRoot, 'dist/public/index.html');
-const sourceSiteBase =
-  'https://woodcraft-academy--VladislavB5.replit.app/developer-portfolio/';
-const siteOrigin = (
-  process.env.SITE_URL ?? 'https://developer-portfolio-229.netlify.app'
-).replace(/\/+$/, '');
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error('BASE_PATH is required to build the portfolio.');
-}
-
-const siteBase = new URL('/', `${siteOrigin}/`).toString();
+const fallbackSiteUrl = 'http://webdeveloper.chvlad0w.beget.tech';
+const SITE_URL = process.env.SITE_URL ?? fallbackSiteUrl;
+const siteOrigin = SITE_URL.replace(/\/+$/, '');
+const basePath = process.env.PORTFOLIO_BASE_PATH ?? '/';
+const siteBase = new URL(basePath.endsWith('/') ? basePath : `${basePath}/`, `${siteOrigin}/`).toString();
 const vite = await createServer({
   configFile: path.join(projectRoot, 'vite.config.ts'),
   mode: 'production',
   appType: 'custom',
   logLevel: 'error',
   optimizeDeps: { noDiscovery: true, include: [] },
-  server: { middlewareMode: true },
+  server: { middlewareMode: true, hmr: false },
 });
 
 try {
@@ -92,7 +85,7 @@ try {
       ? 'Web developer portfolio of Vladislav Bulov in Omsk'
       : 'Портфолио веб-разработчика Владислава Булова из Омска';
     let html = template
-      .replaceAll(sourceSiteBase, siteBase)
+      .replaceAll(`${fallbackSiteUrl}/`, siteBase)
       .replace(/<html lang="[^"]*">/, `<html lang="${htmlLanguage}">`)
       .replace(/<title>[^<]*<\/title>/, `<title>${copy.seo.title}</title>`)
       .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${copy.seo.description}" />`)
@@ -101,11 +94,13 @@ try {
       .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${copy.seo.title}" />`)
       .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${copy.seo.ogDescription}" />`)
       .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${pageUrl}" />`)
+      .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${siteBase}og-portfolio.png" />`)
       .replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${locale}" />`)
       .replace(/<meta property="og:site_name" content="[^"]*" \/>/, `<meta property="og:site_name" content="${siteName}" />`)
       .replace(/<meta property="og:image:alt" content="[^"]*" \/>/, `<meta property="og:image:alt" content="${imageAlt}" />`)
       .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${copy.seo.title}" />`)
       .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${copy.seo.ogDescription}" />`)
+      .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${siteBase}og-portfolio.png" />`)
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(structuredData(language, pageUrl))}</script>`);
 
     const alternates = [
@@ -122,7 +117,18 @@ try {
       React.createElement(ErrorBoundary, null, React.createElement(App, { initialLanguage: language })),
     );
     const shell = localizeShell(htmlTemplate, language, pageUrl);
-    const prerenderedHtml = shell.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
+    let prerenderedHtml = shell.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
+    const relativeBase = language === 'en' ? '../' : './';
+    prerenderedHtml = prerenderedHtml.replace(
+      /((?:href|src|srcset)=")([^"]*)"/gi,
+      (_, attribute, value) => {
+        const relativeValue = value
+          .replace(/(^|,\s*)\/(?=[^/])/g, `$1${relativeBase}`)
+          .replace(/(^|,\s*)\.\/(?=[^/])/g, `$1${relativeBase}`)
+          .replace(/(^|,\s*)\/(?=$|[\s,])/g, `$1${relativeBase}`);
+        return `${attribute}${relativeValue}"`;
+      },
+    );
     if (prerenderedHtml === shell) {
       throw new Error(`Could not render ${language} page into the #root shell.`);
     }
@@ -136,7 +142,7 @@ try {
   for (const fileName of ['robots.txt', 'sitemap.xml']) {
     const filePath = path.join(projectRoot, 'dist/public', fileName);
     let content = await readFile(filePath, 'utf8');
-    content = content.replaceAll(sourceSiteBase, siteBase);
+    content = content.replaceAll(`${fallbackSiteUrl}/`, siteBase);
     if (fileName === 'sitemap.xml') {
       const buildDate = new Date().toISOString().slice(0, 10);
       content = content.replace(/<lastmod>[^<]+<\/lastmod>/g, `<lastmod>${buildDate}</lastmod>`);

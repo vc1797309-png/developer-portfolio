@@ -5,7 +5,7 @@ export const siteTypes = [
     price: 15000,
     kicker: '01 / СТАРТ',
     cardTitle: 'Сайт-визитка / лендинг',
-    includes: '1–3 экрана, адаптив, форма заявки, домен + хостинг на 1 год, SSL, инструкция.',
+    includes: '1–3 экрана, адаптив, форма заявки, инструкция.',
     term: 'Срок: 5–7 дней',
     featured: false,
   },
@@ -15,7 +15,7 @@ export const siteTypes = [
     price: 25000,
     kicker: '02 / КАТАЛОГ',
     cardTitle: 'Справочник / каталог',
-    includes: 'навигация, поиск/фильтры, адаптив, домен + хостинг на 1 год, SSL, инструкция.',
+    includes: 'навигация, поиск/фильтры, адаптив, инструкция.',
     term: 'Срок: 10–14 дней',
     featured: true,
   },
@@ -24,7 +24,7 @@ export const siteTypes = [
 export type SiteTypeId = (typeof siteTypes)[number]['id'];
 
 export const estimateOptions = [
-  { id: 'domain', label: 'Настройка домена + хостинга + SSL', price: 3000 },
+  { id: 'domain', label: 'Перенос на ваш действующий домен и корпоративная почта', price: 3000 },
   { id: 'form', label: 'Форма заявки на почту или в Telegram', price: 2000 },
   { id: 'analytics', label: 'Яндекс.Метрика', price: 2000 },
 ] as const;

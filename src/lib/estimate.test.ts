@@ -32,6 +32,11 @@ test('selected add-ons increase the estimate by their displayed prices', () => {
     calculateEstimate('landing', ['domain', 'form', 'analytics']),
     22000,
   );
+
+  assert.equal(
+    estimateOptions.find((option) => option.id === 'domain')?.label,
+    'Перенос на ваш действующий домен и корпоративная почта',
+  );
 });
 
 test('an unselected site type has no base price', () => {

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: http://webdeveloper.chvlad0w.beget.tech/sitemap.xml

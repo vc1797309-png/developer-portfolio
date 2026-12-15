@@ -47,6 +47,7 @@ export type PortfolioCopy = {
     description: string;
     employmentNote: string;
     screenshotAlt: string;
+    previewBadge: string;
   };
   projects: {
     kicker: string;
@@ -152,6 +153,8 @@ export type PortfolioCopy = {
     maxAria: (phone: string) => string;
     email: string;
     honesty: string;
+    telegram: string;
+    telegramUnavailable: string;
     formKicker: string;
     formTitle: string;
     formIntro: string;
@@ -173,11 +176,12 @@ export type PortfolioCopy = {
       messageTooShort: string;
       privacy: string;
       responseNote: string;
-      honeypot: string;
       submit: string;
       sending: string;
       success: string;
       error: string;
+      errorWhatsapp: string;
+      errorTelegram: string;
     };
   };
   footer: {
@@ -227,6 +231,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       description: 'Лендинги, сайты-визитки, справочники и каталоги. Отвечаю в день обращения. Первая консультация — бесплатно.',
       employmentNote: 'Работаю как самозанятый: договор, чек, фиксированная цена до старта.',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
+      previewBadge: 'Запуск за 5–7 дней · Адаптив + заявка в мессенджер',
     },
     projects: {
       kicker: '01 — ПРОЕКТЫ',
@@ -255,7 +260,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'Русскоязычный гид по компьютерной грамотности: каталог тем, статьи и поиск по материалам.',
           task: 'Собрать понятную структуру справочника по компьютерной грамотности.',
           solution: 'Организовал разделы, поиск и фильтрацию материалов; проверил основные сценарии навигации.',
-          result: 'Сайт опубликован на Netlify; главная страница и материалы справочника доступны без входа.',
+          result: 'Опубликованная версия доступна по ссылке; главная страница и материалы справочника открыты без входа.',
           imageAlt: 'Скриншот сайта «Понятный компьютер» с каталогом справочных материалов',
           state: 'Скриншот опубликованного сайта',
         },
@@ -265,7 +270,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'Материалы о столярном деле: уроки, планы проектов, справочник пород древесины, глоссарий и безопасность.',
           task: 'Собрать учебный сайт, где столяр найдёт уроки, проекты и справочные материалы.',
           solution: 'Связал тематические разделы, уроки, планы проектов, справочник древесины, глоссарий и материалы по безопасности.',
-          result: 'Сайт доступен на Netlify и служит источником контента для мобильного приложения.',
+          result: 'Опубликованная версия доступна по ссылке и служит источником контента для мобильного приложения.',
           imageAlt: 'Скриншот сайта «Столярная мастерская» с учебными материалами',
           state: 'Скриншот опубликованного сайта',
         },
@@ -395,19 +400,19 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           label: 'Лендинг / визитка',
           kicker: '01 / СТАРТ',
           cardTitle: 'Сайт-визитка / лендинг',
-          includes: '1–3 экрана, адаптив, форма заявки, домен + хостинг на 1 год, SSL, инструкция.',
+          includes: '1–3 экрана, адаптив, форма заявки, инструкция.',
           term: 'Срок: 5–7 дней',
         },
         catalog: {
           label: 'Справочник / каталог',
           kicker: '02 / КАТАЛОГ',
           cardTitle: 'Справочник / каталог',
-          includes: 'навигация, поиск/фильтры, адаптив, домен + хостинг на 1 год, SSL, инструкция.',
+          includes: 'навигация, поиск/фильтры, адаптив, инструкция.',
           term: 'Срок: 10–14 дней',
         },
       },
       addOnLabels: {
-        domain: 'Настройка домена + хостинга + SSL',
+        domain: 'Перенос на ваш действующий домен и корпоративная почта',
         form: 'Форма заявки на почту или в Telegram',
         analytics: 'Яндекс.Метрика',
       },
@@ -463,9 +468,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       maxAria: (phone) => `Позвонить по номеру ${phone}`,
       email: 'Написать на почту',
       honesty: 'Работаю как самозанятый. Выдаю чек. Оплата на карту или по СБП.',
+      telegram: 'Написать в Telegram',
+      telegramUnavailable: 'Ссылка на Telegram пока не указана',
       formKicker: '07 / ЗАЯВКА',
       formTitle: 'Удобнее оставить заявку?',
-      formIntro: 'Напишите, что нужно сделать, и оставьте контакт для ответа. Заявка попадёт в защищённую форму Netlify.',
+      formIntro: 'Опишите задачу и оставьте контакт для ответа. Заявка отправится через защищённый сервис формы.',
       form: {
         nameLabel: 'Имя',
         namePlaceholder: 'Как к вам обращаться',
@@ -482,13 +489,14 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageRequired: 'Напишите сообщение.',
         messageTooLong: 'Сообщение должно быть короче 500 символов.',
         messageTooShort: 'Сообщение должно содержать не менее 10 символов.',
-        privacy: 'Имя, почта и сообщение передаются через Netlify Forms и доступны владельцу сайта для ответа. Не указывайте чувствительные данные.',
+        privacy: 'Имя, почта и сообщение передаются через Web3Forms для ответа. Не указывайте чувствительные данные.',
         responseNote: 'Отвечу в течение дня. Если срочно — напишите в WhatsApp.',
-        honeypot: 'Не заполняйте это поле',
         submit: 'Отправить заявку',
         sending: 'Отправляю заявку…',
-        success: 'Netlify подтвердил приём заявки. Отвечу по указанной почте.',
-        error: 'Не удалось подтвердить отправку. Заявка не отмечена как отправленная — напишите в WhatsApp или на почту.',
+        success: 'Заявка отправлена. Отвечу по указанной почте.',
+        error: 'Не удалось отправить заявку. Выберите удобный способ связи:',
+        errorWhatsapp: 'Написать в WhatsApp',
+        errorTelegram: 'Написать в Telegram',
       },
     },
     footer: {
@@ -527,6 +535,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       description: 'Landing pages, business websites, guides, and catalogs. I reply the same day. The first consultation is free.',
       employmentNote: 'Registered as self-employed in Russia: written agreement, receipt, and a fixed price before work begins.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
+      previewBadge: 'Launch in 5–7 days · Responsive + messenger inquiry',
     },
     projects: {
       kicker: '01 — PROJECTS',
@@ -555,7 +564,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'A Russian-language computer literacy guide with topic sections, articles, and search.',
           task: 'Create a clear structure for a computer literacy reference site.',
           solution: 'Organized the sections, search, and content filters, then checked the main navigation flows.',
-          result: 'Published on Netlify; the homepage and guide materials are available without signing in.',
+          result: 'The published version is available at the project link; the homepage and guide materials are open without signing in.',
           imageAlt: 'Screenshot of the Russian-language Clear Computer Guide website and its article catalog',
           state: 'Screenshot of published website',
         },
@@ -565,7 +574,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'A Russian-language woodworking resource with lessons, project plans, a wood species guide, glossary, and safety information.',
           task: 'Build a learning site where woodworkers can find lessons, projects, and reference materials.',
           solution: 'Connected topic sections, lessons, project plans, a wood guide, a glossary, and safety materials.',
-          result: 'Published on Netlify and used as the content source for a companion mobile app.',
+          result: 'The published version is available at the project link and serves as the content source for a companion mobile app.',
           imageAlt: 'Screenshot of the Russian-language Woodworking Workshop learning site',
           state: 'Screenshot of published website',
         },
@@ -695,19 +704,19 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           label: 'Landing page / business site',
           kicker: '01 / START',
           cardTitle: 'Landing page / business website',
-          includes: '1–3 sections, responsive layout, inquiry form, domain + 1 year of hosting, SSL, and handoff instructions.',
+          includes: '1–3 sections, responsive layout, inquiry form, and handoff instructions.',
           term: 'Typical timing: 5–7 days',
         },
         catalog: {
           label: 'Guide / catalog',
           kicker: '02 / CATALOG',
           cardTitle: 'Guide / catalog',
-          includes: 'navigation, search and filters, responsive layout, domain + 1 year of hosting, SSL, and handoff instructions.',
+          includes: 'navigation, search and filters, responsive layout, and handoff instructions.',
           term: 'Typical timing: 10–14 days',
         },
       },
       addOnLabels: {
-        domain: 'Domain, hosting, and SSL setup',
+        domain: 'Move to your existing domain and business email',
         form: 'Inquiry form sent to email or Telegram',
         analytics: 'Yandex Metrica',
       },
@@ -763,9 +772,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       maxAria: (phone) => `Call ${phone}`,
       email: 'Send an email',
       honesty: 'Registered as self-employed in Russia. Receipt provided. Payment by card or Faster Payments System.',
+      telegram: 'Message on Telegram',
+      telegramUnavailable: 'Telegram link has not been added yet',
       formKicker: '07 / PROJECT REQUEST',
       formTitle: 'Prefer to leave a request?',
-      formIntro: 'Tell me what you need and leave a way to reach you. Requests are submitted through Netlify Forms.',
+      formIntro: 'Describe your project and leave a way to reach you. The request is sent through a secure form service.',
       form: {
         nameLabel: 'Name',
         namePlaceholder: 'How should I address you?',
@@ -782,13 +793,14 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageRequired: 'Please enter a message.',
         messageTooLong: 'Message must be fewer than 500 characters.',
         messageTooShort: 'Message must contain at least 10 characters.',
-        privacy: 'Your name, email, and message are sent through Netlify Forms and are available to the site owner for a reply. Do not include sensitive information.',
+        privacy: 'Your name, email, and message are sent through Web3Forms so I can reply. Do not include sensitive information.',
         responseNote: 'I’ll reply within a day. If it’s urgent, message me on WhatsApp.',
-        honeypot: 'Leave this field empty',
         submit: 'Send request',
         sending: 'Sending request…',
-        success: 'Netlify confirmed receipt of your request. I’ll reply to the email you provided.',
-        error: 'The request was not confirmed as sent. Please message me on WhatsApp or by email instead.',
+        success: 'Your request was sent. I’ll reply to the email you provided.',
+        error: 'The request could not be sent. Choose a direct way to contact me:',
+        errorWhatsapp: 'Message on WhatsApp',
+        errorTelegram: 'Message on Telegram',
       },
     },
     footer: {
