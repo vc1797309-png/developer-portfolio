@@ -6,7 +6,7 @@
 
 Скопируйте **содержимое** `dist/public/` в каталог `public_html/`. Не загружайте саму папку `public`. В сборке уже есть главная страница, `/en/`, локальные шрифты, `robots.txt` и `sitemap.xml`; ссылки на ресурсы относительные.
 
-Публичный адрес для SEO: `http://webdeveloper.chvlad0w.beget.tech`.
+Публичный адрес для SEO: `https://developer-omsk.ru`.
 
 ## Обновление сборки
 

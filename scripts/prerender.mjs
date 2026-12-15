@@ -8,7 +8,7 @@ process.env.NODE_ENV = 'production';
 
 const projectRoot = process.cwd();
 const outputPath = path.join(projectRoot, 'dist/public/index.html');
-const fallbackSiteUrl = 'http://webdeveloper.chvlad0w.beget.tech';
+const fallbackSiteUrl = 'https://developer-omsk.ru';
 const SITE_URL = process.env.SITE_URL ?? fallbackSiteUrl;
 const siteOrigin = SITE_URL.replace(/\/+$/, '');
 const basePath = process.env.PORTFOLIO_BASE_PATH ?? '/';

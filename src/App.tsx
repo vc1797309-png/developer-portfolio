@@ -945,7 +945,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a
             className="footer-metrika"
-            href="https://metrika.yandex.ru/stat/?id=115049685&amp;from=informer"
+            href="https://metrika.yandex.ru/stat/?id=115118161&amp;from=informer"
             target="_blank"
             rel="nofollow noopener noreferrer"
             aria-label={language === 'en' ? 'Open Yandex Metrica statistics' : 'Открыть статистику Яндекс.Метрики'}
@@ -956,13 +956,13 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               </span>
             ) : (
               <img
-                src="https://metrika-informer.com/informer/115049685/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
+                src="https://metrika-informer.com/informer/115118161/3_1_FFFFFFFF_F3EEEEFF_0_pageviews"
                 alt={language === 'en' ? 'Yandex Metrica' : 'Яндекс.Метрика'}
                 title={language === 'en'
                   ? "Yandex Metrica: today's pageviews, visits and unique visitors"
                   : 'Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)'}
                 className="footer-metrika-image"
-                data-cid="115049685"
+                data-cid="115118161"
                 data-lang={language}
                 onError={() => setMetrikaImageFailed(true)}
               />
