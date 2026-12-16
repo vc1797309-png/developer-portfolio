@@ -1,5 +1,15 @@
 export const siteTypes = [
   {
+    id: 'businessCard',
+    label: 'Сайт-визитка',
+    price: 12000,
+    kicker: '00 / СТАРТ',
+    cardTitle: 'Сайт-визитка',
+    includes: 'Одна страница, 3–4 секции: о бизнесе, услуги и прайс, контакты.',
+    term: 'Срок: 3–4 дня',
+    featured: false,
+  },
+  {
     id: 'landing',
     label: 'Лендинг / концепт-сайт',
     price: 25000,
@@ -38,15 +48,15 @@ export const estimateOptions = [
   { id: 'form', label: 'Расширенная форма с отправкой заявки на почту или в Telegram', price: 2000 },
   { id: 'analytics', label: 'Яндекс.Метрика', price: 2000 },
   { id: 'map', label: 'Интерактивная карта Яндекс / 2ГИС', price: 3000 },
-  { id: 'theme', label: 'Переключатель светлой и тёмной темы', price: 5000 },
+  { id: 'theme', label: 'Переключатель светлой и тёмной темы', price: 3000 },
   { id: 'pwaPrint', label: 'PWA-режим и версия для печати / PDF', price: 6000 },
-  { id: 'searchGlossary', label: 'Мгновенный поиск, фильтрация по тегам и словарь', price: 7000 },
-  { id: 'quiz', label: 'Интерактивный квиз или тесты с подсчётом баллов', price: 8000 },
+  { id: 'searchGlossary', label: 'Мгновенный поиск, фильтрация по тегам и словарь', price: 6000 },
+  { id: 'quiz', label: 'Интерактивный квиз или тесты с подсчётом баллов', price: 6000 },
   { id: 'copywriting', label: 'Копирайтинг с нуля без шаблонов и «рыбы»', price: 8000 },
-  { id: 'progress', label: 'Прогресс, чек-листы, уровни и экспорт JSON', price: 10000 },
+  { id: 'progress', label: 'Прогресс, чек-листы, уровни и экспорт JSON', price: 8000 },
   { id: 'bilingual', label: 'Русская и английская версии с SEO и hreflang', price: 10000 },
-  { id: 'engineering', label: 'Инженерный или расчётный модуль', price: 12000 },
-  { id: 'speed', label: 'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты', price: 5000 },
+  { id: 'engineering', label: 'Инженерный или расчётный модуль', price: 8000 },
+  { id: 'speed', label: 'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты', price: 3000 },
 ] as const;
 
 export type EstimateOptionId = (typeof estimateOptions)[number]['id'];
