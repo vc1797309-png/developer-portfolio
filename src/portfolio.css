@@ -501,7 +501,9 @@
 .estimate-step legend { width: auto; padding: 0; color: var(--text); font-size: 15px; font-weight: 650; }
 .estimate-step legend span { margin-right: 9px; color: var(--label); font: 11px var(--mono); }
 .estimate-choice-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+.estimate-plan-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .estimate-choice { display: grid; min-width: 0; min-height: 66px; grid-template-columns: 18px minmax(0, 1fr); align-content: center; align-items: start; gap: 7px 10px; padding: 12px; border: 1px solid #e1e7ee; border-radius: 8px; color: var(--body); background: var(--surface); cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.estimate-plan-list .estimate-choice { min-height: 88px; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
 .estimate-choice:hover, .estimate-choice.is-selected { border-color: var(--blue); background: rgb(37 99 235 / 4%); }
 .estimate-choice:active { transform: translateY(1px); }
 .estimate-choice input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
@@ -515,6 +517,8 @@
 .estimate-choice.is-selected .choice-check { border-color: var(--blue); color: #fff; background: var(--blue); }
 .choice-label { color: var(--text); font-size: 14px; font-weight: 550; line-height: 1.45; }
 .choice-price { grid-column: 2; color: var(--body); font: 12px var(--mono); white-space: normal; }
+.estimate-addon-list .choice-label { min-width: 0; overflow-wrap: anywhere; }
+.estimate-addon-list .choice-price { margin-top: 4px; }
 .estimate-step-hint { margin: 10px 0 0; color: var(--label); font-size: 12px; line-height: 1.5; }
 .estimate-summary-step { padding-bottom: 8px; }
 .estimate-summary-card {
@@ -813,6 +817,10 @@
   .about-profile { grid-template-columns: 200px minmax(0, 1fr); gap: 22px; }
 }
 
+@media (max-width: 1023px) {
+  .estimate-plan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 680px) {
   html { scroll-padding-top: 72px; }
   .container { width: min(100% - 36px, 540px); }
@@ -868,6 +876,7 @@
   .estimate-step { padding: 18px 0 20px 13px; }
   .estimate-choice-list { grid-template-columns: 1fr; gap: 8px; }
   .estimate-choice { min-height: 48px; }
+  .estimate-plan-list .estimate-choice { min-height: 66px; }
   .estimate-summary-card { padding: 15px; }
   .estimate-summary-actions.has-selection { grid-template-columns: 1fr; }
   .estimate-total { font-size: 24px; }

@@ -706,8 +706,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <fieldset className={`estimate-step${siteType ? '' : ' is-active'}`}>
                 <legend><span>01</span> {t.calculator.siteType}</legend>
                 <div className="estimate-choice-list estimate-plan-list">
-                  {localizedSiteTypes.map(({ id, label, price }, index) => (
-                    <label className={`estimate-choice${siteType === id ? ' is-selected' : ''}`} key={id}>
+                  {localizedSiteTypes.map(({ id, label, price, cardTitle }, index) => (
+                    <label
+                      className={`estimate-choice${siteType === id ? ' is-selected' : ''}`}
+                      key={id}
+                      title={cardTitle}
+                    >
                       <input
                         type="radio"
                         name="estimate-site-type"

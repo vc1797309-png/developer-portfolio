@@ -11,7 +11,7 @@ export const siteTypes = [
   },
   {
     id: 'landing',
-    label: 'Лендинг / концепт-сайт',
+    label: 'Лендинг / концепт',
     price: 25000,
     kicker: '01 / ЛЕНДИНГ',
     cardTitle: 'Лендинг или концепт-сайт',
@@ -21,7 +21,7 @@ export const siteTypes = [
   },
   {
     id: 'company',
-    label: 'Сайт компании / услуг',
+    label: 'Сайт компании',
     price: 45000,
     kicker: '02 / БИЗНЕС',
     cardTitle: 'Многостраничный сайт компании или услуг',
@@ -31,7 +31,7 @@ export const siteTypes = [
   },
   {
     id: 'portal',
-    label: 'Портал / база знаний / справочник',
+    label: 'Портал / справочник',
     price: 65000,
     kicker: '03 / ПОРТАЛ',
     cardTitle: 'Портал / база знаний / справочник',
@@ -56,7 +56,7 @@ export const estimateOptions = [
   { id: 'progress', label: 'Прогресс, чек-листы, уровни и экспорт JSON', price: 8000 },
   { id: 'bilingual', label: 'Русская и английская версии с SEO и hreflang', price: 10000 },
   { id: 'engineering', label: 'Инженерный или расчётный модуль', price: 8000 },
-  { id: 'speed', label: 'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты', price: 3000 },
+  { id: 'speed', label: 'Ускорение и PageSpeed 90+ — для действующих сайтов (в новых скорость уже в цене пакета)', price: 3000 },
 ] as const;
 
 export type EstimateOptionId = (typeof estimateOptions)[number]['id'];

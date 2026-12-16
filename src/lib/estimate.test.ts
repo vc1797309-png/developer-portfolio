@@ -5,9 +5,9 @@ import { portfolioCopy } from './portfolio-copy.ts';
 
 const expectedPlans = [
   { id: 'businessCard', label: 'Сайт-визитка', price: 12000 },
-  { id: 'landing', label: 'Лендинг / концепт-сайт', price: 25000 },
-  { id: 'company', label: 'Сайт компании / услуг', price: 45000 },
-  { id: 'portal', label: 'Портал / база знаний / справочник', price: 65000 },
+  { id: 'landing', label: 'Лендинг / концепт', price: 25000 },
+  { id: 'company', label: 'Сайт компании', price: 45000 },
+  { id: 'portal', label: 'Портал / справочник', price: 65000 },
 ] as const;
 
 const expectedOptions = [
@@ -55,6 +55,14 @@ test('Russian and English copies include every plan and add-on', () => {
   assert.equal(portfolioCopy.ru.calculator.plans.businessCard.kicker, '00 / СТАРТ');
   assert.equal(portfolioCopy.ru.calculator.plans.businessCard.term, 'Срок: 3–4 дня');
   assert.equal(portfolioCopy.en.calculator.plans.businessCard.term, 'Typical timing: 3–4 days');
+  assert.deepEqual(
+    siteTypes.map(({ id }) => portfolioCopy.ru.calculator.plans[id].label),
+    ['Сайт-визитка', 'Лендинг / концепт', 'Сайт компании', 'Портал / справочник'],
+  );
+  assert.deepEqual(
+    siteTypes.map(({ id }) => portfolioCopy.en.calculator.plans[id].label),
+    ['Business card website', 'Landing / concept', 'Company website', 'Portal / guide'],
+  );
   assert.equal(
     portfolioCopy.ru.calculator.disclaimer,
     'Адаптация под телефон уже в цене. Это ориентир — точную стоимость назову после короткого обсуждения, бесплатно.',
@@ -71,7 +79,10 @@ test('Russian and English copies include every plan and add-on', () => {
     portfolioCopy.en.benefits.items[1],
     'Your customer will find what they need and contact you — checked on a phone and computer before handoff',
   );
-  assert.match(portfolioCopy.ru.calculator.addOnLabels.speed, /Google PageSpeed \(90\+ баллов\)/);
+  assert.equal(
+    portfolioCopy.ru.calculator.addOnLabels.speed,
+    'Ускорение и PageSpeed 90+ — для действующих сайтов (в новых скорость уже в цене пакета)',
+  );
   assert.match(portfolioCopy.ru.calculator.addOnLabels.speed, /для действующих сайтов/);
   assert.match(portfolioCopy.en.calculator.addOnLabels.speed, /existing websites/);
   assert.ok(portfolioCopy.ru.pricing.addOns.some((addOn) => addOn.includes('90+ баллов')));
@@ -132,6 +143,14 @@ test('selected add-ons increase the estimate by their displayed prices', () => {
     calculateEstimate('businessCard', estimateOptions.map((option) => option.id)),
     80000,
   );
+  const allOptionIds = estimateOptions.map((option) => option.id);
+  for (const plan of siteTypes) {
+    assert.equal(
+      calculateEstimate(plan.id, allOptionIds),
+      plan.price + estimateOptions.reduce((sum, option) => sum + option.price, 0),
+      `${plan.label} with every add-on`,
+    );
+  }
 
   assert.equal(
     estimateOptions.find((option) => option.id === 'domain')?.label,

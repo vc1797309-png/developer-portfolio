@@ -420,7 +420,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Срок: 3–4 дня',
         },
         landing: {
-          label: 'Лендинг / концепт-сайт',
+          label: 'Лендинг / концепт',
           kicker: '01 / ЛЕНДИНГ',
           cardTitle: 'Лендинг или концепт-сайт',
           features: [
@@ -432,7 +432,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Срок: 5–7 дней',
         },
         company: {
-          label: 'Сайт компании / услуг',
+          label: 'Сайт компании',
           kicker: '02 / БИЗНЕС',
           cardTitle: 'Многостраничный сайт компании или услуг',
           features: [
@@ -444,7 +444,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Срок: 10–14 дней',
         },
         portal: {
-          label: 'Портал / база знаний / справочник',
+          label: 'Портал / справочник',
           kicker: '03 / ПОРТАЛ',
           cardTitle: 'Портал / база знаний / справочник',
           features: [
@@ -469,7 +469,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         progress: 'Прогресс и чек-листы в LocalStorage, уровни и экспорт JSON',
         bilingual: 'Русская и английская версии с SEO и hreflang',
         engineering: 'Инженерный или расчётный модуль на сайте',
-        speed: 'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты — для действующих сайтов; в новых скорость уже в цене пакета',
+        speed: 'Ускорение и PageSpeed 90+ — для действующих сайтов (в новых скорость уже в цене пакета)',
       },
       estimateMessage: (type, options, amount) => `Здравствуйте! Интересует сайт. Тип: ${type}. Дополнительно: ${options}. Примерная стоимость от ${amount} руб.`,
     },
@@ -788,7 +788,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Typical timing: 3–4 days',
         },
         landing: {
-          label: 'Landing page / concept site',
+          label: 'Landing / concept',
           kicker: '01 / LANDING',
           cardTitle: 'Landing page or concept site',
           features: [
@@ -800,7 +800,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Typical timing: 5–7 days',
         },
         company: {
-          label: 'Company / service website',
+          label: 'Company website',
           kicker: '02 / BUSINESS',
           cardTitle: 'Multi-page company or service website',
           features: [
@@ -812,7 +812,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           term: 'Typical timing: 10–14 days',
         },
         portal: {
-          label: 'Content portal / knowledge base / guide',
+          label: 'Portal / guide',
           kicker: '03 / PORTAL',
           cardTitle: 'Content portal / knowledge base / guide',
           features: [
@@ -837,7 +837,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         progress: 'Client-side progress, checklists, levels, and JSON export with LocalStorage',
         bilingual: 'Bilingual RU / EN version with SEO and hreflang',
         engineering: 'Engineering or calculation module on the website',
-        speed: 'Speed & Core Web Vitals Optimization (Google PageSpeed Insights 90+ score, WebP images, local fonts) — for existing websites; new builds already include speed in the package',
+        speed: 'Speed and PageSpeed 90+ — for existing websites (new builds include speed in the package)',
       },
       estimateMessage: (type, options, amount) => `Hello! I’m interested in a website. Type: ${type}. Add-ons: ${options}. Estimated starting price: ${amount} RUB.`,
     },
