@@ -31,6 +31,7 @@ import {
 import { TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
+import RussianTrustSections from './components/russian-trust-sections';
 import './portfolio.css';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
@@ -44,6 +45,7 @@ type Project = {
   solution: string;
   result: string;
   stack: string;
+  features?: string[];
   visual: 'literacy' | 'woodcraft' | 'mobile' | 'api' | 'health' | 'blueprint' | 'courier';
   image?: string;
   imageAlt?: string;
@@ -204,14 +206,17 @@ const businessConcepts = [
   {
     id: 'barbershop',
     image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
+    url: 'https://britva-i-lombard.vercel.app',
   },
   {
     id: 'stolyarnaya-sloboda',
     image: `${import.meta.env.BASE_URL}concept-stolyarnaya-sloboda.webp`,
+    url: 'https://stolyarnaya-sloboda.vercel.app',
   },
   {
     id: 'lyumen-photo-studio',
     image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
+    url: 'https://lyumen-photo-studio.vercel.app',
   },
   {
     id: 'hlebny-omsk',
@@ -220,6 +225,7 @@ const businessConcepts = [
   {
     id: 'velodvizh-omsk',
     image: `${import.meta.env.BASE_URL}concept-velodvizh-omsk.webp`,
+    url: 'https://velodvizh-omsk.vercel.app',
   },
 ];
 
@@ -731,7 +737,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 <legend><span>02</span> {t.calculator.addOns}</legend>
                 <div className="estimate-choice-list estimate-addon-list">
                   {localizedOptions.map(({ id, label, price }, index) => (
-                    <label className={`estimate-choice estimate-checkbox${selectedOptions.includes(id) ? ' is-selected' : ''}`} key={id}>
+                    <label className={`estimate-choice estimate-checkbox${id === 'speed' ? ' estimate-choice-speed' : ''}${selectedOptions.includes(id) ? ' is-selected' : ''}`} key={id}>
                       <input
                         type="checkbox"
                         checked={selectedOptions.includes(id)}
@@ -901,6 +907,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </div>
         </section>
 
+        {language === 'ru' && <RussianTrustSections />}
+
         <section className="section contact" id="contact">
           <div className="container">
             <div className="contact-panel reveal">
@@ -924,9 +932,9 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       {t.nav.max} <ArrowUpRight size={15} />
                   </a>
                 </div>
-                  <p className="contact-number">{language === 'en' ? 'WhatsApp / phone:' : 'WhatsApp / телефон:'} {contactPhone}</p>
-                  <a className="contact-email" href="mailto:vc1797309@gmail.com" data-testid="link-contact-email">{t.contact.email} <ArrowUpRight size={13} /></a>
-                  <p className="contact-honesty">{t.contact.honesty}</p>
+                <p className="contact-number">{language === 'en' ? 'WhatsApp / Telegram / Max / phone:' : 'WhatsApp / Telegram / Max / телефон:'} {contactPhone}</p>
+                <a className="contact-email" href="mailto:tsf@chvladisl.ru" data-testid="link-contact-email">{t.contact.email} <ArrowUpRight size={13} /></a>
+                <p className="contact-honesty">{t.contact.honesty}</p>
               </div>
               <div className="contact-form-wrap is-open" data-testid="contact-form-wrap">
                 <div className="contact-form-heading">
