@@ -221,6 +221,7 @@ const businessConcepts = [
   {
     id: 'hlebny-omsk',
     image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
+    url: 'http://hleb.chvlad0w.beget.tech/',
   },
   {
     id: 'velodvizh-omsk',
@@ -687,12 +688,15 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       <a
                         className="concept-live-link"
                         href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={url.includes('.vercel.app') ? '_self' : '_blank'}
+                        rel={url.includes('.vercel.app') ? undefined : 'noopener noreferrer'}
                         data-testid={`link-live-concept-${id}`}
                       >
                         {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
+                    )}
+                    {!url && id === 'hlebny-omsk' && (
+                      <span className="concept-live-status">{t.concepts.comingSoon}</span>
                     )}
                   </div>
                 </article>

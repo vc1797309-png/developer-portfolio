@@ -6,3 +6,6 @@ node_modules/
 *.tsbuildinfo
 
 # Keep dist tracked for static shared-hosting deployment.
+
+# Generated deployment archive.
+/beget-deploy.zip

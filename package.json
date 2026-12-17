@@ -8,7 +8,8 @@
     "build": "vite build --config vite.config.ts && node scripts/prerender.mjs && node ../../scripts/validate-site-seo.mjs developer-portfolio",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/estimate.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/estimate.test.ts",
+    "deploy:beget": "npm run build && python3 scripts/deploy-beget-ftps.py"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

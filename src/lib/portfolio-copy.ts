@@ -96,6 +96,7 @@ export type PortfolioCopy = {
     intro: string;
     cta: string;
     openSite: string;
+    comingSoon: string;
     whatsappMessage: (title: string) => string;
     note: string;
     items: Record<string, { title: string; description: string; imageAlt: string }>;
@@ -384,6 +385,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Восемь концепций сайтов для малого бизнеса и локальных проектов в Омске.',
       cta: 'Обсудить похожий проект',
       openSite: 'Открыть сайт',
+      comingSoon: 'Сайт скоро появится',
       whatsappMessage: (title) => `Здравствуйте! Хочу сайт как в примере ${title}`,
       note: 'Это концепции. Ваш сайт будет с вашими фото, ценами и адресом',
       items: {
@@ -752,6 +754,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       intro: 'Eight website concepts for small businesses and local projects in Omsk.',
       cta: 'Discuss a similar project',
       openSite: 'Open site',
+      comingSoon: 'Website coming soon',
       whatsappMessage: (title) => `Hello! I’d like a website like the ${title} concept.`,
       note: 'These are portfolio concepts, not active businesses. Your website will use your photos, prices, and address.',
       items: {
