@@ -191,32 +191,32 @@ const businessConcepts = [
   {
     id: 'beauty-salon',
     image: `${import.meta.env.BASE_URL}concept-salon-preview.webp`,
-    url: 'https://omsk-beauty-salon.netlify.app/',
+    url: 'http://beauty-salon.developer-omsk.ru/',
   },
   {
     id: 'auto-service',
     image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp`,
-    url: 'https://omsk-auto-service.netlify.app/',
+    url: 'http://autoservice.developer-omsk.ru/',
   },
   {
     id: 'coffee-shop',
     image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
-    url: 'https://omsk-coffee-shop.netlify.app/',
+    url: 'http://kofeinya.developer-omsk.ru/',
   },
   {
     id: 'barbershop',
     image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
-    url: 'https://britva-i-lombard.vercel.app',
+    url: 'http://barbershop.developer-omsk.ru',
   },
   {
     id: 'stolyarnaya-sloboda',
     image: `${import.meta.env.BASE_URL}concept-stolyarnaya-sloboda.webp`,
-    url: 'https://stolyarnaya-sloboda.vercel.app',
+    url: 'http://sloboda.developer-omsk.ru',
   },
   {
     id: 'lyumen-photo-studio',
     image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
-    url: 'https://lyumen-photo-studio.vercel.app',
+    url: 'http://fotostudio.developer-omsk.ru',
   },
   {
     id: 'hlebny-omsk',
@@ -226,7 +226,7 @@ const businessConcepts = [
   {
     id: 'velodvizh-omsk',
     image: `${import.meta.env.BASE_URL}concept-velodvizh-omsk.webp`,
-    url: 'https://velodvizh-omsk.vercel.app',
+    url: 'http://velodvizh.developer-omsk.ru',
   },
 ];
 

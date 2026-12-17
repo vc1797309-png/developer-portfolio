@@ -30,11 +30,29 @@ try {
   const { portfolioCopy } = await vite.ssrLoadModule('/src/lib/portfolio-copy.ts');
   const htmlTemplate = await readFile(outputPath, 'utf8');
   const englishUrl = new URL('en/', siteBase).toString();
+  const publishedProjectUrls = {
+    '01': 'https://ponyatny-computer.netlify.app/',
+    '02': 'https://stolyarnaya-masterskaya.netlify.app/',
+    '03': 'https://zdorov-snowy.vercel.app/',
+    '04': 'https://chisty-chertozh-wood-hayp.bolt.host/',
+    '05': 'https://app-01a220a2-8943-7cb2-ab3d-ceea1fcb13a0-storage.website.yandexcloud.net/',
+  };
 
   const structuredData = (language, pageUrl) => {
     const isEnglish = language === 'en';
     const fullName = isEnglish ? 'Vladislav Bulov' : 'Владислав Булов';
     const pageDescription = portfolioCopy[language].seo.description;
+    const projectWorks = Object.entries(portfolioCopy[language].projects.items).map(([id, project]) => {
+      const url = publishedProjectUrls[id];
+      return {
+        '@type': 'CreativeWork',
+        '@id': `${url}#portfolio-project`,
+        name: project.title,
+        description: project.description,
+        url,
+        inLanguage: 'ru-RU',
+      };
+    });
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -48,7 +66,7 @@ try {
           url: pageUrl,
           jobTitle: isEnglish ? 'Freelance web developer' : 'Фрилансер по созданию сайтов',
           address: { '@type': 'PostalAddress', addressLocality: isEnglish ? 'Omsk' : 'Омск', addressCountry: 'RU' },
-          email: 'vc1797309@gmail.com',
+          email: 'tsf@chvladisl.ru',
           description: pageDescription,
           knowsAbout: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite', 'Tailwind CSS', 'PWA', 'SEO'],
           sameAs: ['https://github.com/vc1797309-png'],
@@ -72,6 +90,7 @@ try {
           inLanguage: isEnglish ? 'en' : 'ru-RU',
           publisher: { '@id': `${pageUrl}#person` },
         },
+        ...projectWorks,
       ],
     };
   };

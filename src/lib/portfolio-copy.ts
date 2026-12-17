@@ -216,7 +216,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
       title: 'Сайты для малого бизнеса в Омске — Владислав Булов',
-      description: 'Сайты в Омске на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage подключаю по задаче: лендинги, сайты услуг и базы знаний.',
+      description: 'Сайты в Омске на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage подключаю по задаче: лендинги, сайты услуг и базы знаний. Смотрите проекты.',
       ogDescription: 'Лендинги, сайты услуг и базы знаний на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage — по задаче проекта.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
@@ -629,7 +629,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   en: {
     seo: {
       title: 'Websites for Omsk Small Businesses — Vladislav Bulov',
-      description: 'Websites for Omsk businesses with React, TypeScript, Next.js and Tailwind CSS. Add SEO, PWA and LocalStorage features where the project needs them.',
+      description: 'Websites for Omsk businesses with React, TypeScript, Next.js and Tailwind CSS. Add SEO, PWA and LocalStorage features where the project needs them. See my work.',
       ogDescription: 'Landing pages, service websites and knowledge bases with React, TypeScript, Next.js and Tailwind CSS. SEO, PWA and LocalStorage when useful.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
