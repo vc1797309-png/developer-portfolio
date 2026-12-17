@@ -659,7 +659,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
             <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }) => (
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url, stack }) => (
                 <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
                     <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
@@ -675,6 +675,18 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   <div className="business-concept-body">
                     <h3>{title}</h3>
                     <p>{description}</p>
+                    {stack && (
+                      <div
+                        className="project-stack"
+                        role="list"
+                        aria-label={language === 'ru' ? 'Технологии проекта' : 'Project technologies'}
+                        data-testid={`list-technologies-concept-${id}`}
+                      >
+                        {stack.split(' · ').map((technology) => (
+                          <span role="listitem" key={technology}>{technology}</span>
+                        ))}
+                      </div>
+                    )}
                     <a
                       className="button button-primary concept-cta"
                       href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}

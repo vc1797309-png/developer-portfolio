@@ -99,7 +99,7 @@ export type PortfolioCopy = {
     comingSoon: string;
     whatsappMessage: (title: string) => string;
     note: string;
-    items: Record<string, { title: string; description: string; imageAlt: string }>;
+    items: Record<string, { title: string; description: string; imageAlt: string; stack?: string }>;
   };
   calculator: {
     kicker: string;
@@ -393,41 +393,49 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Салон красоты',
           description: 'Цены без навязывания, запись в WhatsApp, фото мастеров',
           imageAlt: 'Скриншот первого экрана дизайн-концепта сайта салона красоты Atelier',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'auto-service': {
           title: 'Автосервис',
           description: 'Цены до ремонта, согласование каждого шага, гарантия',
           imageAlt: 'Скриншот первого экрана концепта сайта автосервиса с демонстрационной схемой диагностики',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'coffee-shop': {
           title: 'Кофейня',
           description: 'Розетки, Wi-Fi, завтраки до 12:00 — то, что важно каждый день',
           imageAlt: 'Скриншот первого экрана дизайн-концепта кофейни «Тихое утро»',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         barbershop: {
           title: 'Барбершоп «Бритва и ломбард»',
           description: 'Тёмный выразительный первый экран, услуги барбершопа и запись на визит.',
           imageAlt: 'Скриншот концепта барбершопа «Бритва и ломбард» с тёмной фотографией и кнопкой записи',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
         'stolyarnaya-sloboda': {
           title: 'Столярная слобода',
           description: 'Каталог вещей ручной работы, мастера Омска и заказы на изделия.',
           imageAlt: 'Скриншот концепта «Столярная слобода» с мастерской и изделиями из дерева',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
         'lyumen-photo-studio': {
           title: 'Фотостудия «Люмен»',
           description: 'Атмосферная фотостудия, портфолио и запись на съёмку.',
           imageAlt: 'Скриншот концепта фотостудии «Люмен» с интерьером студии и предложением записаться на съёмку',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'hlebny-omsk': {
           title: 'Пекарня «Хлебный Омск»',
           description: 'Каталог выпечки и тортов, заказ и поиск пекарни в районе.',
           imageAlt: 'Скриншот концепта пекарни «Хлебный Омск» с хлебом и каталогом выпечки',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · PHP 8.1+ · MySQL / MariaDB · PDO · JSON API · LocalStorage',
         },
         'velodvizh-omsk': {
           title: 'ВелоДвиж Омск',
           description: 'Каталог велокомпонентов, подбор деталей и запись в сервис.',
           imageAlt: 'Скриншот концепта «ВелоДвиж Омск» с каталогом велотоваров и записью в сервис',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
       },
     },
@@ -762,41 +770,49 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Beauty salon',
           description: 'Clear prices, WhatsApp contact, and space for stylist profiles.',
           imageAlt: 'First-screen screenshot of the Atelier beauty salon website concept',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'auto-service': {
           title: 'Auto repair shop',
           description: 'Upfront repair estimates, approval at every step, and a clear warranty policy.',
           imageAlt: 'First-screen screenshot of an auto repair website concept with a diagnostic diagram',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'coffee-shop': {
           title: 'Coffee shop',
           description: 'Power outlets, Wi-Fi, and breakfast until noon — everyday details that matter.',
           imageAlt: 'First-screen screenshot of the Quiet Morning coffee shop website concept',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         barbershop: {
           title: 'Britva i Lombard Barbershop',
           description: 'A bold dark hero, barbershop services, and a clear booking action.',
           imageAlt: 'Screenshot of the Britva i Lombard barbershop concept with a dark hero and booking button',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
         'stolyarnaya-sloboda': {
           title: 'Stolyarnaya Sloboda',
           description: 'A catalog of handmade goods, Omsk makers, and custom orders.',
           imageAlt: 'Screenshot of the Stolyarnaya Sloboda concept with a woodworking shop and handmade goods',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
         'lyumen-photo-studio': {
           title: 'Lyumen Photo Studio',
           description: 'An atmospheric photo studio concept with a portfolio and booking flow.',
           imageAlt: 'Screenshot of the Lyumen photo studio concept with a studio interior and booking action',
+          stack: 'React · TypeScript · Vite · Tailwind CSS',
         },
         'hlebny-omsk': {
           title: 'Khlebny Omsk Bakery',
           description: 'A bakery and cake catalog with ordering and neighborhood locations.',
           imageAlt: 'Screenshot of the Khlebny Omsk bakery concept showing bread and baked goods',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · PHP 8.1+ · MySQL / MariaDB · PDO · JSON API · LocalStorage',
         },
         'velodvizh-omsk': {
           title: 'Velodvizh Omsk',
           description: 'A cycling parts catalog, component selection, and repair service booking.',
           imageAlt: 'Screenshot of the Velodvizh Omsk concept with a cycling products catalog and service booking',
+          stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
       },
     },
