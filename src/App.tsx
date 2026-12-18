@@ -28,7 +28,7 @@ import {
   type EstimateOptionId,
   type SiteTypeId,
 } from './lib/estimate';
-import { TELEGRAM_URL } from './lib/contact-links';
+import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
@@ -56,7 +56,6 @@ type Project = {
 };
 
 const contactPhone = '+7 995 515 2981';
-const maxFallbackUrl = 'tel:+79955152981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
 
 function TelegramAction({
@@ -532,6 +531,9 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               testId="link-header-telegram"
               className="nav-telegram"
             />
+            <a className="button button-secondary nav-max" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-header-max">
+              {t.nav.max} <ArrowUpRight size={15} />
+            </a>
           </div>
         </nav>
       </header>
@@ -554,7 +556,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   unavailableLabel={t.contact.telegramUnavailable}
                   testId="link-hero-telegram"
                 />
-                <a className="button button-secondary" href={maxFallbackUrl} aria-label={t.contact.maxAria(contactPhone)} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
+                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
               </div>
               <p className="hero-phone">{contactPhone}</p>
             </div>
@@ -798,6 +800,16 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                           testId="link-estimate-telegram"
                           className="estimate-cta"
                         />
+                        <a
+                          className="button button-secondary estimate-cta"
+                          href={MAX_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={t.contact.maxAria}
+                          data-testid="link-estimate-max"
+                        >
+                          {t.nav.max} <ArrowUpRight size={16} />
+                        </a>
                       </>
                     ) : (
                       <button
@@ -860,6 +872,9 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   unavailableLabel={t.contact.telegramUnavailable}
                   testId="link-pricing-telegram"
                 />
+                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-pricing-max">
+                  {t.nav.max} <ArrowUpRight size={15} />
+                </a>
                 <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
               </div>
             </div>
@@ -914,7 +929,18 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <div className="about-copy reveal reveal-late">
               <div className="about-profile">
                 <div className="about-identity">
-                  <div className="about-avatar" role="img" aria-label={t.about.avatarAlt}>{language === 'ru' ? 'ВБ' : 'VB'}</div>
+                  <img
+                    className="about-portrait"
+                    src={`${import.meta.env.BASE_URL}vladislav-bulov-portrait.webp`}
+                    srcSet={`${import.meta.env.BASE_URL}vladislav-bulov-portrait-360.webp 360w, ${import.meta.env.BASE_URL}vladislav-bulov-portrait.webp 720w`}
+                    sizes="(max-width: 680px) 148px, 200px"
+                    alt={t.about.avatarAlt}
+                    width="720"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    data-testid="img-about-portrait"
+                  />
                   <p className="about-name">{t.about.name}</p>
                 </div>
                 <p>{t.about.description}</p>
@@ -944,7 +970,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       unavailableLabel={t.contact.telegramUnavailable}
                       testId="link-contact-telegram"
                     />
-                    <a className="button button-secondary" href={maxFallbackUrl} aria-label={t.contact.maxAria(contactPhone)} data-testid="link-contact-max">
+                    <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-contact-max">
                       {t.nav.max} <ArrowUpRight size={15} />
                   </a>
                 </div>

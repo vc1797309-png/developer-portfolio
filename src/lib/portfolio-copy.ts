@@ -161,7 +161,7 @@ export type PortfolioCopy = {
     kicker: string;
     title: string;
     intro: string;
-    maxAria: (phone: string) => string;
+    maxAria: string;
     email: string;
     honesty: string;
     telegram: string;
@@ -193,6 +193,7 @@ export type PortfolioCopy = {
       error: string;
       errorWhatsapp: string;
       errorTelegram: string;
+      errorMax: string;
     };
   };
   footer: {
@@ -233,7 +234,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       about: 'Обо мне',
       contact: 'Контакты',
       whatsapp: 'Написать в WhatsApp',
-      max: 'Позвонить',
+      max: 'Написать в MAX',
     },
     hero: {
       eyebrow: 'Владислав Булов · сайты для бизнеса · Омск',
@@ -577,7 +578,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '05 — ОБО МНЕ',
       title: 'Немного обо мне',
       location: 'Омск, Россия',
-      avatarAlt: 'Инициалы Владислава Булова',
+      avatarAlt: 'Портрет Владислава Булова',
       name: 'Владислав Булов',
       description: 'Меня зовут Владислав, я из Омска. Делаю сайты для малого бизнеса и работаю с React, TypeScript, Next.js и Tailwind CSS. Настраиваю SEO; PWA и LocalStorage добавляю, когда они подходят задаче. Проверяю код и сценарии, работаю как самозанятый и выдаю чек.',
     },
@@ -585,7 +586,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '06 — КОНТАКТЫ',
       title: 'Обсудим задачу?',
       intro: 'Напишите в WhatsApp, Telegram или Max либо позвоните — отвечу в день обращения. Номер:',
-      maxAria: (phone) => `Позвонить по номеру ${phone}`,
+      maxAria: 'Открыть чат MAX',
       email: 'Написать на почту',
       honesty: 'Работаю как самозанятый. Выдаю чек. Оплата на карту или по СБП.',
       telegram: 'Написать в Telegram',
@@ -617,6 +618,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         error: 'Не удалось отправить заявку. Выберите удобный способ связи:',
         errorWhatsapp: 'Написать в WhatsApp',
         errorTelegram: 'Написать в Telegram',
+        errorMax: 'Написать в MAX',
       },
     },
     footer: {
@@ -646,7 +648,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       about: 'About',
       contact: 'Contact',
       whatsapp: 'Message on WhatsApp',
-      max: 'Call',
+      max: 'Message on MAX',
     },
     hero: {
       eyebrow: 'Vladislav Bulov · websites for small businesses · Omsk',
@@ -954,7 +956,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '05 — ABOUT',
       title: 'A little about me',
       location: 'Omsk, Russia',
-      avatarAlt: 'Initials of Vladislav Bulov',
+      avatarAlt: 'Portrait of Vladislav Bulov',
       name: 'Vladislav Bulov',
       description: 'I’m Vladislav, based in Omsk. I build websites for small businesses with React, TypeScript, Next.js, and Tailwind CSS. I set up SEO and add PWA or LocalStorage features when they fit the project. I test the code and key flows. I am self-employed in Russia and provide a receipt.',
     },
@@ -962,7 +964,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '06 — CONTACT',
       title: 'Let’s discuss your project',
       intro: 'Message me on WhatsApp, Telegram, or Max, or call — I reply the same day. Phone:',
-      maxAria: (phone) => `Call ${phone}`,
+      maxAria: 'Open MAX chat',
       email: 'Send an email',
       honesty: 'Registered as self-employed in Russia. Receipt provided. Payment by card or Faster Payments System.',
       telegram: 'Message on Telegram',
@@ -994,6 +996,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         error: 'The request could not be sent. Choose a direct way to contact me:',
         errorWhatsapp: 'Message on WhatsApp',
         errorTelegram: 'Message on Telegram',
+        errorMax: 'Message on MAX',
       },
     },
     footer: {

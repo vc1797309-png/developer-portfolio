@@ -10,7 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { TELEGRAM_URL } from '@/lib/contact-links';
+import { MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 
 export const WEB3FORMS_ACCESS_KEY: string = '2a6fe2e1-257e-45ae-8760-174176e0ccca';
@@ -215,6 +215,9 @@ export default function ContactForm({ language }: { language: Language }) {
                   {copy.errorTelegram} <ArrowUpRight size={14} />
                 </button>
               )}
+              <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer">
+                {copy.errorMax} <ArrowUpRight size={14} />
+              </a>
             </div>
           </div>
         )}
