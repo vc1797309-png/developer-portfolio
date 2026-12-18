@@ -628,11 +628,9 @@
 .pricing-guarantee { grid-column: 1 / -1; font-weight: 550; }
 .pricing-notes { display: grid; gap: 8px; }
 .pricing-bottom p { margin: 0; color: var(--body); font-size: 16px; line-height: 1.6; }
-.pricing-addons { margin-top: 4px; }
-.pricing-addons-title { font-weight: 600; }
-.pricing-addon-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
-.pricing-addon-list li { position: relative; padding-left: 14px; color: var(--body); font-size: 13px; line-height: 1.5; }
-.pricing-addon-list li::before { position: absolute; top: .58em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #718096; content: ''; }
+.pricing-calculator-callout { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 16px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.pricing-calculator-callout p { max-width: 620px; font-size: 14px; }
+.pricing-calculator-link { flex: 0 0 auto; white-space: nowrap; }
 .pricing-contact { display: flex; min-width: 210px; flex-direction: column; align-items: center; gap: 5px; }
 .pricing-phone { justify-content: center; min-height: 36px; margin: 0; color: #475569; font-size: 13px; }
 
@@ -820,7 +818,26 @@
 .contact-form-status { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.55; }
 .contact-form-status.is-success { color: #176b3a; }
 .contact-form-status.is-error { color: #a12620; }
-.contact-submit:disabled { cursor: wait; opacity: .72; transform: none; }
+.contact-submit:disabled { cursor: not-allowed; opacity: .5; transform: none; }
+.contact-consent { display: grid; grid-column: 1 / -1; gap: 7px; }
+.contact-consent-row { display: flex; align-items: flex-start; gap: 10px; }
+.contact-consent-row input { width: 18px; height: 18px; flex: 0 0 18px; margin: 3px 0 0; accent-color: var(--blue); cursor: pointer; }
+.contact-consent-row input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.contact-consent-copy { color: var(--body); font-size: 14px; line-height: 1.6; }
+.contact-consent-label { display: inline; margin: 0; color: inherit; font-size: inherit; font-weight: 400; line-height: inherit; }
+.privacy-policy-link { border: 0; padding: 0; color: var(--blue); background: transparent; cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.privacy-policy-link:hover { color: var(--blue-hover); }
+.privacy-policy-link:focus-visible { border-radius: 2px; outline: 2px solid var(--blue); outline-offset: 2px; }
+.contact-consent-hint { margin: 0; color: var(--label); font-size: 12px; line-height: 1.5; }
+.contact-consent [data-slot="form-message"] { margin: 0; color: #a12620; font-size: 12px; line-height: 1.5; }
+.privacy-policy-dialog { width: min(700px, calc(100vw - 28px)); max-width: 700px; max-height: 85vh; padding: clamp(20px, 4vw, 32px); border: 1px solid #d8e1eb; border-radius: 9px; color: #0f172a; background: #fff; }
+.privacy-policy-header { align-items: flex-start; gap: 10px; padding-right: 24px; text-align: left; }
+.privacy-policy-title { color: #0f172a; font-size: clamp(20px, 3vw, 25px); line-height: 1.25; }
+.privacy-policy-intro { color: #475569; font-size: 14px; line-height: 1.65; }
+.privacy-policy-sections { display: grid; gap: 17px; }
+.privacy-policy-sections section { display: grid; gap: 5px; }
+.privacy-policy-sections h3 { margin: 0; color: #1e293b; font-size: 14px; font-weight: 650; line-height: 1.45; }
+.privacy-policy-sections p { margin: 0; color: #475569; font-size: 13px; line-height: 1.65; }
 .contact-form-error { display: grid; grid-column: 1 / -1; gap: 10px; }
 .contact-form-error-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .contact-form-error-actions .button { min-height: 42px; font-size: 12px; }
@@ -964,7 +981,6 @@
   .price-amount { font-size: 22px; }
   .pricing-bottom p { font-size: 16px; }
   .pricing-bottom { grid-template-columns: 1fr; gap: 17px; padding: 16px; }
-  .pricing-addon-list { grid-template-columns: 1fr; }
   .pricing-contact { min-width: 0; }
   .pricing-contact .button { min-height: 48px; }
   .pricing-phone { min-height: 48px; }
@@ -1031,6 +1047,12 @@
   .process-step { min-height: 0; padding: 18px; border-right: 0; border-bottom: 1px solid var(--line); }
   .process-step:nth-child(3), .process-step:nth-child(4) { border-bottom: 1px solid var(--line); }
   .process-step:last-child { border-bottom: 0; }
+}
+
+@media (max-width: 680px) {
+  .pricing-calculator-callout { align-items: stretch; flex-direction: column; }
+  .pricing-calculator-link { width: 100%; justify-content: center; }
+  .privacy-policy-dialog { max-height: calc(100dvh - 24px); }
 }
 
 /* User-controlled dark theme. First visit remains light; saved choice is restored by the app. */

@@ -10,6 +10,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 
@@ -21,19 +28,23 @@ type ContactValues = {
   email: string;
   message: string;
   botcheck: string;
+  privacyConsent: boolean;
 };
 
 export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
+  const policyCopy = portfolioCopy[language].contact.privacyPolicy;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
   const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
   const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
-    defaultValues: { name: '', email: '', message: '', botcheck: '' },
+    defaultValues: { name: '', email: '', message: '', botcheck: '', privacyConsent: false },
   });
+  const privacyConsent = form.watch('privacyConsent');
 
   const submitRequest = async (values: ContactValues) => {
-    if (values.botcheck.trim() || submissionLock.current) return;
+    if (!values.privacyConsent || values.botcheck.trim() || submissionLock.current) return;
 
     submissionLock.current = true;
     setSubmissionState('sending');
@@ -56,6 +67,8 @@ export default function ContactForm({ language }: { language: Language }) {
           email: values.email.trim(),
           message: values.message.trim(),
           botcheck: values.botcheck,
+          privacy_consent: copy.consentAccepted,
+          privacy_consent_text: `${copy.consentLead} ${copy.privacyPolicyLink}.`,
         }),
       });
 
@@ -185,10 +198,53 @@ export default function ContactForm({ language }: { language: Language }) {
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name="privacyConsent"
+          rules={{ validate: (value) => value || copy.consentRequired }}
+          render={({ field }) => (
+            <FormItem className="contact-consent">
+              <div className="contact-consent-row">
+                <FormControl>
+                  <input
+                    id="contact-privacy-consent"
+                    type="checkbox"
+                    name={field.name}
+                    ref={field.ref}
+                    checked={Boolean(field.value)}
+                    onBlur={field.onBlur}
+                    onChange={(event) => {
+                      field.onChange(event.target.checked);
+                      setSubmissionState('idle');
+                    }}
+                    aria-label={`${copy.consentLead} ${copy.privacyPolicyLink}`}
+                    required
+                    data-testid="checkbox-privacy-consent"
+                  />
+                </FormControl>
+                <div className="contact-consent-copy">
+                  <FormLabel htmlFor="contact-privacy-consent" className="contact-consent-label">
+                    {copy.consentLead}
+                  </FormLabel>{' '}
+                  <button
+                    className="privacy-policy-link"
+                    type="button"
+                    onClick={() => setPrivacyPolicyOpen(true)}
+                    data-testid="button-open-privacy-policy"
+                  >
+                    {copy.privacyPolicyLink}
+                  </button>.
+                </div>
+              </div>
+              <p className="contact-consent-hint">{copy.consentHint}</p>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <button
           type="submit"
           className="button button-primary contact-submit"
-          disabled={submissionState === 'sending' || form.formState.isSubmitting}
+          disabled={!privacyConsent || submissionState === 'sending' || form.formState.isSubmitting}
           data-testid="button-contact-submit"
         >
           {submissionState === 'sending' ? copy.sending : copy.submit}
@@ -224,6 +280,26 @@ export default function ContactForm({ language }: { language: Language }) {
         </form>
       </Form>
       <p className="contact-form-response-note">{copy.responseNote}</p>
+      <Dialog open={privacyPolicyOpen} onOpenChange={setPrivacyPolicyOpen}>
+        <DialogContent
+          className="privacy-policy-dialog"
+          closeLabel={policyCopy.close}
+          data-testid="dialog-privacy-policy"
+        >
+          <DialogHeader className="privacy-policy-header">
+            <DialogTitle className="privacy-policy-title">{policyCopy.title}</DialogTitle>
+            <DialogDescription className="privacy-policy-intro">{policyCopy.intro}</DialogDescription>
+          </DialogHeader>
+          <div className="privacy-policy-sections">
+            {policyCopy.sections.map((section) => (
+              <section key={section.title}>
+                <h3>{section.title}</h3>
+                <p>{section.body}</p>
+              </section>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

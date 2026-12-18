@@ -858,11 +858,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="pricing-guarantee">{t.pricing.guarantee}</p>
               <div className="pricing-notes">
                 {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
-                <div className="pricing-addons">
-                  <p className="pricing-addons-title">{t.pricing.addOnsTitle}</p>
-                  <ul className="pricing-addon-list">
-                    {t.pricing.addOns.map((addOn) => <li key={addOn}>{addOn}</li>)}
-                  </ul>
+                <div className="pricing-calculator-callout">
+                  <p>{t.pricing.calculatorCallout}</p>
+                  <a className="button button-secondary pricing-calculator-link" href="#estimate" data-testid="link-pricing-calculator">
+                    {t.pricing.calculatorLink} <ArrowUpRight size={15} />
+                  </a>
                 </div>
               </div>
               <div className="pricing-contact">

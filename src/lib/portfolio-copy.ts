@@ -133,8 +133,8 @@ export type PortfolioCopy = {
     select: string;
     guarantee: string;
     notes: string[];
-    addOnsTitle: string;
-    addOns: string[];
+    calculatorCallout: string;
+    calculatorLink: string;
   };
   benefits: {
     kicker: string;
@@ -186,6 +186,11 @@ export type PortfolioCopy = {
       messageTooLong: string;
       messageTooShort: string;
       privacy: string;
+      consentLead: string;
+      privacyPolicyLink: string;
+      consentHint: string;
+      consentRequired: string;
+      consentAccepted: string;
       responseNote: string;
       submit: string;
       sending: string;
@@ -194,6 +199,12 @@ export type PortfolioCopy = {
       errorWhatsapp: string;
       errorTelegram: string;
       errorMax: string;
+    };
+    privacyPolicy: {
+      title: string;
+      intro: string;
+      sections: { title: string; body: string }[];
+      close: string;
     };
   };
   footer: {
@@ -237,14 +248,14 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       max: 'Написать в MAX',
     },
     hero: {
-      eyebrow: 'Владислав Булов · сайты для бизнеса · Омск',
+      eyebrow: 'Владислав Булов · Создание сайтов в Омске',
       title: 'Делаю сайты для малого бизнеса в Омске.',
       titleAccentLead: 'Под ключ',
       titleAccent: ' — от структуры до хостинга.',
-      description: 'Сайты на React, TypeScript, Next.js и Tailwind CSS. SEO, PWA и LocalStorage — по задаче. Отвечаю в день обращения; первая консультация бесплатно.',
+      description: 'Запущу быстрый сайт за 5–7 дней. Клиенты легко найдут ваши цены с телефона и сразу напишут в WhatsApp или Telegram. Вы платите один раз — сайт полностью принадлежит вам, без ежемесячной подписки как на конструкторах.',
       employmentNote: 'Работаю как самозанятый: договор, чек, фиксированная цена до старта.',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
-      previewBadge: 'Запуск за 5–7 дней · Адаптив + заявка в мессенджер',
+      previewBadge: 'Официально по договору · Чек самозанятого · Личная встреча в Омске',
     },
     projects: {
       kicker: '01 — ПРОЕКТЫ',
@@ -533,19 +544,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'При сдаче подписываем акт приёмки, выдаю чек самозанятого и передаю ZIP-архив, репозиторий GitHub и README-инструкцию. 14 дней после запуска бесплатно исправляю баги; новый функционал согласуем отдельно.',
         'Точную цену назову после короткого созвона или переписки — бесплатно.',
       ],
-      addOnsTitle: 'Дополнительные модули по запросу:',
-      addOns: [
-        'Интерактивная карта Яндекс / 2ГИС — 3 000 ₽',
-        'Переключатель светлой / тёмной темы — 3 000 ₽',
-        'PWA и версия для печати / PDF — 6 000 ₽',
-        'Мгновенный поиск, теги и словарь терминов — 6 000 ₽',
-        'Квиз или тесты с подсчётом баллов — 6 000 ₽',
-        'Копирайтинг с нуля без шаблонов — 8 000 ₽',
-        'Прогресс, чек-листы, уровни и экспорт JSON — 8 000 ₽',
-        'Версия RU / EN с SEO и hreflang — 10 000 ₽',
-        'Инженерный или расчётный модуль — 8 000 ₽',
-        'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты — 3 000 ₽; для действующих сайтов — в новых скорость уже в цене пакета',
-      ],
+      calculatorCallout: 'Нужны дополнительные функции (карта, поиск, калькулятор или перевод)? Соберите нужную комплектацию в калькуляторе выше.',
+      calculatorLink: 'К калькулятору',
     },
     benefits: {
       kicker: '03 — ЧТО ВЫ ПОЛУЧИТЕ',
@@ -611,6 +611,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageTooLong: 'Сообщение должно быть короче 500 символов.',
         messageTooShort: 'Сообщение должно содержать не менее 10 символов.',
         privacy: 'Имя, почта и сообщение передаются через Web3Forms для ответа. Не указывайте чувствительные данные.',
+        consentLead: 'Я согласен на обработку персональных данных в соответствии с',
+        privacyPolicyLink: 'Политикой конфиденциальности',
+        consentHint: 'Без согласия отправить заявку нельзя.',
+        consentRequired: 'Чтобы отправить заявку, подтвердите согласие.',
+        consentAccepted: 'Согласие на обработку персональных данных: принято',
         responseNote: 'Отвечу в течение дня. Если срочно — напишите в WhatsApp, Telegram или Max.',
         submit: 'Отправить заявку',
         sending: 'Отправляю заявку…',
@@ -619,6 +624,19 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         errorWhatsapp: 'Написать в WhatsApp',
         errorTelegram: 'Написать в Telegram',
         errorMax: 'Написать в MAX',
+      },
+      privacyPolicy: {
+        title: 'Политика обработки персональных данных',
+        intro: 'Оператор: Владислав Булов, плательщик налога на профессиональный доход (самозанятый), г. Омск. Эта политика описывает обработку данных, отправленных через форму на сайте.',
+        sections: [
+          { title: 'Какие данные и для чего', body: 'Форма собирает имя, адрес электронной почты и текст обращения, чтобы ответить на запрос и обсудить возможный заказ. Не отправляйте через форму паспортные, медицинские, платёжные и другие чувствительные сведения.' },
+          { title: 'Основание обработки', body: 'Данные из формы обрабатываются после того, как вы поставите отметку согласия и отправите заявку. Вы можете отозвать согласие или запросить доступ, исправление либо удаление данных по адресу tsf@chvladisl.ru или телефону +7 995 515-29-81, если их дальнейшее хранение не требуется по закону.' },
+          { title: 'Сервис формы', body: 'Для доставки заявок используется Web3Forms. Имя, адрес электронной почты и сообщение передаются этому сервису. Срок хранения, расположение серверов и возможная передача данных за пределы России зависят от условий провайдера и должны быть проверены оператором перед использованием формы.' },
+          { title: 'Аналитика сайта', body: 'На сайте работает Яндекс.Метрика для статистики посещений. Сервис может обрабатывать сведения о действиях на сайте и технические данные устройства и браузера, включая данные cookie, согласно своим настройкам и документам. Оператору следует отдельно проверить требования к уведомлению и согласию для аналитики.' },
+          { title: 'Сроки хранения и защита', body: 'Данные заявки используются только для ответа и обсуждения заказа. Они хранятся у оператора и провайдера формы столько, сколько необходимо для этой цели, с учётом сроков провайдера и требований закона. Оператор принимает разумные меры для защиты данных от неправомерного доступа.' },
+          { title: 'Обращения по данным', body: 'По вопросам обработки, для отзыва согласия или запроса на исправление и удаление данных свяжитесь с Владиславом Буловым: tsf@chvladisl.ru, +7 995 515-29-81.' },
+        ],
+        close: 'Закрыть политику',
       },
     },
     footer: {
@@ -651,14 +669,14 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       max: 'Message on MAX',
     },
     hero: {
-      eyebrow: 'Vladislav Bulov · websites for small businesses · Omsk',
+      eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
       title: 'I build websites for small businesses in Omsk.',
       titleAccentLead: 'End-to-end',
       titleAccent: ' — from structure to hosting.',
-      description: 'React, TypeScript, Next.js and Tailwind CSS websites. SEO, PWA and LocalStorage when useful. I reply the same day; the first consultation is free.',
+      description: 'I’ll launch a fast website in 5–7 days. Customers can easily find your prices on their phone and message you on WhatsApp or Telegram. You pay once; the website belongs to you, with no monthly website-builder subscription.',
       employmentNote: 'Registered as self-employed in Russia: written agreement, receipt, and a fixed price before work begins.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
-      previewBadge: 'Launch in 5–7 days · Responsive + messenger inquiry',
+      previewBadge: 'Written contract · Self-employed receipt · In-person meeting in Omsk',
     },
     projects: {
       kicker: '01 — PROJECTS',
@@ -911,19 +929,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'At handoff, we sign an acceptance act. I provide a self-employed receipt and deliver the project ZIP, GitHub repository, and README guide. Bug fixes are free for 14 days after launch; new features are scoped separately.',
         'I’ll confirm the exact price after a short call or message — free of charge.',
       ],
-      addOnsTitle: 'Optional add-on modules:',
-      addOns: [
-        'Interactive Yandex / 2GIS map — RUB 3,000',
-        'Light / dark theme switcher — RUB 3,000',
-        'PWA and print / PDF version — RUB 6,000',
-        'Instant search, tags, and glossary — RUB 6,000',
-        'Quiz or tests with scoring — RUB 6,000',
-        'Custom copywriting from scratch — RUB 8,000',
-        'Progress, checklists, levels, and JSON export — RUB 8,000',
-        'RU / EN version with SEO and hreflang — RUB 10,000',
-        'Engineering or calculation module — RUB 8,000',
-        'Speed & Core Web Vitals Optimization (Google PageSpeed Insights 90+ score, WebP images, local fonts) — RUB 3,000; for existing websites — new builds already include speed in the package',
-      ],
+      calculatorCallout: 'Need extra features (a map, search, a calculator, or a translation)? Build the configuration you need in the calculator above.',
+      calculatorLink: 'Go to calculator',
     },
     benefits: {
       kicker: '03 — WHAT YOU GET',
@@ -989,6 +996,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         messageTooLong: 'Message must be fewer than 500 characters.',
         messageTooShort: 'Message must contain at least 10 characters.',
         privacy: 'Your name, email, and message are sent through Web3Forms so I can reply. Do not include sensitive information.',
+        consentLead: 'I consent to the processing of my personal data in accordance with the',
+        privacyPolicyLink: 'Privacy Policy',
+        consentHint: 'You must give consent before sending the request.',
+        consentRequired: 'Please confirm consent to send your request.',
+        consentAccepted: 'Personal data processing consent: accepted',
         responseNote: 'I’ll reply within a day. If it’s urgent, message me on WhatsApp, Telegram, or Max.',
         submit: 'Send request',
         sending: 'Sending request…',
@@ -997,6 +1009,19 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         errorWhatsapp: 'Message on WhatsApp',
         errorTelegram: 'Message on Telegram',
         errorMax: 'Message on MAX',
+      },
+      privacyPolicy: {
+        title: 'Personal Data Processing Policy',
+        intro: 'Operator: Vladislav Bulov, self-employed taxpayer, Omsk, Russia. This policy describes how data submitted through the website form is handled.',
+        sections: [
+          { title: 'Data collected and purpose', body: 'The form collects your name, email address, and message so the operator can reply and discuss a potential project. Do not submit passport, medical, payment, or other sensitive information.' },
+          { title: 'Legal basis', body: 'Form data is processed after you check the consent box and submit the request. You may withdraw consent or request access, correction, or deletion by emailing tsf@chvladisl.ru or calling +7 995 515-29-81, unless the law requires continued storage.' },
+          { title: 'Form provider', body: 'Web3Forms delivers form submissions. Your name, email address, and message are sent to this service. Its retention period, server locations, and any transfers outside Russia depend on the provider’s terms and must be checked by the operator before using the form.' },
+          { title: 'Website analytics', body: 'The site uses Yandex Metrica for visit statistics. Depending on its settings and documentation, it may process site activity and technical device or browser data, including cookie data. The operator should separately verify applicable notice and consent requirements for analytics.' },
+          { title: 'Retention and protection', body: 'Request data is used only to reply and discuss a project. The operator and form provider retain it only as long as needed for that purpose, subject to the provider’s retention terms and legal requirements. The operator takes reasonable steps to protect the data from unauthorized access.' },
+          { title: 'Contact about your data', body: 'For questions, consent withdrawal, or requests to correct or delete data, contact Vladislav Bulov at tsf@chvladisl.ru or +7 995 515-29-81.' },
+        ],
+        close: 'Close policy',
       },
     },
     footer: {

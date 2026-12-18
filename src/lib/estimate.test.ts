@@ -43,14 +43,18 @@ test('calculator exposes the existing and requested add-ons at their listed pric
   );
 });
 
-test('Russian and English copies include every plan and add-on', () => {
+test('Russian and English copies include every plan, add-on, consent, and policy', () => {
   const planIds = siteTypes.map((plan) => plan.id).sort();
   const optionIds = estimateOptions.map((option) => option.id).sort();
 
   for (const language of ['ru', 'en'] as const) {
     assert.deepEqual(Object.keys(portfolioCopy[language].calculator.plans).sort(), planIds);
     assert.deepEqual(Object.keys(portfolioCopy[language].calculator.addOnLabels).sort(), optionIds);
-    assert.equal(portfolioCopy[language].pricing.addOns.length, 10);
+    assert.ok(portfolioCopy[language].pricing.calculatorCallout.length > 20);
+    assert.ok(portfolioCopy[language].pricing.calculatorLink.length > 0);
+    assert.ok(portfolioCopy[language].contact.form.consentLead.length > 20);
+    assert.ok(portfolioCopy[language].contact.form.privacyPolicyLink.length > 0);
+    assert.equal(portfolioCopy[language].contact.privacyPolicy.sections.length, 6);
   }
   assert.equal(portfolioCopy.ru.calculator.plans.businessCard.kicker, '00 / СТАРТ');
   assert.equal(portfolioCopy.ru.calculator.plans.businessCard.term, 'Срок: 3–4 дня');
@@ -85,34 +89,10 @@ test('Russian and English copies include every plan and add-on', () => {
   );
   assert.match(portfolioCopy.ru.calculator.addOnLabels.speed, /для действующих сайтов/);
   assert.match(portfolioCopy.en.calculator.addOnLabels.speed, /existing websites/);
-  assert.ok(portfolioCopy.ru.pricing.addOns.some((addOn) => addOn.includes('90+ баллов')));
-  assert.ok(portfolioCopy.en.pricing.addOns.some((addOn) => addOn.includes('Google PageSpeed Insights 90+ score')));
-  const changedPricingLines = {
-    ru: [
-      'Переключатель светлой / тёмной темы — 3 000 ₽',
-      'Мгновенный поиск, теги и словарь терминов — 6 000 ₽',
-      'Квиз или тесты с подсчётом баллов — 6 000 ₽',
-      'Прогресс, чек-листы, уровни и экспорт JSON — 8 000 ₽',
-      'Инженерный или расчётный модуль — 8 000 ₽',
-      'Ускорение загрузки и оптимизация под Google PageSpeed (90+ баллов), WebP и локальные шрифты — 3 000 ₽; для действующих сайтов — в новых скорость уже в цене пакета',
-    ],
-    en: [
-      'Light / dark theme switcher — RUB 3,000',
-      'Instant search, tags, and glossary — RUB 6,000',
-      'Quiz or tests with scoring — RUB 6,000',
-      'Progress, checklists, levels, and JSON export — RUB 8,000',
-      'Engineering or calculation module — RUB 8,000',
-      'Speed & Core Web Vitals Optimization (Google PageSpeed Insights 90+ score, WebP images, local fonts) — RUB 3,000; for existing websites — new builds already include speed in the package',
-    ],
-  } as const;
-  for (const language of ['ru', 'en'] as const) {
-    for (const line of changedPricingLines[language]) {
-      assert.ok(
-        portfolioCopy[language].pricing.addOns.includes(line),
-        `${language} pricing includes "${line}"`,
-      );
-    }
-  }
+  assert.equal(portfolioCopy.ru.pricing.calculatorLink, 'К калькулятору');
+  assert.equal(portfolioCopy.en.pricing.calculatorLink, 'Go to calculator');
+  assert.match(portfolioCopy.ru.contact.privacyPolicy.sections[2].body, /Web3Forms/);
+  assert.match(portfolioCopy.en.contact.privacyPolicy.sections[3].body, /Yandex Metrica/);
 });
 
 test('selected add-ons increase the estimate by their displayed prices', () => {
