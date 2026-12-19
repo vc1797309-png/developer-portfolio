@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
@@ -24,10 +24,8 @@ import {
 } from 'lucide-react';
 import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import CaseConceptCarousel from './components/case-concept-carousel';
 import ContactForm from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
-import type { PortfolioCategoryId, PortfolioItem } from './lib/portfolio-catalog';
 import './portfolio.css';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
@@ -185,64 +183,84 @@ const projects: Project[] = [
 const businessConcepts = [
   {
     id: 'beauty-salon',
-    categoryId: 'services',
     image: `${import.meta.env.BASE_URL}concept-salon-preview.webp`,
     url: 'http://beauty-salon.developer-omsk.ru/',
   },
   {
     id: 'auto-service',
-    categoryId: 'services',
     image: `${import.meta.env.BASE_URL}concept-auto-service-preview.webp`,
     url: 'http://autoservice.developer-omsk.ru/',
   },
   {
     id: 'coffee-shop',
-    categoryId: 'food',
     image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
     url: 'http://kofeinya.developer-omsk.ru/',
   },
   {
     id: 'barbershop',
-    categoryId: 'services',
     image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
     url: 'http://barbershop.developer-omsk.ru',
   },
   {
     id: 'stolyarnaya-sloboda',
-    categoryId: 'catalogs',
     image: `${import.meta.env.BASE_URL}concept-stolyarnaya-sloboda.webp`,
     url: 'http://sloboda.developer-omsk.ru',
   },
   {
     id: 'lyumen-photo-studio',
-    categoryId: 'services',
     image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
     url: 'http://fotostudio.developer-omsk.ru',
   },
   {
     id: 'hlebny-omsk',
-    categoryId: 'food',
     image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
     url: 'http://hleb.chvlad0w.beget.tech/',
   },
   {
     id: 'velodvizh-omsk',
-    categoryId: 'catalogs',
     image: `${import.meta.env.BASE_URL}concept-velodvizh-omsk.webp`,
     url: 'http://velodvizh.developer-omsk.ru',
   },
-] satisfies Array<{
-  id: string;
-  categoryId: PortfolioCategoryId;
-  image: string;
-  url: string;
-}>;
+];
 
 const projectImageSizes = '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px';
 
 function getResponsiveWebpSrcSet(image: string, originalWidth: number) {
   const webpImage = image.replace(/\.jpe?g$/i, '.webp');
   return `${webpImage.replace(/\.webp$/i, '-400.webp')} 400w, ${webpImage.replace(/\.webp$/i, '-768.webp')} 768w, ${webpImage} ${originalWidth}w`;
+}
+
+const projectFilters = [
+  { id: 'all', kind: 'all' },
+  { id: 'sites', kind: 'category' },
+  { id: 'react', kind: 'stack' },
+  { id: 'nextjs', kind: 'stack' },
+  { id: 'typescript', kind: 'stack' },
+  { id: 'html-css', kind: 'stack' },
+  { id: 'javascript', kind: 'stack' },
+] as const;
+
+type ProjectFilter = (typeof projectFilters)[number]['id'];
+
+function matchesProjectFilter(project: Project, filter: ProjectFilter) {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'sites':
+      return project.category.startsWith('Сайт') || project.category.startsWith('Website');
+    case 'react':
+      return project.stack.split(' · ').some((technology) => technology === 'React' || technology === 'React Native');
+    case 'nextjs':
+      return project.stack.split(' · ').includes('Next.js');
+    case 'typescript':
+      return project.stack.split(' · ').includes('TypeScript');
+    case 'html-css':
+      return project.stack.includes('HTML') && project.stack.includes('CSS');
+    case 'javascript':
+      return project.stack.split(' · ').includes('JavaScript');
+    default:
+      return false;
+  }
 }
 
 function detectLanguageFromPath(): Language {
@@ -375,103 +393,121 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const t = portfolioCopy[language];
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(null);
+  const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [projectIndex, setProjectIndex] = useState(0);
+  const [projectsPerView, setProjectsPerView] = useState(3);
+  const [conceptIndex, setConceptIndex] = useState(0);
+  const [conceptsPerView, setConceptsPerView] = useState(3);
+  const [showAllConcepts, setShowAllConcepts] = useState(false);
   const [activeAnchor, setActiveAnchor] = useState('business-concepts');
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
-  const localizedProjects = useMemo(() => projects.map((project) => ({
+  const projectTrackRef = useRef<HTMLDivElement>(null);
+  const conceptTrackRef = useRef<HTMLDivElement>(null);
+  const localizedProjects = projects.map((project) => ({
     ...project,
     ...t.projects.items[project.index],
-  })), [t]);
+  }));
+  const visibleProjects = localizedProjects.filter((project) => matchesProjectFilter(project, activeFilter));
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.')}`;
   const languageHref = language === 'ru'
     ? `${import.meta.env.BASE_URL}en/`
     : import.meta.env.BASE_URL === './' ? '../' : import.meta.env.BASE_URL;
-  const localizedConcepts = useMemo(() => businessConcepts.map((concept) => ({
+  const localizedConcepts = businessConcepts.map((concept) => ({
     ...concept,
     ...t.concepts.items[concept.id],
-  })), [t]);
-  const portfolioItems = useMemo<PortfolioItem[]>(() => {
-    const caseItems: PortfolioItem[] = localizedProjects.map((project) => ({
-      id: `case-${project.index}`,
-      type: 'case',
-      categoryId: 'knowledge',
-      title: project.title,
-      summary: project.description,
-      problem: project.task,
-      solution: project.solution,
-      result: project.result,
-      stack: project.stack.split(' · ').filter(Boolean),
-      cover: project.image ?? '',
-      coverAlt: project.imageAlt ?? project.title,
-      coverWidth: project.imageWidth ?? 1200,
-      coverHeight: project.imageHeight ?? 850,
-      gallery: [],
-      link: project.url,
-      features: project.features,
-      visual: project.visual,
-      featured: project.index === '02',
-      order: Number(project.index),
-    }));
-    const conceptItems: PortfolioItem[] = localizedConcepts.map((concept, index) => ({
-      id: `concept-${concept.id}`,
-      type: 'concept',
-      categoryId: concept.categoryId,
-      title: concept.title,
-      summary: concept.description,
-      stack: (concept.stack ?? '').split(' · ').filter(Boolean),
-      cover: concept.image,
-      coverAlt: concept.imageAlt,
-      coverWidth: 1440,
-      coverHeight: 900,
-      gallery: [],
-      link: concept.url,
-      featured: false,
-      order: projects.length + index + 1,
-    }));
-    return [...caseItems, ...conceptItems];
-  }, [localizedProjects, localizedConcepts]);
+  }));
   const quickLinks = [
-    { id: 'business-concepts', label: t.nav.projects },
+    { id: 'business-concepts', label: language === 'ru' ? 'Примеры' : 'Examples' },
     { id: 'pricing', label: language === 'ru' ? 'Цены' : 'Prices' },
     { id: 'process', label: language === 'ru' ? 'Процесс' : 'Process' },
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: language === 'ru' ? 'Контакты' : 'Contact' },
   ];
 
-  useEffect(() => {
-    const syncSelectedItemFromHash = () => {
-      const prefix = '#portfolio-';
-      if (!window.location.hash.startsWith(prefix)) {
-        setSelectedProject(null);
-        return;
-      }
-      try {
-        const id = decodeURIComponent(window.location.hash.slice(prefix.length));
-        setSelectedProject(portfolioItems.find((item) => item.id === id) ?? null);
-      } catch {
-        setSelectedProject(null);
-      }
-    };
-    syncSelectedItemFromHash();
-    window.addEventListener('hashchange', syncSelectedItemFromHash);
-    window.addEventListener('popstate', syncSelectedItemFromHash);
-    return () => {
-      window.removeEventListener('hashchange', syncSelectedItemFromHash);
-      window.removeEventListener('popstate', syncSelectedItemFromHash);
-    };
-  }, [portfolioItems]);
+  const scrollToConcept = (index: number) => {
+    const track = conceptTrackRef.current;
+    const cards = track?.querySelectorAll<HTMLElement>('.business-concept-card');
+    const maxIndex = Math.max(0, localizedConcepts.length - conceptsPerView);
+    const targetIndex = Math.max(0, Math.min(index, maxIndex));
+    const target = cards?.[targetIndex];
+    if (!track || !target) return;
+    track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+    setConceptIndex(targetIndex);
+  };
+
+  const scrollToProject = (index: number) => {
+    const track = projectTrackRef.current;
+    if (!track) return;
+    const cards = track.querySelectorAll<HTMLElement>('.project-card');
+    const maxIndex = Math.max(0, visibleProjects.length - projectsPerView);
+    const targetIndex = Math.max(0, Math.min(index, maxIndex));
+    const target = cards[targetIndex];
+    if (!target) return;
+    track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+    setProjectIndex(targetIndex);
+  };
 
   useEffect(() => {
-    const targetId = window.location.hash.slice(1);
-    if (!targetId || targetId.startsWith('portfolio-')) return;
-    try {
-      const id = decodeURIComponent(targetId);
-      document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    } catch {
-      // Ignore malformed fragments and keep the page at its normal entry point.
-    }
+    const updateCardsPerView = () => {
+      setConceptsPerView(window.innerWidth <= 680 ? 1 : window.innerWidth <= 900 ? 2 : 3);
+    };
+    updateCardsPerView();
+    window.addEventListener('resize', updateCardsPerView);
+    return () => window.removeEventListener('resize', updateCardsPerView);
   }, []);
+
+  useEffect(() => {
+    const updateProjectsPerView = () => {
+      setProjectsPerView(window.innerWidth <= 680 ? 1 : window.innerWidth <= 900 ? 2 : 3);
+    };
+    updateProjectsPerView();
+    window.addEventListener('resize', updateProjectsPerView);
+    return () => window.removeEventListener('resize', updateProjectsPerView);
+  }, []);
+
+  useEffect(() => {
+    const track = projectTrackRef.current;
+    if (!track) return;
+    const updateIndex = () => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>('.project-card'));
+      if (!cards.length) {
+        setProjectIndex(0);
+        return;
+      }
+      const maxIndex = Math.max(0, cards.length - projectsPerView);
+      const trackLeft = track.getBoundingClientRect().left;
+      const closest = cards.reduce((best, card, index) =>
+        Math.abs(card.getBoundingClientRect().left - trackLeft) <
+        Math.abs(cards[best].getBoundingClientRect().left - trackLeft) ? index : best, 0);
+      setProjectIndex(Math.min(closest, maxIndex));
+    };
+    updateIndex();
+    track.addEventListener('scroll', updateIndex, { passive: true });
+    return () => track.removeEventListener('scroll', updateIndex);
+  }, [activeFilter, projectsPerView, visibleProjects.length]);
+
+  useEffect(() => {
+    projectTrackRef.current?.scrollTo({ left: 0, behavior: 'auto' });
+    setProjectIndex(0);
+  }, [activeFilter, projectsPerView]);
+
+  useEffect(() => {
+    const track = conceptTrackRef.current;
+    if (!track) return;
+    const updateIndex = () => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>('.business-concept-card'));
+      if (!cards.length) return;
+      const maxIndex = Math.max(0, cards.length - conceptsPerView);
+      const closest = cards.reduce((best, card, index) =>
+        Math.abs(card.offsetLeft - track.scrollLeft) < Math.abs(cards[best].offsetLeft - track.scrollLeft) ? index : best, 0);
+      setConceptIndex(Math.min(closest, maxIndex));
+    };
+    updateIndex();
+    track.addEventListener('scroll', updateIndex, { passive: true });
+    return () => track.removeEventListener('scroll', updateIndex);
+  }, [showAllConcepts, conceptsPerView]);
 
   useEffect(() => {
     const sections = quickLinks
@@ -502,10 +538,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
       const contact = document.getElementById('contact');
       const contactBounds = contact?.getBoundingClientRect();
       const contactInView = !!contactBounds && contactBounds.top < window.innerHeight && contactBounds.bottom > 0;
-      const portfolio = document.getElementById('business-concepts');
-      const portfolioBounds = portfolio?.getBoundingClientRect();
-      const portfolioInView = !!portfolioBounds && portfolioBounds.top < window.innerHeight && portfolioBounds.bottom > 0;
-      setShowMobileCta(window.scrollY > 400 && !contactInView && !portfolioInView);
+      setShowMobileCta(window.scrollY > 400 && !contactInView);
     };
     updateCta();
     window.addEventListener('scroll', updateCta, { passive: true });
@@ -555,22 +588,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   }, [theme]);
 
   const closeMenu = () => setMenuOpen(false);
-  const openProject = (project: PortfolioItem) => {
-    setSelectedProject(project);
-    const hash = `#portfolio-${encodeURIComponent(project.id)}`;
-    if (window.location.hash !== hash) {
-      window.history.pushState({ portfolioItemId: project.id }, '', hash);
-    }
-  };
-  const closeProject = () => {
-    setSelectedProject(null);
-    if (window.location.hash.startsWith('#portfolio-')) {
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
-    }
-  };
-  const selectedCase = selectedProject?.type === 'case'
-    ? localizedProjects.find((project) => `case-${project.index}` === selectedProject.id)
-    : undefined;
+  const openProject = (project: Project) => setSelectedProject(project);
 
   return (
     <div className={`portfolio${showMobileCta ? ' has-mobile-cta' : ''}`} id="top" data-theme={theme}>
@@ -684,12 +702,79 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </div>
         </nav>
 
-        <CaseConceptCarousel
-          items={portfolioItems}
-          copy={t.casePortfolio}
-          language={language}
-          onOpenDetails={openProject}
-        />
+        <section className="section business-concepts" id="business-concepts" aria-labelledby="business-concepts-heading" data-testid="section-business-concepts">
+          <div className="container">
+            <div className="section-head reveal">
+              <div>
+                <p className="section-kicker">{t.concepts.kicker}</p>
+                <h2 id="business-concepts-heading">{t.concepts.title}</h2>
+              </div>
+              <p className="section-intro">{t.concepts.intro}</p>
+            </div>
+            <div className={`concept-carousel${showAllConcepts ? ' is-expanded' : ''}`}>
+              <div className="concept-carousel-controls" role="group" aria-label={language === 'ru' ? 'Управление примерами' : 'Example carousel controls'}>
+                {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Предыдущий пример' : 'Previous example'} disabled={conceptIndex === 0} onClick={() => scrollToConcept(Math.max(0, conceptIndex - 1))} data-testid="button-concept-previous"><ChevronLeft size={19} /></button>}
+                <button className="concept-show-all" type="button" aria-expanded={showAllConcepts} onClick={() => { setShowAllConcepts((expanded) => !expanded); setConceptIndex(0); if (!showAllConcepts) conceptTrackRef.current?.scrollTo({ left: 0 }); }} data-testid="button-concepts-show-all">
+                  {showAllConcepts ? (language === 'ru' ? 'Показать карусель' : 'Show carousel') : (language === 'ru' ? 'Показать все работы' : 'Show all work')}
+                </button>
+                {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Следующий пример' : 'Next example'} disabled={conceptIndex >= localizedConcepts.length - conceptsPerView} onClick={() => scrollToConcept(conceptIndex + 1)} data-testid="button-concept-next"><ChevronRight size={19} /></button>}
+              </div>
+              <div className={`business-concept-grid${showAllConcepts ? ' is-grid' : ' is-carousel'}`} ref={conceptTrackRef} role="region" aria-roledescription={language === 'ru' ? 'Карусель' : 'Carousel'} aria-label={language === 'ru' ? 'Концепции сайтов для бизнеса' : 'Business website concepts'}>
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }, index) => (
+                <article className="business-concept-card reveal" key={id} role="group" aria-roledescription={language === 'ru' ? 'Слайд' : 'Slide'} aria-label={`${index + 1} ${language === 'ru' ? 'из' : 'of'} ${localizedConcepts.length}`} data-testid={`card-business-concept-${id}`}>
+                  <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
+                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
+                    <img
+                      src={image}
+                      alt={imageAlt}
+                      width={1440}
+                      height={900}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <div className="business-concept-body">
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <div className="concept-actions">
+                      {url ? (
+                      <a
+                        className="button button-secondary concept-live-link"
+                        href={url}
+                        target={url.includes('.vercel.app') ? '_self' : '_blank'}
+                        rel={url.includes('.vercel.app') ? undefined : 'noopener noreferrer'}
+                        data-testid={`link-live-concept-${id}`}
+                      >
+                        {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                      ) : (
+                        <button className="button button-secondary concept-live-link" type="button" disabled data-testid={`link-live-concept-${id}`}>
+                          {t.concepts.comingSoon}
+                        </button>
+                      )}
+                      <a
+                        className="button button-primary concept-cta"
+                        href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`link-business-concept-${id}`}
+                      >
+                        {t.concepts.cta} <ArrowUpRight size={15} />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+              </div>
+              {!showAllConcepts && <div className="concept-dots" role="group" aria-label={language === 'ru' ? 'Выбрать положение карусели' : 'Choose carousel position'}>
+                {Array.from({ length: Math.max(1, localizedConcepts.length - conceptsPerView + 1) }, (_, index) => (
+                  <button key={index} className={`concept-dot${conceptIndex === index ? ' is-active' : ''}`} type="button" aria-label={`${language === 'ru' ? 'Показать начиная с примера' : 'Show starting from example'} ${index + 1}`} aria-current={conceptIndex === index ? 'true' : undefined} onClick={() => scrollToConcept(index)} data-testid={`button-concept-dot-${index + 1}`} />
+                ))}
+              </div>}
+            </div>
+            <p className="business-concept-note" data-testid="text-business-concept-note">{t.concepts.note}</p>
+          </div>
+        </section>
 
         <section className="section process" id="process">
           <div className="container">
@@ -795,34 +880,124 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </div>
         </section>
 
+        <section className="section projects" id="projects">
+          <div className="container">
+            <div className="section-head reveal">
+              <div><p className="section-kicker">{t.projects.kicker}</p><h2>{t.projects.title}</h2></div>
+              <p className="section-intro">{t.projects.intro}</p>
+            </div>
+            <div className="project-filters" role="group" aria-label={t.projects.filterAria} data-testid="group-project-filters">
+              {projectFilters.map(({ id, kind }) => {
+                const count = localizedProjects.filter((project) => matchesProjectFilter(project, id)).length;
+                return (
+                  <button
+                    type="button"
+                    className={`filter-button${kind === 'stack' ? ' filter-stack' : ''}${activeFilter === id ? ' is-active' : ''}`}
+                    aria-pressed={activeFilter === id}
+                    onClick={() => setActiveFilter(id)}
+                    key={id}
+                    data-testid={`filter-projects-${id}`}
+                  >
+                    {t.projects.filters[id]}{id === 'all' && <span>{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="filter-status" aria-live="polite" data-testid="status-project-count">
+              {visibleProjects.length === localizedProjects.length
+                ? t.projects.allCount(visibleProjects.length)
+                : t.projects.foundCount(visibleProjects.length)}
+            </p>
+            <div
+              className={`project-grid${visibleProjects.length > projectsPerView ? ' is-carousel' : ''}`}
+              ref={projectTrackRef}
+              role={visibleProjects.length > projectsPerView ? 'region' : undefined}
+              aria-roledescription={visibleProjects.length > projectsPerView ? (language === 'ru' ? 'Карусель' : 'Carousel') : undefined}
+              aria-label={visibleProjects.length > projectsPerView ? (language === 'ru' ? 'Кейсы' : 'Cases') : undefined}
+              data-testid="project-case-carousel"
+            >
+              {visibleProjects.map((project, index) => (
+                <article
+                  className={`project-card reveal${index % 2 === 1 ? ' reveal-late' : ''}`}
+                  key={project.index}
+                  role={visibleProjects.length > projectsPerView ? 'group' : undefined}
+                  aria-roledescription={visibleProjects.length > projectsPerView ? (language === 'ru' ? 'Слайд' : 'Slide') : undefined}
+                  aria-label={visibleProjects.length > projectsPerView ? `${index + 1} ${language === 'ru' ? 'из' : 'of'} ${visibleProjects.length}` : undefined}
+                  data-testid={`card-project-${project.index}`}
+                >
+                  <ProjectVisual project={project} language={language} />
+                  <div className="project-body">
+                    <div className="project-meta"><span className="project-index">{project.index}</span><span>{project.category}</span></div>
+                    <h3>{project.title}</h3>
+                    <p className="project-description">{project.description}</p>
+                    <div className="project-state"><span className="state-dot" />{project.state}</div>
+                    <div className="project-stack" role="list" aria-label={language === 'ru' ? 'Технологии проекта' : 'Project technologies'}>
+                      {project.stack.split(' · ').map((technology) => (
+                        <span role="listitem" key={technology}>{technology}</span>
+                      ))}
+                    </div>
+                    {project.url && (
+                      <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)}>
+                        {t.projects.openSite} <ArrowUpRight size={13} />
+                      </a>
+                    )}
+                    <button className="case-open" type="button" onClick={() => openProject(project)} data-testid={`button-project-details-${project.index}`}>
+                      {t.projects.analyzeCase} <ChevronRight size={14} />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {visibleProjects.length > projectsPerView && (
+              <div className="project-carousel-controls">
+                <div className="project-carousel-arrows" role="group" aria-label={language === 'ru' ? 'Переключение кейсов' : 'Case navigation'}>
+                  <button
+                    className="project-carousel-arrow"
+                    type="button"
+                    aria-label={language === 'ru' ? 'Влево' : 'Previous cases'}
+                    disabled={projectIndex === 0}
+                    onClick={() => scrollToProject(projectIndex - 1)}
+                    data-testid="button-project-previous"
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" /> {language === 'ru' ? 'Влево' : 'Previous'}
+                  </button>
+                  <button
+                    className="project-carousel-arrow"
+                    type="button"
+                    aria-label={language === 'ru' ? 'Вправо' : 'Next cases'}
+                    disabled={projectIndex >= visibleProjects.length - projectsPerView}
+                    onClick={() => scrollToProject(projectIndex + 1)}
+                    data-testid="button-project-next"
+                  >
+                    {language === 'ru' ? 'Вправо' : 'Next'} <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="project-carousel-dots" role="group" aria-label={language === 'ru' ? 'Страницы кейсов' : 'Case slides'}>
+                  {Array.from({ length: visibleProjects.length - projectsPerView + 1 }, (_, index) => (
+                    <button
+                      key={index}
+                      className={`project-carousel-dot${projectIndex === index ? ' is-active' : ''}`}
+                      type="button"
+                      aria-label={`${language === 'ru' ? 'Показать кейсы с позиции' : 'Show cases starting at position'} ${index + 1}`}
+                      aria-current={projectIndex === index ? 'true' : undefined}
+                      onClick={() => scrollToProject(index)}
+                      data-testid={`button-project-dot-${index + 1}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="project-secondary-note">{t.projects.note}</p>
+          </div>
+        </section>
+
         {selectedProject && (
           <Suspense fallback={null}>
             <ProjectCaseDialog
-              item={selectedProject}
-              visual={
-                selectedCase
-                  ? <ProjectVisual project={selectedCase} language={language} />
-                  : (
-                    <div className="case-visual case-image">
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcSet={getResponsiveWebpSrcSet(selectedProject.cover, selectedProject.coverWidth)}
-                          sizes={projectImageSizes}
-                        />
-                        <img
-                          src={selectedProject.cover}
-                          alt={selectedProject.coverAlt}
-                          width={selectedProject.coverWidth}
-                          height={selectedProject.coverHeight}
-                          decoding="async"
-                        />
-                      </picture>
-                    </div>
-                  )
-              }
-              copy={t.casePortfolio}
-              onOpenChange={(open) => { if (!open) closeProject(); }}
+              project={selectedProject}
+              visual={<ProjectVisual project={selectedProject} language={language} />}
+              language={language}
+              onOpenChange={(open) => { if (!open) setSelectedProject(null); }}
             />
           </Suspense>
         )}
