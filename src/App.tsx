@@ -21,13 +21,6 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import {
-  calculateEstimate,
-  estimateOptions,
-  siteTypes,
-  type EstimateOptionId,
-  type SiteTypeId,
-} from './lib/estimate';
 import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
@@ -276,9 +269,11 @@ function detectLanguageFromPath(): Language {
   return route === 'en' ? 'en' : 'ru';
 }
 
-function formatPrice(price: number, language: Language) {
-  const formatted = price.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US');
-  return language === 'ru' ? `${formatted} ₽` : `RUB ${formatted}`;
+function pricingWhatsAppUrl(planTitle: string, language: Language) {
+  const message = language === 'ru'
+    ? `Здравствуйте! Хочу обсудить тариф «${planTitle}».`
+    : `Hello! I’d like to discuss the ${planTitle} package.`;
+  return `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
 }
 
 function ProjectVisual({ project, language }: { project: Project; language: Language }) {
@@ -400,32 +395,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [siteType, setSiteType] = useState<SiteTypeId | ''>('');
-  const [selectedOptions, setSelectedOptions] = useState<EstimateOptionId[]>([]);
   const localizedProjects = projects.map((project) => ({
     ...project,
     ...t.projects.items[project.index],
   }));
   const visibleProjects = localizedProjects.filter((project) => matchesProjectFilter(project, activeFilter));
-  const localizedSiteTypes = siteTypes.map((plan) => ({
-    ...plan,
-    ...t.calculator.plans[plan.id],
-  }));
-  const localizedOptions = estimateOptions.map((option) => ({
-    ...option,
-    label: t.calculator.addOnLabels[option.id],
-  }));
-  const selectedSiteType = localizedSiteTypes.find((item) => item.id === siteType);
-  const selectedOptionLabels = localizedOptions
-    .filter((item) => selectedOptions.includes(item.id))
-    .map((item) => item.label);
-  const estimateTotal = calculateEstimate(siteType || null, selectedOptions);
-  const estimateMessage = t.calculator.estimateMessage(
-    selectedSiteType?.label ?? '',
-    selectedOptionLabels.length ? selectedOptionLabels.join(', ') : language === 'ru' ? 'Нет' : 'None',
-    estimateTotal.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US'),
-  );
-  const estimateWhatsAppUrl = `https://wa.me/79955152981?text=${encodeURIComponent(estimateMessage)}`;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.')}`;
   const languageHref = language === 'ru'
     ? `${import.meta.env.BASE_URL}en/`
@@ -489,9 +463,9 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <span>{language === 'ru' ? 'Портфолио' : 'Portfolio'}<span className="brand-period">.</span></span>
           </a>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-links">
-            <a href="#projects" onClick={closeMenu}>{t.nav.projects}</a>
-            <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
+            <a href="#business-concepts" onClick={closeMenu}>{t.nav.projects}</a>
             <a href="#process" onClick={closeMenu}>{t.nav.process}</a>
+            <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
             <a href="#benefits" onClick={closeMenu}>{t.nav.benefits}</a>
             <a href="#about" onClick={closeMenu}>{t.nav.about}</a>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.contact} <ArrowUpRight size={14} /></a>
@@ -548,7 +522,6 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 <span><span className="hero-key-accent">{t.hero.titleAccentLead}</span>{t.hero.titleAccent}</span>
               </h1>
               <p className="hero-copy">{t.hero.description}</p>
-              <p className="hero-employment-note">{t.hero.employmentNote}</p>
               <div className="hero-actions">
                 <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={16} /></a>
                 <TelegramAction
@@ -558,6 +531,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 />
                 <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
               </div>
+              <ul className="hero-benefits" aria-label={language === 'ru' ? 'Преимущества работы' : 'Project benefits'}>
+                {t.hero.trustBadges.map((badge) => (
+                  <li key={badge}><Check size={15} aria-hidden="true" /><span>{badge}</span></li>
+                ))}
+              </ul>
               <p className="hero-phone">{contactPhone}</p>
             </div>
             <div className="hero-showcase reveal">
@@ -574,6 +552,170 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 height="1000"
                 fetchPriority="high"
               />
+            </div>
+          </div>
+        </section>
+
+        <section className="section business-concepts" id="business-concepts" aria-labelledby="business-concepts-heading" data-testid="section-business-concepts">
+          <div className="container">
+            <div className="section-head reveal">
+              <div>
+                <p className="section-kicker">{t.concepts.kicker}</p>
+                <h2 id="business-concepts-heading">{t.concepts.title}</h2>
+              </div>
+              <p className="section-intro">{t.concepts.intro}</p>
+            </div>
+            <div className="business-concept-grid">
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }) => (
+                <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
+                  <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
+                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
+                    <img
+                      src={image}
+                      alt={imageAlt}
+                      width={1440}
+                      height={900}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <div className="business-concept-body">
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <div className="concept-actions">
+                      {url ? (
+                      <a
+                        className="button button-secondary concept-live-link"
+                        href={url}
+                        target={url.includes('.vercel.app') ? '_self' : '_blank'}
+                        rel={url.includes('.vercel.app') ? undefined : 'noopener noreferrer'}
+                        data-testid={`link-live-concept-${id}`}
+                      >
+                        {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                      ) : (
+                        <button className="button button-secondary concept-live-link" type="button" disabled data-testid={`link-live-concept-${id}`}>
+                          {t.concepts.comingSoon}
+                        </button>
+                      )}
+                      <a
+                        className="button button-primary concept-cta"
+                        href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`link-business-concept-${id}`}
+                      >
+                        {t.concepts.cta} <ArrowUpRight size={15} />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="business-concept-note" data-testid="text-business-concept-note">{t.concepts.note}</p>
+          </div>
+        </section>
+
+        <section className="section process" id="process">
+          <div className="container">
+            <div className="section-head reveal">
+              <div><p className="section-kicker">{t.process.kicker}</p><h2>{t.process.title}</h2></div>
+              <p className="section-intro">{t.process.intro}</p>
+            </div>
+            <div className="process-grid">
+              {t.process.steps.map(({ title, text, detail }, index) => {
+                const number = `0${index + 1}`;
+                const Icon = workflowIcons[index];
+                return (
+                <article className={`process-step reveal${index > 1 ? ' reveal-late' : ''}`} key={number}>
+                  <div className="step-top"><span>{number}</span><Icon size={19} strokeWidth={1.6} /></div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  {detail && <p className="process-step-note">{detail}</p>}
+                  {index < t.process.steps.length - 1 && <ChevronRight className="step-next" size={17} aria-hidden="true" />}
+                </article>
+              );})}
+            </div>
+            <div className="process-caption"><Workflow size={16} /><span>{t.process.caption}</span></div>
+          </div>
+        </section>
+
+        <section className="section pricing" id="pricing">
+          <div className="container">
+            <div className="section-head reveal">
+              <div><p className="section-kicker">{t.pricing.kicker}</p><h2>{t.pricing.title}</h2></div>
+              <p className="section-intro">{t.pricing.intro}</p>
+            </div>
+            <div className="pricing-grid">
+              {t.pricing.plans.map((plan) => (
+                <article className={`price-card${plan.id === 'company' ? ' price-featured' : ''} reveal${plan.id === 'company' ? ' reveal-late' : ''}`} key={plan.id}>
+                  <span className="price-number">{plan.kicker}</span>
+                  <h3>{plan.title}</h3>
+                  <p className="price-amount">{plan.price}</p>
+                  <ul className="price-features">
+                    {plan.features.map((feature) => (
+                      <li key={feature}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="price-term">{plan.term}</p>
+                  <a
+                    className="button button-secondary price-select"
+                    href={pricingWhatsAppUrl(plan.title, language)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={`link-price-select-${plan.id}`}
+                  >
+                    {t.pricing.select}
+                  </a>
+                </article>
+              ))}
+            </div>
+            <div className="pricing-options">
+              <h3 id="pricing-options-heading">{t.pricing.extrasTitle}</h3>
+              <ul className="pricing-options-grid">
+                {t.pricing.extras.map((feature) => (
+                  <li key={feature}>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <p>{t.pricing.extrasNote}</p>
+            </div>
+            <div className="pricing-bottom">
+              <p className="pricing-guarantee">{t.pricing.guarantee}</p>
+              <div className="pricing-notes">
+                {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
+              </div>
+              <div className="pricing-contact">
+                <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={15} /></a>
+                <TelegramAction
+                  label={t.contact.telegram}
+                  unavailableLabel={t.contact.telegramUnavailable}
+                  testId="link-pricing-telegram"
+                />
+                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-pricing-max">
+                  {t.nav.max} <ArrowUpRight size={15} />
+                </a>
+                <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section skills" id="benefits">
+          <div className="container">
+            <div className="section-head reveal">
+              <div><p className="section-kicker">{t.benefits.kicker}</p><h2>{t.benefits.title}</h2></div>
+              <p className="section-intro">{t.benefits.intro}</p>
+            </div>
+            <div className="benefit-list reveal">
+              {t.benefits.items.map((benefit, index) => (
+                <div className="benefit-item" key={benefit} data-testid={`text-benefit-${index + 1}`}><span className="benefit-check"><Check size={16} /></span><span className="benefit-index">0{index + 1}</span><p>{benefit}</p></div>
+              ))}
             </div>
           </div>
         </section>
@@ -651,274 +793,6 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </Suspense>
         )}
 
-        <section className="section business-concepts" aria-labelledby="business-concepts-heading" data-testid="section-business-concepts">
-          <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="section-kicker">{t.concepts.kicker}</p>
-                <h2 id="business-concepts-heading">{t.concepts.title}</h2>
-              </div>
-              <p className="section-intro">{t.concepts.intro}</p>
-            </div>
-            <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image, imageAlt, url, stack }) => (
-                <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
-                  <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
-                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
-                    <img
-                      src={image}
-                      alt={imageAlt}
-                      width={1440}
-                      height={900}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
-                  <div className="business-concept-body">
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                    {stack && (
-                      <div
-                        className="project-stack"
-                        role="list"
-                        aria-label={language === 'ru' ? 'Технологии проекта' : 'Project technologies'}
-                        data-testid={`list-technologies-concept-${id}`}
-                      >
-                        {stack.split(' · ').map((technology) => (
-                          <span role="listitem" key={technology}>{technology}</span>
-                        ))}
-                      </div>
-                    )}
-                    <a
-                      className="button button-primary concept-cta"
-                      href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid={`link-business-concept-${id}`}
-                    >
-                      {t.concepts.cta} <ArrowUpRight size={15} />
-                    </a>
-                    {url && (
-                      <a
-                        className="concept-live-link"
-                        href={url}
-                        target={url.includes('.vercel.app') ? '_self' : '_blank'}
-                        rel={url.includes('.vercel.app') ? undefined : 'noopener noreferrer'}
-                        data-testid={`link-live-concept-${id}`}
-                      >
-                        {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
-                      </a>
-                    )}
-                    {!url && id === 'hlebny-omsk' && (
-                      <span className="concept-live-status">{t.concepts.comingSoon}</span>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className="business-concept-note" data-testid="text-business-concept-note">{t.concepts.note}</p>
-          </div>
-        </section>
-
-        <section className="section estimate" id="estimate">
-          <div className="container">
-            <div className="section-head reveal">
-              <div><p className="section-kicker">{t.calculator.kicker}</p><h2>{t.calculator.title}</h2></div>
-              <p className="section-intro">{t.calculator.intro}</p>
-            </div>
-            <div className="estimate-card" data-testid="card-estimate">
-              <fieldset className={`estimate-step${siteType ? '' : ' is-active'}`}>
-                <legend><span>01</span> {t.calculator.siteType}</legend>
-                <div className="estimate-choice-list estimate-plan-list">
-                  {localizedSiteTypes.map(({ id, label, price, cardTitle }, index) => (
-                    <label
-                      className={`estimate-choice${siteType === id ? ' is-selected' : ''}`}
-                      key={id}
-                      title={cardTitle}
-                    >
-                      <input
-                        type="radio"
-                        name="estimate-site-type"
-                        value={id}
-                        checked={siteType === id}
-                        onChange={() => setSiteType(id)}
-                        data-testid={`input-estimate-type-${index + 1}`}
-                      />
-                      <span className="choice-radio" aria-hidden="true" />
-                      <span className="choice-label">{label}</span>
-                      <span className="choice-price">{t.calculator.priceFrom} {formatPrice(price, language)}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className={`estimate-step${siteType && selectedOptions.length === 0 ? ' is-active' : ''}`}>
-                <legend><span>02</span> {t.calculator.addOns}</legend>
-                <div className="estimate-choice-list estimate-addon-list">
-                  {localizedOptions.map(({ id, label, price }, index) => (
-                    <label className={`estimate-choice estimate-checkbox${id === 'speed' ? ' estimate-choice-speed' : ''}${selectedOptions.includes(id) ? ' is-selected' : ''}`} key={id}>
-                      <input
-                        type="checkbox"
-                        checked={selectedOptions.includes(id)}
-                        onChange={(event) => setSelectedOptions((current) => event.target.checked ? [...current, id] : current.filter((option) => option !== id))}
-                        data-testid={`input-estimate-option-${index + 1}`}
-                      />
-                      <span className="choice-check" aria-hidden="true"><Check size={13} /></span>
-                      <span className="choice-label">{label}</span>
-                      <span className="choice-price">{language === 'ru' ? '+' : '+ '}{formatPrice(price, language)}</span>
-                    </label>
-                  ))}
-                </div>
-                <p className="estimate-step-hint">{t.calculator.addOptionsHint}</p>
-              </fieldset>
-              <div className={`estimate-step estimate-summary-step${selectedSiteType ? ' is-active' : ''}`} aria-live="polite">
-                <div className="estimate-summary-card">
-                  <p className="estimate-result-kicker">{t.calculator.estimateKicker}</p>
-                  <p className="estimate-total-label">{t.calculator.estimateHeading}</p>
-                  <p className="estimate-total" data-testid="text-estimate-total">
-                    {selectedSiteType ? `${t.calculator.priceFrom} ${formatPrice(estimateTotal, language)}` : '—'}
-                  </p>
-                  <p className="estimate-selection-summary" data-testid="list-estimate-selected">
-                    {selectedSiteType
-                      ? [selectedSiteType.label, ...selectedOptionLabels].join(' · ')
-                      : t.calculator.selectType}
-                  </p>
-                  <div className={`estimate-summary-actions${selectedSiteType ? ' has-selection' : ''}`}>
-                    {selectedSiteType ? (
-                      <>
-                        <a
-                          className="button button-primary estimate-cta"
-                          href={estimateWhatsAppUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-testid="link-estimate-whatsapp"
-                        >
-                          {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                        </a>
-                        <TelegramAction
-                          label={t.contact.telegram}
-                          unavailableLabel={t.contact.telegramUnavailable}
-                          testId="link-estimate-telegram"
-                          className="estimate-cta"
-                        />
-                        <a
-                          className="button button-secondary estimate-cta"
-                          href={MAX_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={t.contact.maxAria}
-                          data-testid="link-estimate-max"
-                        >
-                          {t.nav.max} <ArrowUpRight size={16} />
-                        </a>
-                      </>
-                    ) : (
-                      <button
-                        className="button button-primary estimate-cta"
-                        type="button"
-                        disabled
-                        data-testid="link-estimate-whatsapp"
-                      >
-                        {t.calculator.whatsapp} <ArrowUpRight size={16} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p className="estimate-disclaimer">{t.calculator.disclaimer}</p>
-          </div>
-        </section>
-
-        <section className="section pricing" id="pricing">
-          <div className="container">
-            <div className="section-head reveal">
-              <div><p className="section-kicker">{t.pricing.kicker}</p><h2>{t.pricing.title}</h2></div>
-              <p className="section-intro">{t.pricing.intro}</p>
-            </div>
-            <div className="pricing-grid">
-              {localizedSiteTypes.map((plan) => (
-                <article className={`price-card${plan.featured ? ' price-featured' : ''} reveal${plan.featured ? ' reveal-late' : ''}`} key={plan.id}>
-                  <span className="price-number">{plan.kicker}</span>
-                  <h3>{plan.cardTitle}</h3>
-                  <p className="price-amount">{t.calculator.priceFrom} {formatPrice(plan.price, language)}</p>
-                  <ul className="price-features">
-                    {plan.features.map(({ title, detail }) => (
-                      <li key={title}>
-                        <Check size={14} aria-hidden="true" />
-                        <span><strong>{title}</strong> — {detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="price-term">{plan.term}</p>
-                  <a className="button button-secondary price-select" href="#estimate" onClick={() => setSiteType(plan.id)} data-testid={`link-price-select-${plan.id}`}>{t.pricing.select}</a>
-                </article>
-              ))}
-            </div>
-            <div className="pricing-bottom">
-              <p className="pricing-guarantee">{t.pricing.guarantee}</p>
-              <div className="pricing-notes">
-                {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
-                <div className="pricing-calculator-callout">
-                  <p>{t.pricing.calculatorCallout}</p>
-                  <a className="button button-secondary pricing-calculator-link" href="#estimate" data-testid="link-pricing-calculator">
-                    {t.pricing.calculatorLink} <ArrowUpRight size={15} />
-                  </a>
-                </div>
-              </div>
-              <div className="pricing-contact">
-                <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={15} /></a>
-                <TelegramAction
-                  label={t.contact.telegram}
-                  unavailableLabel={t.contact.telegramUnavailable}
-                  testId="link-pricing-telegram"
-                />
-                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-pricing-max">
-                  {t.nav.max} <ArrowUpRight size={15} />
-                </a>
-                <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="section skills" id="benefits">
-          <div className="container">
-            <div className="section-head reveal">
-              <div><p className="section-kicker">{t.benefits.kicker}</p><h2>{t.benefits.title}</h2></div>
-              <p className="section-intro">{t.benefits.intro}</p>
-            </div>
-            <div className="benefit-list reveal">
-              {t.benefits.items.map((benefit, index) => (
-                <div className="benefit-item" key={benefit} data-testid={`text-benefit-${index + 1}`}><span className="benefit-check"><Check size={16} /></span><span className="benefit-index">0{index + 1}</span><p>{benefit}</p></div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section process" id="process">
-          <div className="container">
-            <div className="section-head reveal">
-              <div><p className="section-kicker">{t.process.kicker}</p><h2>{t.process.title}</h2></div>
-              <p className="section-intro">{t.process.intro}</p>
-            </div>
-            <div className="process-grid">
-              {t.process.steps.map(({ title, text, detail }, index) => {
-                const number = `0${index + 1}`;
-                const Icon = workflowIcons[index];
-                return (
-                <article className={`process-step reveal${index > 1 ? ' reveal-late' : ''}`} key={number}>
-                  <div className="step-top"><span>{number}</span><Icon size={19} strokeWidth={1.6} /></div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  {detail && <p className="process-step-note">{detail}</p>}
-                  {index < t.process.steps.length - 1 && <ChevronRight className="step-next" size={17} aria-hidden="true" />}
-                </article>
-              );})}
-            </div>
-            <div className="process-caption"><Workflow size={16} /><span>{t.process.caption}</span></div>
-          </div>
-        </section>
-
         <section className="section about" id="about">
           <div className="container about-grid">
             <div className="about-lead reveal">
@@ -945,11 +819,18 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 </div>
                 <p>{t.about.description}</p>
               </div>
+              <div className="about-tech">
+                <h3>{t.about.techTitle}</h3>
+                <p>{t.about.techDescription}</p>
+                <ul className="about-tech-list">
+                  {t.about.techStack.map((technology) => <li key={technology}>{technology}</li>)}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
 
-        {language === 'ru' && <RussianTrustSections />}
+        <RussianTrustSections language={language} />
 
         <section className="section contact" id="contact">
           <div className="container">
