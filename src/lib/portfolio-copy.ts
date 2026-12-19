@@ -1,4 +1,11 @@
+import type {
+  PortfolioCategoryId,
+  PortfolioItemType,
+  PortfolioItemTypeFilter,
+} from './portfolio-catalog';
+
 export type Language = 'ru' | 'en';
+
 export const paymentFaqAnswers = {
   ru: 'Без предоплаты. Сначала я собираю сайт и показываю вам рабочую версию по тестовой ссылке. Когда вы всё проверите и примете работу — оплачиваете полную стоимость. Выдаю чек самозанятого, после чего переношу сайт на ваш хостинг и передаю все исходники.',
   en: 'There is no upfront payment. I first build the site and show you a working version through a test link. After you check and accept it, you pay the full amount. I issue a self-employed receipt, then move the site to your hosting and hand over all source files.',
@@ -113,6 +120,35 @@ export type PortfolioCopy = {
     whatsappMessage: (title: string) => string;
     note: string;
     items: Record<string, { title: string; description: string; imageAlt: string; stack?: string }>;
+  };
+  casePortfolio: {
+    kicker: string;
+    title: string;
+    intro: string;
+    filterAria: string;
+    categoryFilterAria: string;
+    typeLabels: Record<PortfolioItemTypeFilter, string>;
+    allCategories: string;
+    categories: Record<PortfolioCategoryId, string>;
+    position: (start: number, end: number, total: number) => string;
+    slideLabel: (index: number, total: number) => string;
+    emptyMessage: string;
+    previous: string;
+    next: string;
+    openDetails: string;
+    openSite: string;
+    sectionCta: string;
+    caseType: string;
+    conceptType: string;
+    task: string;
+    solution: string;
+    result: string;
+    features: string;
+    stack: string;
+    gallery: string;
+    projectLink: string;
+    closeDialog: string;
+    contactMessage: (title: string, type: PortfolioItemType) => string;
   };
   pricing: {
     kicker: string;
@@ -231,7 +267,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       home: 'В начало страницы',
       openMenu: 'Открыть меню',
       closeMenu: 'Закрыть меню',
-      projects: 'Примеры сайтов',
+      projects: 'Кейсы и концепты',
       pricing: 'Цены',
       process: 'Этапы',
       benefits: 'Что получите',
@@ -448,6 +484,42 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         },
       },
     },
+    casePortfolio: {
+      kicker: 'ПРОЕКТЫ И ДЕМОНСТРАЦИИ',
+      title: 'Кейсы и концепты',
+      intro: 'Опубликованные авторские проекты и демонстрационные сайты для локального бизнеса. Фильтруйте по типу и задаче, чтобы быстрее найти подходящий пример.',
+      filterAria: 'Тип работы',
+      categoryFilterAria: 'Категория работы',
+      typeLabels: { all: 'Все', case: 'Кейсы', concept: 'Концепты' },
+      allCategories: 'Все категории',
+      categories: {
+        knowledge: 'Справочники и базы знаний',
+        services: 'Услуги',
+        food: 'Кафе и пекарни',
+        catalogs: 'Каталоги',
+      },
+      position: (start, end, total) => `${start}–${end} из ${total}`,
+      slideLabel: (index, total) => `Карточка ${index} из ${total}`,
+      emptyMessage: 'В этой категории пока нет примеров.',
+      previous: 'Предыдущие карточки',
+      next: 'Следующие карточки',
+      openDetails: 'Подробнее',
+      openSite: 'Открыть сайт',
+      sectionCta: 'Обсудить похожий проект',
+      caseType: 'Авторский проект',
+      conceptType: 'Демонстрационный концепт',
+      task: 'Задача',
+      solution: 'Решение',
+      result: 'Результат',
+      features: 'Возможности',
+      stack: 'Технологии',
+      gallery: 'Скриншоты',
+      projectLink: 'Посмотреть опубликованный сайт',
+      closeDialog: 'Закрыть окно',
+      contactMessage: (title, type) => type === 'concept'
+        ? `Здравствуйте! Понравился концепт «${title}», хочу обсудить похожий сайт.`
+        : `Здравствуйте! Хочу обсудить похожий проект «${title}».`,
+    },
     pricing: {
       kicker: '03 — ЦЕНЫ',
       title: 'Тарифы на разработку сайта',
@@ -623,7 +695,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       home: 'Go to the top of the page',
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
-      projects: 'Business examples',
+      projects: 'Cases & concepts',
       pricing: 'Pricing',
       process: 'How it works',
       benefits: 'What you get',
@@ -803,6 +875,42 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
         },
       },
+    },
+    casePortfolio: {
+      kicker: 'PROJECTS & DEMOS',
+      title: 'Cases and concepts',
+      intro: 'Published independent projects and demo websites for local businesses. Filter by type and category to find a relevant example.',
+      filterAria: 'Work type',
+      categoryFilterAria: 'Work category',
+      typeLabels: { all: 'All', case: 'Cases', concept: 'Concepts' },
+      allCategories: 'All categories',
+      categories: {
+        knowledge: 'Guides & knowledge bases',
+        services: 'Services',
+        food: 'Cafés & bakeries',
+        catalogs: 'Catalogs',
+      },
+      position: (start, end, total) => `${start}–${end} of ${total}`,
+      slideLabel: (index, total) => `Card ${index} of ${total}`,
+      emptyMessage: 'There are no examples in this category yet.',
+      previous: 'Previous cards',
+      next: 'Next cards',
+      openDetails: 'Details',
+      openSite: 'Open website',
+      sectionCta: 'Discuss a similar project',
+      caseType: 'Independent project',
+      conceptType: 'Demonstration concept',
+      task: 'Brief',
+      solution: 'Approach',
+      result: 'Outcome',
+      features: 'Features',
+      stack: 'Technologies',
+      gallery: 'Screenshots',
+      projectLink: 'View published website',
+      closeDialog: 'Close dialog',
+      contactMessage: (title, type) => type === 'concept'
+        ? `Hello! I like the ${title} concept and would like to discuss a similar website.`
+        : `Hello! I’d like to discuss a project similar to “${title}”.`,
     },
     pricing: {
       kicker: '03 — PRICING',
