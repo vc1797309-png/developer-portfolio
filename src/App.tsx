@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
@@ -6,6 +6,7 @@ import {
   Bike,
   Braces,
   Check,
+  ChevronLeft,
   ChevronRight,
   Leaf,
   Menu,
@@ -395,6 +396,13 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [conceptIndex, setConceptIndex] = useState(0);
+  const [conceptsPerView, setConceptsPerView] = useState(3);
+  const [showAllConcepts, setShowAllConcepts] = useState(false);
+  const [activeAnchor, setActiveAnchor] = useState('business-concepts');
+  const [showMobileCta, setShowMobileCta] = useState(false);
+  const [technologiesOpen, setTechnologiesOpen] = useState(false);
+  const conceptTrackRef = useRef<HTMLDivElement>(null);
   const localizedProjects = projects.map((project) => ({
     ...project,
     ...t.projects.items[project.index],
@@ -408,6 +416,85 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     ...concept,
     ...t.concepts.items[concept.id],
   }));
+  const quickLinks = [
+    { id: 'business-concepts', label: language === 'ru' ? 'Примеры' : 'Examples' },
+    { id: 'pricing', label: language === 'ru' ? 'Цены' : 'Prices' },
+    { id: 'process', label: language === 'ru' ? 'Процесс' : 'Process' },
+    { id: 'faq', label: 'FAQ' },
+    { id: 'contact', label: language === 'ru' ? 'Контакты' : 'Contact' },
+  ];
+
+  const scrollToConcept = (index: number) => {
+    const track = conceptTrackRef.current;
+    const cards = track?.querySelectorAll<HTMLElement>('.business-concept-card');
+    const maxIndex = Math.max(0, localizedConcepts.length - conceptsPerView);
+    const targetIndex = Math.max(0, Math.min(index, maxIndex));
+    const target = cards?.[targetIndex];
+    if (!track || !target) return;
+    track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+    setConceptIndex(targetIndex);
+  };
+
+  useEffect(() => {
+    const updateCardsPerView = () => {
+      setConceptsPerView(window.innerWidth <= 680 ? 1 : window.innerWidth <= 900 ? 2 : 3);
+    };
+    updateCardsPerView();
+    window.addEventListener('resize', updateCardsPerView);
+    return () => window.removeEventListener('resize', updateCardsPerView);
+  }, []);
+
+  useEffect(() => {
+    const track = conceptTrackRef.current;
+    if (!track) return;
+    const updateIndex = () => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>('.business-concept-card'));
+      if (!cards.length) return;
+      const maxIndex = Math.max(0, cards.length - conceptsPerView);
+      const closest = cards.reduce((best, card, index) =>
+        Math.abs(card.offsetLeft - track.scrollLeft) < Math.abs(cards[best].offsetLeft - track.scrollLeft) ? index : best, 0);
+      setConceptIndex(Math.min(closest, maxIndex));
+    };
+    updateIndex();
+    track.addEventListener('scroll', updateIndex, { passive: true });
+    return () => track.removeEventListener('scroll', updateIndex);
+  }, [showAllConcepts, conceptsPerView]);
+
+  useEffect(() => {
+    const sections = quickLinks
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    let updateScheduled = false;
+    const updateActiveAnchor = () => {
+      if (updateScheduled) return;
+      updateScheduled = true;
+      window.requestAnimationFrame(() => {
+        updateScheduled = false;
+        const markerY = Math.min(window.innerHeight * 0.35, 240);
+        const activeSection = [...sections].reverse().find((section) => section.getBoundingClientRect().top <= markerY);
+        if (activeSection) setActiveAnchor(activeSection.id);
+      });
+    };
+    updateActiveAnchor();
+    window.addEventListener('scroll', updateActiveAnchor, { passive: true });
+    window.addEventListener('resize', updateActiveAnchor);
+    return () => {
+      window.removeEventListener('scroll', updateActiveAnchor);
+      window.removeEventListener('resize', updateActiveAnchor);
+    };
+  }, [language]);
+
+  useEffect(() => {
+    const updateCta = () => {
+      const contact = document.getElementById('contact');
+      const contactBounds = contact?.getBoundingClientRect();
+      const contactInView = !!contactBounds && contactBounds.top < window.innerHeight && contactBounds.bottom > 0;
+      setShowMobileCta(window.scrollY > 400 && !contactInView);
+    };
+    updateCta();
+    window.addEventListener('scroll', updateCta, { passive: true });
+    return () => window.removeEventListener('scroll', updateCta);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -455,7 +542,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const openProject = (project: Project) => setSelectedProject(project);
 
   return (
-    <div className="portfolio" id="top" data-theme={theme}>
+    <div className={`portfolio${showMobileCta ? ' has-mobile-cta' : ''}`} id="top" data-theme={theme}>
       <header className="site-header">
         <nav className="container nav-bar" aria-label={t.nav.aria}>
           <a className="brand" href="#top" onClick={closeMenu} aria-label={t.nav.home}>
@@ -556,6 +643,16 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </div>
         </section>
 
+        <nav className="quick-anchor-nav" aria-label={language === 'ru' ? 'Навигация по разделам' : 'Section navigation'}>
+          <div className="container quick-anchor-inner">
+            {quickLinks.map(({ id, label }) => (
+              <a key={id} className={activeAnchor === id ? 'is-active' : ''} href={`#${id}`} aria-current={activeAnchor === id ? 'location' : undefined} onClick={() => setActiveAnchor(id)} data-testid={`link-quick-anchor-${id}`}>
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
         <section className="section business-concepts" id="business-concepts" aria-labelledby="business-concepts-heading" data-testid="section-business-concepts">
           <div className="container">
             <div className="section-head reveal">
@@ -565,9 +662,17 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               </div>
               <p className="section-intro">{t.concepts.intro}</p>
             </div>
-            <div className="business-concept-grid">
-              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }) => (
-                <article className="business-concept-card reveal" key={id} data-testid={`card-business-concept-${id}`}>
+            <div className={`concept-carousel${showAllConcepts ? ' is-expanded' : ''}`}>
+              <div className="concept-carousel-controls" role="group" aria-label={language === 'ru' ? 'Управление примерами' : 'Example carousel controls'}>
+                {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Предыдущий пример' : 'Previous example'} disabled={conceptIndex === 0} onClick={() => scrollToConcept(Math.max(0, conceptIndex - 1))} data-testid="button-concept-previous"><ChevronLeft size={19} /></button>}
+                <button className="concept-show-all" type="button" aria-expanded={showAllConcepts} onClick={() => { setShowAllConcepts((expanded) => !expanded); setConceptIndex(0); if (!showAllConcepts) conceptTrackRef.current?.scrollTo({ left: 0 }); }} data-testid="button-concepts-show-all">
+                  {showAllConcepts ? (language === 'ru' ? 'Показать карусель' : 'Show carousel') : (language === 'ru' ? 'Показать все работы' : 'Show all work')}
+                </button>
+                {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Следующий пример' : 'Next example'} disabled={conceptIndex >= localizedConcepts.length - conceptsPerView} onClick={() => scrollToConcept(conceptIndex + 1)} data-testid="button-concept-next"><ChevronRight size={19} /></button>}
+              </div>
+              <div className={`business-concept-grid${showAllConcepts ? ' is-grid' : ' is-carousel'}`} ref={conceptTrackRef} role="region" aria-roledescription={language === 'ru' ? 'Карусель' : 'Carousel'} aria-label={language === 'ru' ? 'Концепции сайтов для бизнеса' : 'Business website concepts'}>
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }, index) => (
+                <article className="business-concept-card reveal" key={id} role="group" aria-roledescription={language === 'ru' ? 'Слайд' : 'Slide'} aria-label={`${index + 1} ${language === 'ru' ? 'из' : 'of'} ${localizedConcepts.length}`} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
                     <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
                     <img
@@ -611,6 +716,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                   </div>
                 </article>
               ))}
+              </div>
+              {!showAllConcepts && <div className="concept-dots" role="group" aria-label={language === 'ru' ? 'Выбрать положение карусели' : 'Choose carousel position'}>
+                {Array.from({ length: Math.max(1, localizedConcepts.length - conceptsPerView + 1) }, (_, index) => (
+                  <button key={index} className={`concept-dot${conceptIndex === index ? ' is-active' : ''}`} type="button" aria-label={`${language === 'ru' ? 'Показать начиная с примера' : 'Show starting from example'} ${index + 1}`} aria-current={conceptIndex === index ? 'true' : undefined} onClick={() => scrollToConcept(index)} data-testid={`button-concept-dot-${index + 1}`} />
+                ))}
+              </div>}
             </div>
             <p className="business-concept-note" data-testid="text-business-concept-note">{t.concepts.note}</p>
           </div>
@@ -820,11 +931,28 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 <p>{t.about.description}</p>
               </div>
               <div className="about-tech">
-                <h3>{t.about.techTitle}</h3>
-                <p>{t.about.techDescription}</p>
-                <ul className="about-tech-list">
-                  {t.about.techStack.map((technology) => <li key={technology}>{technology}</li>)}
-                </ul>
+                <div className="about-tech-heading">
+                  <h3 id="about-tech-heading">{t.about.techTitle}</h3>
+                  <button
+                    className={`disclosure-toggle${technologiesOpen ? ' is-open' : ''}`}
+                    type="button"
+                    aria-expanded={technologiesOpen}
+                    aria-controls="about-tech-panel"
+                    aria-label={language === 'ru' ? (technologiesOpen ? 'Свернуть технологии и подход' : 'Показать технологии и подход') : (technologiesOpen ? 'Collapse technologies and approach' : 'Show technologies and approach')}
+                    onClick={() => setTechnologiesOpen((open) => !open)}
+                    data-testid="button-about-tech-disclosure"
+                  >
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className={`disclosure-panel${technologiesOpen ? ' is-open' : ''}`} id="about-tech-panel" aria-hidden={!technologiesOpen}>
+                  <div className="disclosure-panel-inner">
+                    <p>{t.about.techDescription}</p>
+                    <ul className="about-tech-list">
+                      {t.about.techStack.map((technology) => <li key={technology}>{technology}</li>)}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -907,6 +1035,16 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           <a className="back-top" href="#top" aria-label={t.footer.backTopAria}>{t.footer.backTop} <ArrowUp size={14} /></a>
         </div>
       </footer>
+
+      <a
+        className={`mobile-contact-cta button button-primary${showMobileCta ? ' is-visible' : ''}`}
+        href="#contact"
+        aria-hidden={!showMobileCta}
+        tabIndex={showMobileCta ? 0 : -1}
+        data-testid="link-mobile-contact-cta"
+      >
+        {t.nav.whatsapp} <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
     </div>
   );
 }

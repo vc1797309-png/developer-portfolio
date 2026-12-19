@@ -1,3 +1,5 @@
+import { useState, type KeyboardEvent } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { paymentFaqAnswers } from '../lib/portfolio-copy';
 
 const guarantees = [
@@ -123,35 +125,72 @@ const englishQuestions = [
 
 export default function RussianTrustSections({ language }: { language: 'ru' | 'en' }) {
   const questions = language === 'ru' ? russianQuestions : englishQuestions;
+  const [activeCategory, setActiveCategory] = useState(0);
+  const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+  const [guaranteesOpen, setGuaranteesOpen] = useState(false);
+  const categories = language === 'ru'
+    ? ['Цены и оплата', 'Сроки и процесс', 'Права и поддержка']
+    : ['Pricing and payment', 'Timeline and process', 'Rights and support'];
+  const questionGroups = [[0, 3, 7, 10], [1, 2, 8, 9], [4, 5, 6, 11]];
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % categories.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index + categories.length - 1) % categories.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = categories.length - 1;
+    else return;
+    event.preventDefault();
+    setActiveCategory(nextIndex);
+    setOpenQuestion(null);
+    document.getElementById(`faq-tab-${nextIndex}`)?.focus();
+  };
 
   return (
     <>
       {language === 'ru' && (
         <section className="section trust-section" aria-labelledby="guarantees-heading" data-testid="section-guarantees">
           <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="section-kicker">УСЛОВИЯ РАБОТЫ</p>
-                <h2 id="guarantees-heading">Гарантии и порядок работы</h2>
+            <div className="trust-disclosure reveal">
+              <div className="section-head">
+                <div>
+                  <p className="section-kicker">УСЛОВИЯ РАБОТЫ</p>
+                  <h2 id="guarantees-heading">Гарантии и порядок работы</h2>
+                </div>
+                <button
+                  className={`disclosure-toggle${guaranteesOpen ? ' is-open' : ''}`}
+                  type="button"
+                  aria-expanded={guaranteesOpen}
+                  aria-controls="guarantees-content"
+                  aria-label={guaranteesOpen ? 'Свернуть гарантии' : 'Показать гарантии'}
+                  onClick={() => setGuaranteesOpen((open) => !open)}
+                  data-testid="button-guarantees-disclosure"
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </div>
+              <div className={`disclosure-panel${guaranteesOpen ? ' is-open' : ''}`} id="guarantees-content" aria-hidden={!guaranteesOpen}>
+                <div className="disclosure-panel-inner">
+                  <div className="trust-grid">
+                    {guarantees.map(({ title, text }, index) => (
+                      <article className="trust-card reveal" key={title} data-testid={`card-guarantee-${index + 1}`}>
+                        <span className="trust-card-index">0{index + 1}</span>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                      </article>
+                    ))}
+                  </div>
+                  <p className="trust-note">
+                    Портфолио — 5 опубликованных сайтов и 8 концепций выше. Готов показать любой проект и рассказать, как он устроен.
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="trust-grid">
-              {guarantees.map(({ title, text }, index) => (
-                <article className="trust-card reveal" key={title} data-testid={`card-guarantee-${index + 1}`}>
-                  <span className="trust-card-index">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              ))}
-            </div>
-            <p className="trust-note">
-              Портфолио — 5 опубликованных сайтов и 8 концепций выше. Готов показать любой проект и рассказать, как он устроен.
-            </p>
           </div>
         </section>
       )}
 
-      <section className="section faq-section" aria-labelledby="faq-heading" data-testid="section-faq">
+      <section className="section faq-section" id="faq" aria-labelledby="faq-heading" data-testid="section-faq">
         <div className="container">
           <div className="section-head reveal">
             <div>
@@ -159,12 +198,60 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
               <h2 id="faq-heading">{language === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2>
             </div>
           </div>
+          <div className="faq-tabs" role="tablist" aria-label={language === 'ru' ? 'Категории вопросов' : 'Question categories'}>
+            {categories.map((category, index) => (
+              <button
+                className={`faq-tab${activeCategory === index ? ' is-active' : ''}`}
+                id={`faq-tab-${index}`}
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === index}
+                aria-controls={`faq-panel-${index}`}
+                tabIndex={activeCategory === index ? 0 : -1}
+                onClick={() => { setActiveCategory(index); setOpenQuestion(null); }}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                data-testid={`faq-tab-${index + 1}`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
           <div className="faq-list">
-            {questions.map(({ question, answer }, index) => (
-              <details className="faq-item reveal" key={question} data-testid={`faq-item-${index + 1}`}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
+            {questionGroups.map((group, categoryIndex) => (
+              <div
+                className="faq-panel"
+                id={`faq-panel-${categoryIndex}`}
+                key={categoryIndex}
+                role="tabpanel"
+                aria-labelledby={`faq-tab-${categoryIndex}`}
+                tabIndex={0}
+                hidden={activeCategory !== categoryIndex}
+              >
+                {group.map((index) => {
+                  const { question, answer } = questions[index];
+                  const isOpen = openQuestion === index;
+                  return (
+                    <div className={`faq-item reveal${isOpen ? ' is-open' : ''}`} key={question} data-testid={`faq-item-${index + 1}`}>
+                      <h3 className="faq-question">
+                        <button
+                          id={`faq-question-${index}`}
+                          type="button"
+                          data-testid={`button-faq-question-${index + 1}`}
+                          aria-expanded={isOpen}
+                          aria-controls={`faq-answer-${index}`}
+                          onClick={() => setOpenQuestion(isOpen ? null : index)}
+                        >
+                          {question}<ChevronRight size={17} aria-hidden="true" />
+                        </button>
+                      </h3>
+                      <div className={`faq-answer${isOpen ? ' is-open' : ''}`} id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-question-${index}`} aria-hidden={!isOpen}>
+                        <div className="faq-answer-inner"><p>{answer}</p></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ))}
           </div>
         </div>
