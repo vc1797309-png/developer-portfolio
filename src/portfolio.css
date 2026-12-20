@@ -96,6 +96,13 @@
   letter-spacing: -.025em;
   text-decoration: none;
 }
+.brand { flex: 0 0 auto; gap: 0; }
+.brand-logo-mark {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
 .brand-mark {
   display: grid;
   width: 34px;
@@ -106,7 +113,6 @@
   color: #34445c;
   background: #fff;
 }
-.brand-period { color: #34445c; }
 .nav-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 30px); }
 .nav-links a {
   display: inline-flex;
@@ -1212,7 +1218,6 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
 }
 .portfolio[data-theme="dark"] .site-header { background: rgb(11 18 32 / 94%); }
 .portfolio[data-theme="dark"] .brand,
-.portfolio[data-theme="dark"] .brand-period,
 .portfolio[data-theme="dark"] .nav-links .nav-contact,
 .portfolio[data-theme="dark"] .menu-toggle { color: #e5edf7; }
 .portfolio[data-theme="dark"] .brand-mark,

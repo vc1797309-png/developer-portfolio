@@ -595,8 +595,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
       <header className="site-header">
         <nav className="container nav-bar" aria-label={t.nav.aria}>
           <a className="brand" href="#top" onClick={closeMenu} aria-label={t.nav.home}>
-            <span className="brand-mark"><Braces size={17} /></span>
-            <span>{language === 'ru' ? 'Портфолио' : 'Portfolio'}<span className="brand-period">.</span></span>
+            <img
+              className="brand-logo-mark"
+              src={`${import.meta.env.BASE_URL}${theme === 'dark' ? 'brand-vladislav-mark-dark.svg' : 'brand-vladislav-mark.svg'}`}
+              alt=""
+              aria-hidden="true"
+            />
           </a>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-links">
             <a href="#business-concepts" onClick={closeMenu}>{t.nav.projects}</a>
