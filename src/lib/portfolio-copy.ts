@@ -221,7 +221,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
       title: 'Сайты для малого бизнеса в Омске — Владислав Булов',
-      description: 'Создание сайтов для малого бизнеса в Омске за 5–7 дней: мобильная версия, цены и заявки в мессенджеры. Фиксированная стоимость, договор и чек самозанятого.',
+      description: 'Создание сайтов для малого бизнеса в Омске за 3–7 дней: мобильная версия, цены и заявки в мессенджеры. Фиксированная стоимость, договор и чек самозанятого.',
       ogDescription: 'Сайт для бизнеса в Омске под ключ: понятная структура, быстрые страницы, заявки в WhatsApp и Telegram, фиксированная цена до старта.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
@@ -244,7 +244,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       eyebrow: 'Владислав Булов · Создание сайтов в Омске',
       title: 'Сделаю современный сайт для бизнеса в Омске за 3-7 дней.',
       titleAccentLead: 'Под ключ',
-      titleAccent: ' - от структуры до запуска.',
+      titleAccent: ' - от структуры до запуска.',
       description: 'Привлекайте клиентов из Яндекса и 2ГИС без ежемесячной платы за конструктор. Сайт работает быстро на любых телефонах, заявки приходят сразу вам в WhatsApp или Telegram.',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
       previewBadge: 'Пример сайта для локального бизнеса',
@@ -613,7 +613,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   en: {
     seo: {
       title: 'Websites for Omsk Small Businesses — Vladislav Bulov',
-      description: 'Websites for small businesses in Omsk, launched in 5–7 days. Mobile-ready pages, WhatsApp and Telegram inquiries, fixed price, contract, and receipt.',
+      description: 'Websites for small businesses in Omsk, launched in 3–7 days. Mobile-ready pages, WhatsApp and Telegram inquiries, fixed price, contract, and receipt.',
       ogDescription: 'A business website in Omsk, from structure to launch: clear pricing, mobile-ready pages, messenger inquiries, and a fixed price before work begins.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
@@ -636,7 +636,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
       title: 'I’ll build a modern business website in Omsk in 3-7 days.',
       titleAccentLead: 'End to end',
-      titleAccent: ' - from structure to launch.',
+      titleAccent: ' - from structure to launch.',
       description: 'Attract customers from Yandex and 2GIS without a monthly website-builder fee. The site loads quickly on phones, and inquiries go straight to your WhatsApp or Telegram.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
       previewBadge: 'A website concept for a local business',
