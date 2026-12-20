@@ -182,6 +182,21 @@ const projects: Project[] = [
 
 const businessConcepts = [
   {
+    id: 'hlebny-omsk',
+    image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
+    url: 'http://hleb.chvlad0w.beget.tech/',
+  },
+  {
+    id: 'lyumen-photo-studio',
+    image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
+    url: 'http://fotostudio.developer-omsk.ru',
+  },
+  {
+    id: 'coffee-shop',
+    image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
+    url: 'http://kofeinya.developer-omsk.ru/',
+  },
+  {
     id: 'beauty-salon',
     image: `${import.meta.env.BASE_URL}concept-salon-preview.webp`,
     url: 'http://beauty-salon.developer-omsk.ru/',
@@ -192,11 +207,6 @@ const businessConcepts = [
     url: 'http://autoservice.developer-omsk.ru/',
   },
   {
-    id: 'coffee-shop',
-    image: `${import.meta.env.BASE_URL}concept-coffee-shop-preview.webp`,
-    url: 'http://kofeinya.developer-omsk.ru/',
-  },
-  {
     id: 'barbershop',
     image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
     url: 'http://barbershop.developer-omsk.ru',
@@ -205,16 +215,6 @@ const businessConcepts = [
     id: 'stolyarnaya-sloboda',
     image: `${import.meta.env.BASE_URL}concept-stolyarnaya-sloboda.webp`,
     url: 'http://sloboda.developer-omsk.ru',
-  },
-  {
-    id: 'lyumen-photo-studio',
-    image: `${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`,
-    url: 'http://fotostudio.developer-omsk.ru',
-  },
-  {
-    id: 'hlebny-omsk',
-    image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
-    url: 'http://hleb.chvlad0w.beget.tech/',
   },
   {
     id: 'velodvizh-omsk',
@@ -654,7 +654,11 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
               <h1>
-                {t.hero.title}{' '}
+                {t.hero.title.split(/(3-7)/g).map((part, index) =>
+                  part === '3-7'
+                    ? <span className="hero-duration-range" key={index}>{part}</span>
+                    : part
+                )}{' '}
                 <span><span className="hero-key-accent">{t.hero.titleAccentLead}</span>{t.hero.titleAccent}</span>
               </h1>
               <p className="hero-copy">{t.hero.description}</p>

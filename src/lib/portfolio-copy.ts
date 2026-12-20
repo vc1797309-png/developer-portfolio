@@ -242,9 +242,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Владислав Булов · Создание сайтов в Омске',
-      title: 'Сделаю современный сайт для бизнеса в Омске за 5–7 дней.',
+      title: 'Сделаю современный сайт для бизнеса в Омске за 3-7 дней.',
       titleAccentLead: 'Под ключ',
-      titleAccent: ' — от структуры до запуска.',
+      titleAccent: ' - от структуры до запуска.',
       description: 'Привлекайте клиентов из Яндекса и 2ГИС без ежемесячной платы за конструктор. Сайт работает быстро на любых телефонах, заявки приходят сразу вам в WhatsApp или Telegram.',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
       previewBadge: 'Пример сайта для локального бизнеса',
@@ -634,9 +634,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
-      title: 'I’ll build a modern business website in Omsk in 5–7 days.',
+      title: 'I’ll build a modern business website in Omsk in 3-7 days.',
       titleAccentLead: 'End to end',
-      titleAccent: ' — from structure to launch.',
+      titleAccent: ' - from structure to launch.',
       description: 'Attract customers from Yandex and 2GIS without a monthly website-builder fee. The site loads quickly on phones, and inquiries go straight to your WhatsApp or Telegram.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
       previewBadge: 'A website concept for a local business',
