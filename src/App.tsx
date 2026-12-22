@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
@@ -49,6 +49,11 @@ type Project = {
   state: string;
   url?: string;
 };
+
+type HeroPreviewTabId = 'crm' | 'catalogs' | 'websites';
+
+const heroPreviewTabIds: HeroPreviewTabId[] = ['crm', 'catalogs', 'websites'];
+const deliveryDemoUrl = 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/';
 
 const contactPhone = '+7 995 515 2981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
@@ -404,6 +409,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [activeAnchor, setActiveAnchor] = useState('business-concepts');
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
+  const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
   const projectTrackRef = useRef<HTMLDivElement>(null);
   const conceptTrackRef = useRef<HTMLDivElement>(null);
   const localizedProjects = projects.map((project) => ({
@@ -419,6 +425,40 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     ...concept,
     ...t.concepts.items[concept.id],
   }));
+  const heroPreviewContent = {
+    crm: {
+      image: `${import.meta.env.BASE_URL}assets/b2b-demo-delivery.webp`,
+      alt: language === 'ru'
+        ? 'Скриншот интерфейса CRM «ОмскДоставка 55» с заказами и маршрутами курьеров'
+        : 'Screenshot of the OmskDelivery 55 CRM interface with orders and courier routes',
+      windowTitle: language === 'ru' ? 'ОмскДоставка 55 · облачное демо' : 'OmskDelivery 55 · cloud demo',
+    },
+    catalogs: {
+      image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
+      alt: language === 'ru'
+        ? 'Скриншот каталога «Хлебный Омск» с товарами и категориями'
+        : 'Screenshot of the Hlebny Omsk catalog with products and categories',
+      windowTitle: language === 'ru' ? 'Хлебный Омск · каталог' : 'Hlebny Omsk · catalog',
+    },
+    websites: {
+      image: `${import.meta.env.BASE_URL}concept-barbershop.webp`,
+      alt: language === 'ru'
+        ? 'Скриншот демонстрационного сайта барбершопа «Бритва и ломбард»'
+        : 'Screenshot of the demo barbershop website “Razor & Pawnshop”',
+      windowTitle: language === 'ru' ? 'Бритва и ломбард · демо-сайт' : 'Razor & Pawnshop · demo site',
+    },
+  }[activeHeroPreviewTab];
+  const heroPreviewTabLabels: Record<HeroPreviewTabId, string> = language === 'ru'
+    ? {
+      crm: 'CRM и B2B-системы',
+      catalogs: 'Каталоги и онлайн-запись',
+      websites: 'Сайты и лендинги',
+    }
+    : {
+      crm: 'CRM & B2B systems',
+      catalogs: 'Catalogs & online booking',
+      websites: 'Websites & landing pages',
+    };
   const quickLinks = [
     { id: 'business-concepts', label: language === 'ru' ? 'Примеры' : 'Examples' },
     { id: 'process', label: language === 'ru' ? 'Процесс' : 'Process' },
@@ -448,6 +488,23 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     if (!target) return;
     track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
     setProjectIndex(targetIndex);
+  };
+
+  const handleHeroPreviewTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | undefined;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % heroPreviewTabIds.length;
+    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + heroPreviewTabIds.length) % heroPreviewTabIds.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = heroPreviewTabIds.length - 1;
+    if (nextIndex === undefined) return;
+
+    event.preventDefault();
+    const nextTab = heroPreviewTabIds[nextIndex];
+    setActiveHeroPreviewTab(nextTab);
+    requestAnimationFrame(() => document.getElementById(`hero-preview-tab-${nextTab}`)?.focus());
   };
 
   useEffect(() => {
@@ -685,19 +742,89 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               <p className="hero-phone">{contactPhone}</p>
             </div>
             <div className="hero-showcase reveal">
-              <span className="hero-showcase-badge">
-                <Check size={14} aria-hidden="true" />
-                {t.hero.previewBadge}
-              </span>
-              <img
-                src={`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`}
-                srcSet={getResponsiveWebpSrcSet(`${import.meta.env.BASE_URL}concept-lyumen-photo-studio.webp`, 1440)}
-                sizes="(max-width: 900px) calc(100vw - 32px), 50vw"
-                alt={t.hero.screenshotAlt}
-                width="1440"
-                height="1000"
-                fetchPriority="high"
-              />
+              <div
+                className="hero-preview-tabs"
+                role="tablist"
+                aria-label={language === 'ru' ? 'Примеры проектов' : 'Project examples'}
+                data-testid="tablist-hero-preview"
+              >
+                {heroPreviewTabIds.map((tabId, index) => (
+                  <button
+                    key={tabId}
+                    id={`hero-preview-tab-${tabId}`}
+                    className="hero-preview-tab"
+                    type="button"
+                    role="tab"
+                    aria-selected={activeHeroPreviewTab === tabId}
+                    aria-controls="hero-preview-panel"
+                    tabIndex={activeHeroPreviewTab === tabId ? 0 : -1}
+                    onClick={() => setActiveHeroPreviewTab(tabId)}
+                    onKeyDown={(event) => handleHeroPreviewTabKeyDown(event, index)}
+                    data-testid={`button-hero-preview-tab-${tabId}`}
+                  >
+                    {heroPreviewTabLabels[tabId]}
+                  </button>
+                ))}
+              </div>
+              <div
+                id="hero-preview-panel"
+                className="hero-preview-panel"
+                role="tabpanel"
+                aria-labelledby={`hero-preview-tab-${activeHeroPreviewTab}`}
+                tabIndex={0}
+                data-testid={`panel-hero-preview-${activeHeroPreviewTab}`}
+              >
+                <figure className="hero-preview-figure">
+                  <div className="hero-browser-frame">
+                    <div className="hero-browser-toolbar">
+                      <span className="hero-browser-dots" aria-hidden="true"><i /><i /><i /></span>
+                      <span className="hero-browser-address">{heroPreviewContent.windowTitle}</span>
+                    </div>
+                    <img
+                      className="hero-preview-image"
+                      src={heroPreviewContent.image}
+                      srcSet={activeHeroPreviewTab === 'crm'
+                        ? undefined
+                        : getResponsiveWebpSrcSet(heroPreviewContent.image, 1440)}
+                      sizes="(max-width: 900px) calc(100vw - 72px), 44vw"
+                      alt={heroPreviewContent.alt}
+                      width="1440"
+                      height="900"
+                      fetchPriority="high"
+                      data-testid={`img-hero-preview-${activeHeroPreviewTab}`}
+                    />
+                  </div>
+                  <figcaption className="hero-preview-details">
+                    {activeHeroPreviewTab === 'crm' ? (
+                      <>
+                        <span className="hero-preview-badge">
+                          <Check size={14} aria-hidden="true" />
+                          {language === 'ru' ? 'Живое демо в облаке' : 'Live cloud demo'}
+                        </span>
+                        <a
+                          className="hero-preview-cta"
+                          href={deliveryDemoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="link-hero-preview-live-demo"
+                        >
+                          {language === 'ru' ? 'Открыть живое демо →' : 'Open live demo →'}
+                        </a>
+                      </>
+                    ) : (
+                      <p className="hero-preview-caption">
+                        {activeHeroPreviewTab === 'catalogs'
+                          ? (language === 'ru'
+                            ? 'Каталог товаров, фильтры и приём заказов'
+                            : 'Product catalog, filters, and order intake')
+                          : (language === 'ru'
+                            ? 'Атмосферный сайт компании и запись клиентов'
+                            : 'Atmospheric company website and client booking')}
+                      </p>
+                    )}
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </div>
         </section>
