@@ -1,218 +1,320 @@
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import type { Language } from '../lib/portfolio-copy';
 
-type B2BConcept = {
+type System = {
   id: string;
   title: string;
   industry: string;
+  industryEn: string;
   description: string;
+  descriptionEn: string;
   stack: string[];
-  roles: string[];
-  functions: string[];
-  deploymentUrl?: string;
+  stackEn: string[];
+  previewLabel: string;
+  previewLabelEn: string;
+  metrics: [string, string, string];
+  rows: [string, string, string];
+  screenshot?: string;
 };
 
-const concepts: B2BConcept[] = [
+// Keep demo destinations in one place. Replace the #demo-link placeholder once the
+// ОмскСпецТех demo URL is available.
+const DEMO_URLS: Record<string, string> = {
+  'irtysh-development': 'https://irtyshdev-crm-euv5muuvnq-ey.a.run.app/',
+  'autocraft-55': 'https://autocraft55-euv5muuvnq-ey.a.run.app/',
+  'omsk-service-pro': 'https://omsk-service-pro-euv5muuvnq-ey.a.run.app/',
+  'omsk-delivery-55': 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/',
+  'omsk-spectech': '#demo-link',
+};
+
+const systems: System[] = [
   {
     id: 'irtysh-development',
     title: 'ИртышДевелопмент CRM',
-    industry: 'Недвижимость и застройщики',
-    description: 'Интерактивная шахматка квартир и участков, таймеры броней (72 часа), защита от дублей риелторов, ипотечный калькулятор и генерация PDF-офферов.',
-    stack: ['React', 'FastAPI', 'PostgreSQL', 'PDF', 'S3'],
-    roles: ['Руководитель', 'Менеджер', 'Риелтор-партнёр'],
-    functions: ['Каталог и шахматка', 'Бронирование', 'Калькулятор', 'PDF-документы'],
+    industry: 'Недвижимость',
+    industryEn: 'Real estate',
+    description: 'Шахматка объектов, бронирование на 72 часа, защита от дублей риелторов, ипотечный калькулятор и PDF-офферы.',
+    descriptionEn: 'Property availability board, 72-hour reservations, duplicate-agent protection, mortgage calculator, and PDF offers.',
+    stack: ['Каталог объектов', 'Брони', 'Ипотека', 'PDF'],
+    stackEn: ['Property catalog', 'Reservations', 'Mortgage', 'PDF'],
+    previewLabel: 'Объекты и бронирования',
+    previewLabelEn: 'Properties & reservations',
+    metrics: ['Доступно', 'Брони', 'Заявки'],
+    rows: ['Квартиры · Иртыш', 'Участки · Северный', 'Бронь · 18:42'],
+    screenshot: 'assets/b2b-demo-irtysh.webp',
   },
   {
     id: 'autocraft-55',
     title: 'AutoCraft 55',
-    industry: 'Детейлинг-студии и автосервисы',
-    description: 'Цифровой акт приёмки авто с интерактивной схемой повреждений, канбан-доска постов, публичный трекер ремонта с фото “До/После” для клиента и PDF заказ-наряды.',
-    stack: ['React', 'FastAPI', 'PostgreSQL', 'SVG-схемы', 'PDF'],
-    roles: ['Владелец', 'Мастер-приёмщик', 'Детейлер'],
-    functions: ['Канбан-доска', 'Приёмка и акты', 'Фотоотчёт', 'PDF-документы'],
+    industry: 'Автосервис',
+    industryEn: 'Auto service',
+    description: 'Приёмка с картой повреждений, канбан постов, фотоотчёт «до/после» для клиента и PDF-заказ-наряды.',
+    descriptionEn: 'Vehicle intake with a damage diagram, service-bay kanban, before/after customer photos, and PDF work orders.',
+    stack: ['Приёмка', 'Канбан постов', 'Фотоотчёт', 'Заказ-наряд'],
+    stackEn: ['Vehicle intake', 'Bay kanban', 'Photo report', 'Work order'],
+    previewLabel: 'Загрузка сервиса',
+    previewLabelEn: 'Workshop overview',
+    metrics: ['В работе', 'На выдачу', 'Посты'],
+    rows: ['BMW X5 · Полировка', 'Kia Rio · Диагностика', 'Toyota Camry · Выдача'],
+    screenshot: 'assets/b2b-demo-autocraft.webp',
   },
   {
     id: 'omsk-service-pro',
     title: 'ОмскСервис Про',
-    industry: 'Выездные бригады: клининг, окна, ремонт',
-    description: 'Мульти-отраслевая CRM-трансформер (4 профиля бизнеса), умный квиз-калькулятор, распределение бригад по районам Омска на карте и мобильный экран мастера с фотоотчётом.',
-    stack: ['React', 'FastAPI', 'PostgreSQL', 'Карты', 'PWA'],
-    roles: ['Владелец', 'Диспетчер', 'Выездной мастер'],
-    functions: ['Квиз-калькулятор', 'Распределение бригад', 'Карта', 'Мобильный фотоотчёт'],
+    industry: 'Выездные услуги',
+    industryEn: 'Field services',
+    description: 'CRM для четырёх профилей услуг: квиз-калькулятор, распределение бригад по районам Омска и мобильный фотоотчёт мастера.',
+    descriptionEn: 'CRM for four service profiles: a quote quiz, team assignment by Omsk district, and a mobile technician photo report.',
+    stack: ['4 профиля', 'Расчёт заявки', 'Бригады', 'Мобильный отчёт'],
+    stackEn: ['4 profiles', 'Quote calculator', 'Field teams', 'Mobile report'],
+    previewLabel: 'Заявки и бригады',
+    previewLabelEn: 'Requests & field teams',
+    metrics: ['Новые', 'Бригады', 'Завершено'],
+    rows: ['Кировский · Ремонт окна', 'Центральный · Клининг', 'Ленинский · Замер'],
+    screenshot: 'assets/b2b-demo-service.webp',
   },
   {
     id: 'omsk-delivery-55',
     title: 'ОмскДоставка 55',
-    industry: 'Логистика, вода 19л, курьерские службы',
-    description: 'Диспетчерская карта Омска по округам, контроль временных окон (SLA), сверка кассы и наложенных платежей курьеров, учёт оборотной тары и публичный трекер посылок.',
-    stack: ['React', 'FastAPI', 'PostgreSQL', 'Leaflet Карты', 'PDF'],
-    roles: ['Логист', 'Диспетчер', 'Курьер'],
-    functions: ['Карта и маршруты', 'SLA и временные окна', 'Сверка платежей', 'Трекер заказов'],
-    deploymentUrl: 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/',
+    industry: 'Логистика и доставка',
+    industryEn: 'Logistics & delivery',
+    description: 'Карта диспетчера по округам, временные окна, сверка наличных и наложенных платежей, оборотная тара и трекер заказа.',
+    descriptionEn: 'District dispatch map, delivery windows, cash and COD reconciliation, returnable containers, and order tracking.',
+    stack: ['Маршруты', 'Окна доставки', 'Сверка оплат', 'Трекер'],
+    stackEn: ['Routes', 'Delivery windows', 'Payment reconciliation', 'Order tracker'],
+    previewLabel: 'Маршруты на сегодня',
+    previewLabelEn: 'Today’s routes',
+    metrics: ['Заказы', 'В пути', 'Окна'],
+    rows: ['Маршрут 01 · Центр', 'Маршрут 02 · Левый берег', 'Маршрут 03 · Нефтяники'],
+    screenshot: 'assets/b2b-demo-delivery.webp',
   },
   {
     id: 'omsk-spectech',
     title: 'ОмскСпецТех',
-    industry: 'Портал аренды спецтехники и грузоперевозок',
-    description: 'B2B-агрегатор спецтехники в Омске: поиск на карте с расчётом подачи, автоподстановка реквизитов юрлица по ИНН (DaData), личные кабинеты заказчика и владельца техники, генерация PDF-счёта.',
-    stack: ['FastAPI', 'PostgreSQL', 'Alpine.js', 'Яндекс.Карты', 'DaData'],
-    roles: ['Заказчик', 'Владелец техники', 'Админ'],
-    functions: ['Каталог и поиск', 'Карта и расчёт подачи', 'Личные кабинеты', 'PDF-документы'],
+    industry: 'Спецтехника и перевозки',
+    industryEn: 'Equipment & freight',
+    description: 'B2B-портал аренды техники: поиск на карте с расчётом подачи, автозаполнение реквизитов по ИНН и PDF-счёт.',
+    descriptionEn: 'B2B equipment rental portal: map search with delivery estimates, company details by tax ID, and PDF invoices.',
+    stack: ['Каталог и карта', 'Расчёт подачи', 'DaData', 'PDF-счёт'],
+    stackEn: ['Catalog & map', 'Delivery estimate', 'DaData', 'PDF invoice'],
+    previewLabel: 'Каталог техники',
+    previewLabelEn: 'Equipment catalog',
+    metrics: ['В каталоге', 'Заявки', 'Подача'],
+    rows: ['Автокран · 25 т', 'Самосвал · 20 м³', 'Экскаватор · 1,2 м³'],
   },
 ];
 
-const english: Record<string, Pick<B2BConcept, 'title' | 'industry' | 'description' | 'roles' | 'functions'>> = {
-  'irtysh-development': {
-    title: 'ИртышДевелопмент CRM', industry: 'Real estate and developers',
-    description: 'Interactive apartment and land availability board, 72-hour reservation timers, duplicate-agent protection, mortgage calculator, and PDF offer generation.',
-    roles: ['Director', 'Manager', 'Partner realtor'], functions: ['Inventory board', 'Reservations', 'Calculator', 'PDF documents'],
-  },
-  'autocraft-55': {
-    title: 'AutoCraft 55', industry: 'Detailing studios and auto repair shops',
-    description: 'Digital vehicle intake form with interactive damage diagram, service-bay kanban board, public repair tracker with before/after photos for customers, and PDF work orders.',
-    roles: ['Owner', 'Service advisor', 'Detailer'], functions: ['Kanban board', 'Vehicle intake', 'Photo report', 'PDF documents'],
-  },
-  'omsk-service-pro': {
-    title: 'ОмскСервис Про', industry: 'Mobile teams: cleaning, windows, repairs',
-    description: 'Multi-industry CRM transformer (4 business profiles), smart quiz calculator, team allocation by Omsk district on a map, and a mobile technician screen with photo reports.',
-    roles: ['Owner', 'Dispatcher', 'Field technician'], functions: ['Quiz calculator', 'Team allocation', 'Map', 'Mobile photo report'],
-  },
-  'omsk-delivery-55': {
-    title: 'ОмскДоставка 55', industry: 'Logistics, 19-litre water, courier services',
-    description: 'Omsk district dispatch map, SLA time-window tracking, courier cash and COD reconciliation, returnable-container tracking, and public parcel tracker.',
-    roles: ['Logistics manager', 'Dispatcher', 'Courier'], functions: ['Map and routes', 'SLA time windows', 'Payment reconciliation', 'Order tracking'],
-  },
-  'omsk-spectech': {
-    title: 'ОмскСпецТех', industry: 'Heavy equipment rental and freight portal',
-    description: 'Omsk B2B equipment aggregator: map search with delivery-cost calculation, company details autofill by tax ID (DaData), customer and equipment-owner accounts, and PDF invoice generation.',
-    roles: ['Customer', 'Equipment owner', 'Admin'], functions: ['Catalog and search', 'Map and delivery estimate', 'User accounts', 'PDF documents'],
-  },
-};
+const tabs = [
+  { id: 'all', ru: 'Все системы (5)', en: 'All systems (5)', index: 0 },
+  { id: 'irtysh-development', ru: 'Недвижимость', en: 'Real estate', index: 0 },
+  { id: 'autocraft-55', ru: 'Автосервис и детейлинг', en: 'Auto service & detailing', index: 1 },
+  { id: 'omsk-service-pro', ru: 'Выездные бригады', en: 'Field teams', index: 2 },
+  { id: 'omsk-delivery-55', ru: 'Доставка и логистика', en: 'Delivery & logistics', index: 3 },
+  { id: 'omsk-spectech', ru: 'Аренда спецтехники', en: 'Equipment rental', index: 4 },
+];
 
 function makeWhatsappUrl(title: string, language: Language) {
   const message = language === 'ru'
-    ? `Здравствуйте! Хочу обсудить адаптацию концепта «${title}» под процессы моего бизнеса.`
-    : `Hello! I’d like to discuss adapting the “${title}” concept to my business processes.`;
+    ? `Здравствуйте! Хочу обсудить систему «${title}» для моего бизнеса.`
+    : `Hello! I’d like to discuss adapting “${title}” for my business.`;
   return `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
 }
 
-export default function B2BConcepts({ language }: { language: Language }) {
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [functionFilter, setFunctionFilter] = useState('all');
-  const [selected, setSelected] = useState<B2BConcept | null>(null);
-  const allRoles = useMemo(() => [...new Set(concepts.flatMap((item) => language === 'ru' ? item.roles : english[item.id].roles))], [language]);
-  const allFunctions = useMemo(() => [...new Set(concepts.flatMap((item) => language === 'ru' ? item.functions : english[item.id].functions))], [language]);
-  const visible = concepts.filter((item) => {
-    const localized = language === 'ru' ? item : { ...item, ...english[item.id] };
-    return (roleFilter === 'all' || localized.roles.includes(roleFilter))
-      && (functionFilter === 'all' || localized.functions.includes(functionFilter));
-  });
+function DashboardPreview({ system, language }: { system: System; language: Language }) {
   const isRu = language === 'ru';
-  const localizedSelected = selected && (isRu ? selected : { ...selected, ...english[selected.id] });
+  const rows = system.rows;
+  return (
+      <div className={`b2b-dashboard b2b-dashboard-${system.id}`} aria-hidden="true">
+      <div className="b2b-browser-bar">
+        <span className="browser-dots"><i /><i /><i /></span>
+          <span className="browser-address">{isRu ? 'Визуальный макет интерфейса' : 'Interface preview'}</span>
+        <span className="browser-lock" aria-hidden="true"><Check size={10} /></span>
+      </div>
+      <div className="dashboard-layout">
+        <aside className="dashboard-rail" aria-hidden="true">
+          <b>VB</b><i className="rail-selected" /><i /><i /><i />
+        </aside>
+        <div className="dashboard-canvas">
+          <div className="dashboard-toolbar">
+            <div><small>{isRu ? 'ПРИМЕР ИНТЕРФЕЙСА' : 'INTERFACE EXAMPLE'}</small><b>{isRu ? system.previewLabel : system.previewLabelEn}</b></div>
+            <span className="dashboard-avatar">VB</span>
+          </div>
+          <div className="dashboard-metrics">
+            {system.metrics.map((metric, index) => (
+              <div key={metric}><small>{isRu ? metric : ['Active', 'Today', 'In progress'][index]}</small><b>{['24', '08', '12'][index]}</b><i style={{ width: `${[72, 44, 59][index]}%` }} /></div>
+            ))}
+          </div>
+          <div className="dashboard-content">
+            <div className="dashboard-content-head"><b>{isRu ? 'Последние записи' : 'Recent activity'}</b><span>{isRu ? 'Смотреть все' : 'View all'} <ArrowUpRight size={9} /></span></div>
+            {rows.map((row, index) => (
+              <div className="dashboard-row" key={row}><i className={`dashboard-row-mark mark-${index}`} /><span>{isRu ? row : ['New request', 'Status updated', 'Document ready'][index]}</span><b>{isRu ? ['Новая', 'В работе', 'Сегодня'][index] : ['New', 'In progress', 'Today'][index]}</b></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function B2BConcepts({ language }: { language: Language }) {
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const programmaticIndexRef = useRef<number | null>(null);
+  const programmaticTimerRef = useRef<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState('all');
+  const isRu = language === 'ru';
+  const assetBase = !isRu && import.meta.env.BASE_URL === './' ? '../' : import.meta.env.BASE_URL;
+
+  const scrollToCard = (index: number, tabId?: string) => {
+    const target = Math.max(0, Math.min(systems.length - 1, index));
+    programmaticIndexRef.current = target;
+    if (programmaticTimerRef.current !== null) window.clearTimeout(programmaticTimerRef.current);
+    programmaticTimerRef.current = window.setTimeout(() => { programmaticIndexRef.current = null; }, 750);
+    setActiveIndex(target);
+    setActiveTab(tabId ?? systems[target].id);
+    cardRefs.current[target]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  };
+
+  useEffect(() => {
+    const viewport = carouselRef.current;
+    if (!viewport) return;
+    let frame = 0;
+    const syncActiveCard = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
+        let closest = 0;
+        let distance = Infinity;
+        cardRefs.current.forEach((card, index) => {
+          if (!card) return;
+          const bounds = card.getBoundingClientRect();
+          const nextDistance = Math.abs(bounds.left + bounds.width / 2 - center);
+          if (nextDistance < distance) {
+            distance = nextDistance;
+            closest = index;
+          }
+        });
+        if (programmaticIndexRef.current !== null) closest = programmaticIndexRef.current;
+        else if (viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 3) closest = systems.length - 1;
+        else if (viewport.scrollLeft <= 3) closest = 0;
+        setActiveIndex(closest);
+        setActiveTab((previousTab) => closest === 0 && previousTab === 'all' ? 'all' : systems[closest].id);
+      });
+    };
+    viewport.addEventListener('scroll', syncActiveCard, { passive: true });
+    window.addEventListener('resize', syncActiveCard);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (programmaticTimerRef.current !== null) window.clearTimeout(programmaticTimerRef.current);
+      viewport.removeEventListener('scroll', syncActiveCard);
+      window.removeEventListener('resize', syncActiveCard);
+    };
+  }, []);
+
+  const activeLabel = `${String(activeIndex + 1).padStart(2, '0')} / ${String(systems.length).padStart(2, '0')}`;
 
   return (
     <section className="section b2b-showcase" id="b2b-concepts" aria-labelledby="b2b-heading" data-testid="section-b2b-concepts">
       <div className="container">
         <div className="b2b-heading">
           <div>
-          <p className="b2b-kicker">{isRu ? 'КОНЦЕПТЫ B2B И CRM' : 'B2B & CRM CONCEPTS'}</p>
-            <h2 id="b2b-heading">{isRu
-              ? 'Концепции CRM-систем, порталов и сервисов с личным кабинетом'
-              : 'CRM, portal, and service concepts with user accounts'}</h2>
+            <p className="b2b-kicker">{isRu ? 'B2B-СИСТЕМЫ · ОМСК' : 'B2B SYSTEMS · OMSK'}</p>
+            <h2 id="b2b-heading">{isRu ? 'Рабочие системы для бизнеса — уже в деле' : 'Business systems that are already at work'}</h2>
           </div>
           <p>{isRu
-            ? 'Пять концептов для учёта, заявок и работы сотрудников — как альтернатива ежемесячному тарифу CRM-сервиса. Возможное решение можно развернуть на вашем сервере и передать с исходниками; расходы на сервер и внешние сервисы обсуждаются отдельно.'
-            : 'Five concepts for managing records, requests, and staff workflows—as an alternative to a recurring CRM subscription. A custom solution can be deployed on your server with source files handed over; server and third-party service costs are separate.'}</p>
+            ? 'Пять готовых приложений для недвижимости, автосервиса, выездных команд, доставки и аренды техники. Откройте демо и посмотрите, как устроены реальные рабочие сценарии.'
+            : 'Five ready-to-use applications for real estate, auto service, field teams, delivery, and equipment rental. Open a demo to explore real business workflows.'}</p>
         </div>
-        <div className="b2b-filters" role="group" aria-label={isRu ? 'Фильтры концептов' : 'Concept filters'}>
-          <label>
-            <span>{isRu ? 'Роль' : 'Role'}</span>
-            <span className="b2b-select-wrap"><select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} data-testid="select-b2b-role">
-              <option value="all">{isRu ? 'Все роли' : 'All roles'}</option>
-              {allRoles.map((role) => <option key={role} value={role}>{role}</option>)}
-            </select><ChevronDown size={15} /></span>
-          </label>
-          <label>
-            <span>{isRu ? 'Функция' : 'Function'}</span>
-            <span className="b2b-select-wrap"><select value={functionFilter} onChange={(event) => setFunctionFilter(event.target.value)} data-testid="select-b2b-function">
-              <option value="all">{isRu ? 'Все функции' : 'All functions'}</option>
-              {allFunctions.map((fn) => <option key={fn} value={fn}>{fn}</option>)}
-            </select><ChevronDown size={15} /></span>
-          </label>
-          <span className="b2b-result-count" aria-live="polite" data-testid="text-b2b-result-count">{visible.length} / 5 {isRu ? 'концептов' : 'concepts'}</span>
+
+        <div className="b2b-tabs" role="group" aria-label={isRu ? 'Отрасли систем' : 'System industries'}>
+          {tabs.map((tab) => (
+            <button
+              className={`b2b-tab${activeTab === tab.id ? ' is-active' : ''}`}
+              key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
+              onClick={() => {
+                if (tab.id === 'all') {
+                  scrollToCard(0, 'all');
+                } else scrollToCard(tab.index);
+              }}
+              data-testid={`tab-b2b-${tab.id}`}
+            >{isRu ? tab.ru : tab.en}</button>
+          ))}
         </div>
-        {visible.length ? <div className="b2b-grid">
-          {visible.map((item, index) => {
-            const text = isRu ? item : { ...item, ...english[item.id] };
-            return <article className="b2b-card" key={item.id} data-testid={`card-b2b-${item.id}`}>
-              <div className="b2b-card-top"><span>0{index + 1} / CONCEPT</span><span className="b2b-status"><i />{isRu ? 'Концепт' : 'Concept'}</span></div>
-              <div className={`b2b-mini-ui b2b-mini-${item.id}`} aria-hidden="true">
-                <div className="mini-sidebar"><b>VB</b><i /><i /><i /><i /></div>
-                <div className="mini-content"><div className="mini-topline"><span>{text.title}</span><b>{isRu ? 'Обзор' : 'Overview'}</b></div><div className="mini-metrics"><i /><i /><i /></div><div className="mini-workspace"><i /><i /><i /><i /></div></div>
-              </div>
-              <div className="b2b-card-body">
-                <p className="b2b-industry">{text.industry}</p>
-                <h3>{text.title}</h3>
-                <p className="b2b-description">{text.description}</p>
-                <div className="b2b-role-list"><span>{isRu ? 'Роли' : 'Roles'}</span>{text.roles.map((role) => <b key={role}>{role}</b>)}</div>
-                <div className="b2b-function-list"><span>{isRu ? 'Функции концепта' : 'Concept functions'}</span>{text.functions.map((fn) => <b key={fn}>{fn}</b>)}</div>
-                <div className="b2b-stack">{item.stack.map((tech) => <span key={tech}>{tech}</span>)}</div>
-                <div className="b2b-actions">
-                  <button type="button" onClick={() => setSelected(item)} data-testid={`button-view-b2b-concept-${item.id}`}>
-                    {isRu ? 'Посмотреть концепт' : 'View concept'} <ArrowUpRight size={15} aria-hidden="true" />
-                  </button>
-                  {item.deploymentUrl && <a
-                    href={item.deploymentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={`link-deploy-b2b-concept-${item.id}`}
-                  >
-                    {isRu ? 'Открыть деплой' : 'Open deployment'} <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>}
-                  <a href={makeWhatsappUrl(text.title, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-adapt-b2b-concept-${item.id}`}>
-                    {isRu ? 'Заказать адаптацию' : 'Order adaptation'}
-                  </a>
+
+        <div className="b2b-carousel-shell">
+          <div className="b2b-carousel" ref={carouselRef} role="region" aria-label={isRu ? 'Карусель готовых систем' : 'Ready systems carousel'}>
+            {systems.map((system, index) => (
+              <article
+                className={`b2b-card${activeIndex === index ? ' is-current' : ''}`}
+                key={system.id}
+                ref={(element) => { cardRefs.current[index] = element; }}
+                aria-label={`${String(index + 1).padStart(2, '0')} / 05 — ${system.title}`}
+                data-testid={`card-b2b-${system.id}`}
+              >
+                <div className="b2b-card-top">
+                  <span>{String(index + 1).padStart(2, '0')} <i>/ 05</i></span>
+                  <span className="b2b-status"><i />{isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo'}</span>
                 </div>
-              </div>
-            </article>;
-          })}
-        </div> : <div className="b2b-empty" data-testid="text-b2b-empty">{isRu ? 'Нет концептов с такими фильтрами. Измените роль или функцию.' : 'No concepts match these filters. Change the role or function.'}</div>}
-        <div className="b2b-benefit" data-testid="text-b2b-planned-scope">
-          <strong>{isRu ? 'Что можно заложить в будущую систему' : 'What a future system can include'}</strong>
-          <p>{isRu
-            ? 'Личные кабинеты с разграничением прав, база данных, PDF-документы, уведомления в Telegram и хранение фотографий. Срок 7–14 дней — ориентир после согласования объёма и интеграций.'
-            : 'User accounts with role-based access, a database, PDF documents, Telegram notifications, and photo storage. The 7–14 day timeline is an estimate after the scope and integrations are agreed.'}</p>
-        </div>
-        <p className="b2b-note" data-testid="text-b2b-note">{isRu
-          ? 'Это концептуальные сценарии, а не утверждение о внедрении всех систем. Для «ОмскДоставка 55» доступен отдельный развёрнутый просмотр; функции, роли и интеграции указаны как предлагаемая область разработки, а финальный состав, сроки, сервер и сторонние сервисы согласуем отдельно.'
-          : 'These are concept scenarios, not claims that every system has been implemented. A separate deployed preview is available for OmskDostavka 55; features, roles, and integrations are proposed scope, with final scope, timeline, hosting, and third-party services agreed separately.'}</p>
-      </div>
-      {localizedSelected && <Dialog open onOpenChange={(open) => { if (!open) setSelected(null); }}>
-        <DialogContent className="b2b-modal" closeLabel={isRu ? 'Закрыть концепт' : 'Close concept'} data-testid="dialog-b2b-concept">
-          <DialogHeader className="b2b-modal-header">
-            <p className="b2b-kicker">{isRu ? 'КОНЦЕПТ ИНТЕРФЕЙСА · ПРЕДЛАГАЕМЫЙ СЦЕНАРИЙ' : 'INTERFACE CONCEPT · PROPOSED SCENARIO'}</p>
-            <DialogTitle className="b2b-modal-title">{localizedSelected.title}</DialogTitle>
-            <DialogDescription className="b2b-modal-description">{localizedSelected.description}</DialogDescription>
-          </DialogHeader>
-          <div className="b2b-preview-window">
-            <div className="preview-window-bar"><span /><span /><span /><b>{localizedSelected.title} · {isRu ? 'Предпросмотр концепта' : 'Concept preview'}</b></div>
-            <div className="preview-app">
-              <aside><strong>VB</strong><span>{isRu ? 'Обзор' : 'Overview'}</span><span>{isRu ? 'Рабочая область' : 'Workspace'}</span><span>{isRu ? 'Отчёты' : 'Reports'}</span></aside>
-              <div className="preview-main"><div className="preview-title"><div><small>{isRu ? 'РАБОЧИЙ СЦЕНАРИЙ' : 'WORKSPACE SCENARIO'}</small><h3>{localizedSelected.title}</h3></div><em>{isRu ? 'Концепт' : 'Concept'}</em></div>
-                <div className="preview-stats"><div><small>{isRu ? 'Активные записи' : 'Active records'}</small><b>24</b><i /></div><div><small>{isRu ? 'На сегодня' : 'Today'}</small><b>08</b><i /></div><div><small>{isRu ? 'В работе' : 'In progress'}</small><b>12</b><i /></div></div>
-                <div className="preview-table"><div><b>{isRu ? 'Последние активности' : 'Recent activity'}</b><small>{isRu ? 'ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ' : 'SAMPLE DATA'}</small></div>{[1, 2, 3].map((row) => <p key={row}><i />{isRu ? ['Новая заявка', 'Обновление статуса', 'Подготовка документа'][row - 1] : ['New inquiry', 'Status update', 'Document preparation'][row - 1]}<span>{isRu ? 'В плане' : 'Proposed'}</span></p>)}</div>
-              </div>
+                <div className="b2b-preview-wrap">
+                  {system.screenshot ? (
+                    <img
+                      className="b2b-live-screenshot"
+                      src={`${assetBase}${system.screenshot}`}
+                      alt={isRu ? `Скриншот сайта ${system.title}` : `Screenshot of ${system.title}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <DashboardPreview system={system} language={language} />
+                  )}
+                  <span className="b2b-industry-badge">{isRu ? system.industry : system.industryEn}</span>
+                </div>
+                <div className="b2b-card-body">
+                  <h3>{system.title}</h3>
+                  <p className="b2b-description">{isRu ? system.description : system.descriptionEn}</p>
+                  <div className="b2b-stack" aria-label={isRu ? 'Разделы системы' : 'System features'}>
+                    {(isRu ? system.stack : system.stackEn).map((item) => <span key={item}>{item}</span>)}
+                  </div>
+                  <div className="b2b-actions">
+                    <a className="b2b-demo-link" href={DEMO_URLS[system.id]} target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'} rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'} data-testid={`link-demo-b2b-${system.id}`}>
+                      {isRu ? 'Открыть живое демо' : 'Open live demo'} <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                    <a className="b2b-order-link" href={makeWhatsappUrl(system.title, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-order-b2b-${system.id}`}>
+                      {isRu ? 'Заказать под мой бизнес' : 'Adapt for my business'}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="b2b-carousel-controls">
+            <div className="b2b-carousel-arrows">
+              <button type="button" className="b2b-carousel-arrow" onClick={() => scrollToCard(activeIndex - 1)} aria-label={isRu ? 'Предыдущая система' : 'Previous system'} disabled={activeIndex === 0}><ArrowLeft size={17} /></button>
+              <button type="button" className="b2b-carousel-arrow" onClick={() => scrollToCard(activeIndex + 1)} aria-label={isRu ? 'Следующая система' : 'Next system'} disabled={activeIndex === systems.length - 1}><ArrowRight size={17} /></button>
+            </div>
+            <span className="b2b-counter" aria-live="polite">{activeLabel}</span>
+            <div className="b2b-dots" role="group" aria-label={isRu ? 'Выбрать систему' : 'Choose a system'}>
+              {systems.map((system, index) => (
+                <button key={system.id} type="button" className={`b2b-dot${activeIndex === index ? ' is-active' : ''}`} onClick={() => scrollToCard(index)} aria-label={`${isRu ? 'Система' : 'System'} ${index + 1}: ${system.title}`} aria-current={activeIndex === index ? 'true' : undefined} />
+              ))}
             </div>
           </div>
-          <div className="b2b-modal-detail"><div><h3>{isRu ? 'Роли в сценарии' : 'Scenario roles'}</h3><p>{localizedSelected.roles.join(' · ')}</p></div><div><h3>{isRu ? 'Функции концепта' : 'Concept functions'}</h3><p>{localizedSelected.functions.join(' · ')}</p></div><div><h3>{isRu ? 'Предлагаемый стек' : 'Proposed stack'}</h3><p>{selected.stack.join(' · ')}</p></div></div>
-          <p className="b2b-modal-caveat"><Check size={16} />{isRu ? 'Это самостоятельный HTML/CSS предпросмотр концепта. Указанные процессы и интеграции не представлены как уже реализованные.' : 'This is an original HTML/CSS concept preview. The listed workflows and integrations are not represented as already implemented.'}</p>
-          <a className="b2b-modal-cta" href={makeWhatsappUrl(localizedSelected.title, language)} target="_blank" rel="noopener noreferrer" data-testid="link-b2b-modal-adaptation">
-            {isRu ? 'Заказать адаптацию' : 'Order adaptation'} <ArrowUpRight size={16} />
-          </a>
-        </DialogContent>
-      </Dialog>}
+        </div>
+
+        <div className="b2b-benefit" data-testid="text-b2b-planned-scope">
+          <strong>{isRu ? 'Можно адаптировать под процессы компании' : 'Adaptable to your company workflows'}</strong>
+          <p>{isRu
+            ? 'Состав доработок, сроки, размещение на сервере и подключение внешних сервисов согласуем отдельно после обсуждения задачи.'
+            : 'Changes, timeline, hosting, and third-party integrations are agreed separately after we discuss your requirements.'}</p>
+        </div>
+        <p className="b2b-note" id="demo-link" data-testid="text-b2b-note">{isRu
+          ? 'Все 5 систем — это реальные рабочие веб-приложения с личными кабинетами, базой данных, генерацией PDF и облачным хранилищем. Вы можете протестировать любую роль прямо в браузере, а я адаптирую систему под процессы вашей компании за 7–14 дней. В демо могут использоваться тестовые данные; состав функций и доступность отдельных интеграций уточняются для каждого бизнеса.'
+          : 'All five systems are real working web applications with user accounts, databases, PDF generation, and cloud storage. You can test any role in the browser, and I can adapt a system to your company’s workflows in 7–14 days. Demos may use sample data; feature scope and integration availability are confirmed for each business.'}</p>
+      </div>
     </section>
   );
 }
