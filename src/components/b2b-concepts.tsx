@@ -34,8 +34,8 @@ const systems: System[] = [
     title: 'ИртышДевелопмент CRM',
     industry: 'Недвижимость',
     industryEn: 'Real estate',
-    description: 'Шахматка объектов, бронирование на 72 часа, защита от дублей риелторов, ипотечный калькулятор и PDF-офферы.',
-    descriptionEn: 'Property availability board, 72-hour reservations, duplicate-agent protection, mortgage calculator, and PDF offers.',
+    description: 'Убирает путаницу в бронях и защищает комиссию: система фиксирует клиента за риелтором на 30 дней и формирует PDF-оффер за 10 секунд.',
+    descriptionEn: 'Prevents booking mix-ups and protects commissions: the system assigns a client to an agent for 30 days and creates a PDF offer in 10 seconds.',
     stack: ['Каталог объектов', 'Брони', 'Ипотека', 'PDF'],
     stackEn: ['Property catalog', 'Reservations', 'Mortgage', 'PDF'],
     previewLabel: 'Объекты и бронирования',
@@ -49,8 +49,8 @@ const systems: System[] = [
     title: 'AutoCraft 55',
     industry: 'Автосервис',
     industryEn: 'Auto service',
-    description: 'Приёмка с картой повреждений, канбан постов, фотоотчёт «до/после» для клиента и PDF-заказ-наряды.',
-    descriptionEn: 'Vehicle intake with a damage diagram, service-bay kanban, before/after customer photos, and PDF work orders.',
+    description: 'Снижает споры при выдаче авто: мастер фиксирует сколы на схеме кузова при приёмке, а клиент видит фото «до/после» и согласует допработы со смартфона.',
+    descriptionEn: 'Reduces disputes at handoff: the technician marks damage on the intake diagram, while customers review before-and-after photos and approve extra work on a phone.',
     stack: ['Приёмка', 'Канбан постов', 'Фотоотчёт', 'Заказ-наряд'],
     stackEn: ['Vehicle intake', 'Bay kanban', 'Photo report', 'Work order'],
     previewLabel: 'Загрузка сервиса',
@@ -64,8 +64,8 @@ const systems: System[] = [
     title: 'ОмскСервис Про',
     industry: 'Выездные услуги',
     industryEn: 'Field services',
-    description: 'CRM для четырёх профилей услуг: квиз-калькулятор, распределение бригад по районам Омска и мобильный фотоотчёт мастера.',
-    descriptionEn: 'CRM for four service profiles: a quote quiz, team assignment by Omsk district, and a mobile technician photo report.',
+    description: 'Помогает распределять заказы по округам Омска без холостых пробегов, учитывает оборотную тару и напоминает клиентам о повторном заказе.',
+    descriptionEn: 'Assigns orders across Omsk districts to reduce empty trips, tracks returnable containers, and reminds customers when it is time to reorder.',
     stack: ['4 профиля', 'Расчёт заявки', 'Бригады', 'Мобильный отчёт'],
     stackEn: ['4 profiles', 'Quote calculator', 'Field teams', 'Mobile report'],
     previewLabel: 'Заявки и бригады',
@@ -79,8 +79,8 @@ const systems: System[] = [
     title: 'ОмскДоставка 55',
     industry: 'Логистика и доставка',
     industryEn: 'Logistics & delivery',
-    description: 'Карта диспетчера по округам, временные окна, сверка наличных и наложенных платежей, оборотная тара и трекер заказа.',
-    descriptionEn: 'District dispatch map, delivery windows, cash and COD reconciliation, returnable containers, and order tracking.',
+    description: 'Закрывает кассовые разрывы в конце смены: курьер отмечает вручение с фото, а логист видит сверку наличных и соблюдение окон доставки в реальном времени.',
+    descriptionEn: 'Helps close out each shift: couriers record delivery with a photo, while dispatchers see cash reconciliation and delivery-window compliance in real time.',
     stack: ['Маршруты', 'Окна доставки', 'Сверка оплат', 'Трекер'],
     stackEn: ['Routes', 'Delivery windows', 'Payment reconciliation', 'Order tracker'],
     previewLabel: 'Маршруты на сегодня',
@@ -94,8 +94,8 @@ const systems: System[] = [
     title: 'ОмскСпецТех',
     industry: 'Спецтехника и перевозки',
     industryEn: 'Equipment & freight',
-    description: 'B2B-портал аренды техники: поиск на карте с расчётом подачи, автозаполнение реквизитов по ИНН и PDF-счёт.',
-    descriptionEn: 'B2B equipment rental portal: map search with delivery estimates, company details by tax ID, and PDF invoices.',
+    description: 'Сокращает время выставления счёта до 1 минуты: реквизиты ЮЛ/ИП подтягиваются по ИНН, а карта Омска сразу рассчитывает стоимость подачи.',
+    descriptionEn: 'Cuts invoice preparation to one minute: company details are filled from the tax ID, and the Omsk map immediately estimates delivery cost.',
     stack: ['Каталог и карта', 'Расчёт подачи', 'DaData', 'PDF-счёт'],
     stackEn: ['Catalog & map', 'Delivery estimate', 'DaData', 'PDF invoice'],
     previewLabel: 'Каталог техники',
@@ -213,19 +213,17 @@ export default function B2BConcepts({ language }: { language: Language }) {
     };
   }, []);
 
-  const activeLabel = `${String(activeIndex + 1).padStart(2, '0')} / ${String(systems.length).padStart(2, '0')}`;
-
   return (
     <section className="section b2b-showcase" id="b2b-concepts" aria-labelledby="b2b-heading" data-testid="section-b2b-concepts">
       <div className="container">
         <div className="b2b-heading">
           <div>
-            <p className="b2b-kicker">{isRu ? 'B2B-СИСТЕМЫ · ОМСК' : 'B2B SYSTEMS · OMSK'}</p>
+            <p className="b2b-kicker">{isRu ? '02 — B2B-СИСТЕМЫ И CRM · ОМСК' : '02 — B2B SYSTEMS & CRM · OMSK'}</p>
             <h2 id="b2b-heading">{isRu ? 'Рабочие системы для бизнеса — уже в деле' : 'Business systems that are already at work'}</h2>
           </div>
           <p>{isRu
-            ? 'Пять готовых приложений для недвижимости, автосервиса, выездных команд, доставки и аренды техники. Откройте демо и посмотрите, как устроены реальные рабочие сценарии.'
-            : 'Five ready-to-use applications for real estate, auto service, field teams, delivery, and equipment rental. Open a demo to explore real business workflows.'}</p>
+            ? 'Откройте опубликованные системы в один клик — без регистрации и ввода телефона. В демо протестируйте интерфейсы от лица владельца, менеджера или мастера и оцените, как это заменяет таблицы Excel и дорогие подписки. Для «ОмскСпецТех» показан макет, не публичное демо.'
+            : 'Open the published systems in one click—no registration or phone number needed. Test demo workflows as an owner, manager, or technician and see how they can replace spreadsheets and costly subscriptions. The OmskSpetsTech card is a mockup, not a public demo.'}</p>
         </div>
 
         <div className="b2b-tabs" role="group" aria-label={isRu ? 'Отрасли систем' : 'System industries'}>
@@ -257,7 +255,9 @@ export default function B2BConcepts({ language }: { language: Language }) {
               >
                 <div className="b2b-card-top">
                   <span>{String(index + 1).padStart(2, '0')} <i>/ 05</i></span>
-                  <span className="b2b-status"><i />{isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo'}</span>
+                  <span className="b2b-status"><i />{system.screenshot
+                    ? (isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo')
+                    : (isRu ? 'Визуальный макет' : 'Interface mockup')}</span>
                 </div>
                 <div className="b2b-preview-wrap">
                   {system.screenshot ? (
@@ -281,7 +281,9 @@ export default function B2BConcepts({ language }: { language: Language }) {
                   </div>
                   <div className="b2b-actions">
                     <a className="b2b-demo-link" href={DEMO_URLS[system.id]} target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'} rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'} data-testid={`link-demo-b2b-${system.id}`}>
-                      {isRu ? 'Открыть живое демо' : 'Open live demo'} <ArrowUpRight size={15} aria-hidden="true" />
+                      {system.screenshot
+                        ? (isRu ? 'Открыть живое демо' : 'Open live demo')
+                        : (isRu ? 'Смотреть макет' : 'View mockup')} <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
                     <a className="b2b-order-link" href={makeWhatsappUrl(system.title, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-order-b2b-${system.id}`}>
                       {isRu ? 'Заказать под мой бизнес' : 'Adapt for my business'}
@@ -296,7 +298,6 @@ export default function B2BConcepts({ language }: { language: Language }) {
               <button type="button" className="b2b-carousel-arrow" onClick={() => scrollToCard(activeIndex - 1)} aria-label={isRu ? 'Предыдущая система' : 'Previous system'} disabled={activeIndex === 0}><ArrowLeft size={17} /></button>
               <button type="button" className="b2b-carousel-arrow" onClick={() => scrollToCard(activeIndex + 1)} aria-label={isRu ? 'Следующая система' : 'Next system'} disabled={activeIndex === systems.length - 1}><ArrowRight size={17} /></button>
             </div>
-            <span className="b2b-counter" aria-live="polite">{activeLabel}</span>
             <div className="b2b-dots" role="group" aria-label={isRu ? 'Выбрать систему' : 'Choose a system'}>
               {systems.map((system, index) => (
                 <button key={system.id} type="button" className={`b2b-dot${activeIndex === index ? ' is-active' : ''}`} onClick={() => scrollToCard(index)} aria-label={`${isRu ? 'Система' : 'System'} ${index + 1}: ${system.title}`} aria-current={activeIndex === index ? 'true' : undefined} />
@@ -312,8 +313,8 @@ export default function B2BConcepts({ language }: { language: Language }) {
             : 'Changes, timeline, hosting, and third-party integrations are agreed separately after we discuss your requirements.'}</p>
         </div>
         <p className="b2b-note" id="demo-link" data-testid="text-b2b-note">{isRu
-          ? 'Все 5 систем — это реальные рабочие веб-приложения с личными кабинетами, базой данных, генерацией PDF и облачным хранилищем. Вы можете протестировать любую роль прямо в браузере, а я адаптирую систему под процессы вашей компании за 7–14 дней. В демо могут использоваться тестовые данные; состав функций и доступность отдельных интеграций уточняются для каждого бизнеса.'
-          : 'All five systems are real working web applications with user accounts, databases, PDF generation, and cloud storage. You can test any role in the browser, and I can adapt a system to your company’s workflows in 7–14 days. Demos may use sample data; feature scope and integration availability are confirmed for each business.'}</p>
+          ? 'Первые четыре карточки ведут на реальные рабочие приложения с личными кабинетами, базой данных, генерацией PDF и облачным хранилищем — доступные роли можно проверить прямо в браузере. Для «ОмскСпецТех» пока показан визуальный макет без публичной ссылки. Состав функций и доступность интеграций подтверждаются для каждого бизнеса отдельно.'
+          : 'The first four cards open working applications with user accounts, databases, PDF generation, and cloud storage; available roles can be tested in the browser. OmskSpetsTech is currently shown as a visual mockup without a public link. Feature scope and integrations are confirmed for each business.'}</p>
       </div>
     </section>
   );

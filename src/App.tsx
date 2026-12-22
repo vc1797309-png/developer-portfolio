@@ -26,6 +26,7 @@ import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
+import B2BConcepts from './components/b2b-concepts';
 import './portfolio.css';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
@@ -420,8 +421,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   }));
   const quickLinks = [
     { id: 'business-concepts', label: language === 'ru' ? 'Примеры' : 'Examples' },
-    { id: 'pricing', label: language === 'ru' ? 'Цены' : 'Prices' },
     { id: 'process', label: language === 'ru' ? 'Процесс' : 'Process' },
+    { id: 'pricing', label: language === 'ru' ? 'Цены' : 'Prices' },
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: language === 'ru' ? 'Контакты' : 'Contact' },
   ];
@@ -658,8 +659,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
               <h1>
-                {t.hero.title.split(/(3-7)/g).map((part, index) =>
-                  part === '3-7'
+                {t.hero.title.split(/(3–14)/g).map((part, index) =>
+                  part === '3–14'
                     ? <span className="hero-duration-range" key={index}>{part}</span>
                     : part
                 )}{' '}
@@ -667,7 +668,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
               </h1>
               <p className="hero-copy">{t.hero.description}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={16} /></a>
+                <a className="button button-primary hero-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={16} /></a>
                 <TelegramAction
                   label={t.contact.telegram}
                   unavailableLabel={t.contact.telegramUnavailable}
@@ -675,6 +676,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 />
                 <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
               </div>
+              <p className="hero-direct-note" data-testid="text-hero-direct-note">{t.hero.directNote}</p>
               <ul className="hero-benefits" aria-label={language === 'ru' ? 'Преимущества работы' : 'Project benefits'}>
                 {t.hero.trustBadges.map((badge) => (
                   <li key={badge}><Check size={15} aria-hidden="true" /><span>{badge}</span></li>
@@ -784,6 +786,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </div>
         </section>
 
+        <B2BConcepts language={language} />
+
         <section className="section process" id="process">
           <div className="container">
             <div className="section-head reveal">
@@ -816,7 +820,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             </div>
             <div className="pricing-grid">
               {t.pricing.plans.map((plan) => (
-                <article className={`price-card${plan.id === 'company' ? ' price-featured' : ''} reveal${plan.id === 'company' ? ' reveal-late' : ''}`} key={plan.id}>
+                <article className={`price-card${plan.id === 'company' || plan.id === 'crm' ? ' price-featured' : ''}${plan.id === 'crm' ? ' price-crm' : ''} reveal${plan.id === 'company' || plan.id === 'crm' ? ' reveal-late' : ''}`} key={plan.id}>
                   <span className="price-number">{plan.kicker}</span>
                   <h3>{plan.title}</h3>
                   <p className="price-amount">{plan.price}</p>
@@ -843,14 +847,21 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             </div>
             <div className="pricing-options">
               <h3 id="pricing-options-heading">{t.pricing.extrasTitle}</h3>
-              <ul className="pricing-options-grid">
-                {t.pricing.extras.map((feature) => (
-                  <li key={feature}>
-                    <Check size={14} aria-hidden="true" />
-                    <span>{feature}</span>
-                  </li>
+              <div className="pricing-options-grid">
+                {t.pricing.extras.map(({ title, items }) => (
+                  <section className="pricing-extra-group" key={title} aria-label={title}>
+                    <h4>{title}</h4>
+                    <ul className="pricing-extra-list">
+                      {items.map((feature) => (
+                        <li key={feature}>
+                          <Check size={14} aria-hidden="true" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
               <p>{t.pricing.extrasNote}</p>
             </div>
             <div className="pricing-bottom">
@@ -1036,6 +1047,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 </div>
                 <p>{t.about.description}</p>
               </div>
+              <p className="about-local-presence" data-testid="text-about-local-presence">{t.about.localPresence}</p>
               <div className="about-tech">
                 <div className="about-tech-heading">
                   <h3 id="about-tech-heading">{t.about.techTitle}</h3>
@@ -1054,9 +1066,16 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 <div className={`disclosure-panel${technologiesOpen ? ' is-open' : ''}`} id="about-tech-panel" aria-hidden={!technologiesOpen}>
                   <div className="disclosure-panel-inner">
                     <p>{t.about.techDescription}</p>
-                    <ul className="about-tech-list">
-                      {t.about.techStack.map((technology) => <li key={technology}>{technology}</li>)}
-                    </ul>
+                     <div className="about-tech-groups">
+                       {t.about.techGroups.map(({ label, items }) => (
+                         <div className="about-tech-group" key={label}>
+                           <span className="about-tech-group-label">{label}</span>
+                           <ul className="about-tech-list" aria-label={label}>
+                             {items.map((technology) => <li key={technology}>{technology}</li>)}
+                           </ul>
+                         </div>
+                       ))}
+                     </div>
                   </div>
                 </div>
               </div>

@@ -241,6 +241,7 @@ export default function ContactForm({ language }: { language: Language }) {
             </FormItem>
           )}
         />
+        <p className="contact-form-response-note">{copy.responseNote}</p>
         <button
           type="submit"
           className="button button-primary contact-submit"
@@ -279,7 +280,6 @@ export default function ContactForm({ language }: { language: Language }) {
         )}
         </form>
       </Form>
-      <p className="contact-form-response-note">{copy.responseNote}</p>
       <Dialog open={privacyPolicyOpen} onOpenChange={setPrivacyPolicyOpen}>
         <DialogContent
           className="privacy-policy-dialog"

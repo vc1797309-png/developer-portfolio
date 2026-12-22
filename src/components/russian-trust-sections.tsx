@@ -9,7 +9,7 @@ const guarantees = [
   },
   {
     title: 'Чек и законность',
-    text: 'Работаю как самозанятый, чек на оплату.',
+    text: 'Безопасная сделка по договору: оплата на счёт или по СБП с выдачей официального чека самозанятого для бухгалтерии.',
   },
   {
     title: 'Без предоплаты',
@@ -18,6 +18,10 @@ const guarantees = [
   {
     title: '14 дней поддержки',
     text: 'После сдачи бесплатно исправляю ошибки и вношу мелкие правки.',
+  },
+  {
+    title: 'Полная автономность',
+    text: 'После сдачи вы получаете исходный код, все доступы и понятную пошаговую инструкцию, как самостоятельно менять цены и фото.',
   },
 ];
 
@@ -181,7 +185,7 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
                     ))}
                   </div>
                   <p className="trust-note">
-                    Портфолио — 5 опубликованных сайтов и 8 концепций выше. Готов показать любой проект и рассказать, как он устроен.
+                     Портфолио — 5 опубликованных справочников, 5 готовых B2B-систем и CRM с живым демо и 8 дизайн-концепций. Готов рассказать о каждом проекте и обсудить адаптацию системы под вашу задачу.
                   </p>
                 </div>
               </div>
@@ -194,7 +198,7 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
         <div className="container">
           <div className="section-head reveal">
             <div>
-              <p className="section-kicker">FAQ</p>
+              <p className="section-kicker">08 — FAQ</p>
               <h2 id="faq-heading">{language === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2>
             </div>
           </div>

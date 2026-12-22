@@ -4,7 +4,7 @@ export const paymentFaqAnswers = {
   en: 'There is no upfront payment. I first build the site and show you a working version through a test link. After you check and accept it, you pay the full amount. I issue a self-employed receipt, then move the site to your hosting and hand over all source files.',
 } as const;
 
-export type PricingPlanId = 'businessCard' | 'company' | 'catalog' | 'portal';
+export type PricingPlanId = 'businessCard' | 'company' | 'catalog' | 'portal' | 'crm';
 
 export type PricingPlan = {
   id: PricingPlanId;
@@ -60,6 +60,7 @@ export type PortfolioCopy = {
     titleAccentLead: string;
     titleAccent: string;
     description: string;
+    directNote: string;
     screenshotAlt: string;
     previewBadge: string;
     trustBadges: string[];
@@ -123,7 +124,7 @@ export type PortfolioCopy = {
     notes: string[];
     plans: PricingPlan[];
     extrasTitle: string;
-    extras: string[];
+    extras: { title: string; items: string[] }[];
     extrasNote: string;
   };
   benefits: {
@@ -146,9 +147,10 @@ export type PortfolioCopy = {
     avatarAlt: string;
     name: string;
     description: string;
+    localPresence: string;
     techTitle: string;
     techDescription: string;
-    techStack: string[];
+    techGroups: { label: string; items: string[] }[];
   };
   contact: {
     kicker: string;
@@ -220,9 +222,9 @@ function projectNoun(count: number) {
 export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
-      title: 'Сайты для малого бизнеса в Омске — Владислав Булов',
-      description: 'Создание сайтов для малого бизнеса в Омске за 3–7 дней: мобильная версия, цены и заявки в мессенджеры. Фиксированная стоимость, договор и чек самозанятого.',
-      ogDescription: 'Сайт для бизнеса в Омске под ключ: понятная структура, быстрые страницы, заявки в WhatsApp и Telegram, фиксированная цена до старта.',
+      title: 'Сайты и CRM для бизнеса в Омске — Владислав Булов',
+      description: 'Сайты и CRM для бизнеса в Омске за 3–14 дней: фиксированная цена, оплата после запуска, исходный код и передача доступов.',
+      ogDescription: 'Сайты и CRM для бизнеса в Омске: понятная структура, заявка до запуска и оплата только после принятия результата.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
     theme: { switchToDark: 'Включить тёмную тему', switchToLight: 'Включить светлую тему' },
@@ -242,10 +244,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Владислав Булов · Создание сайтов в Омске',
-      title: 'Сделаю современный сайт для бизнеса в Омске за 3-7 дней.',
-      titleAccentLead: 'Под ключ',
-      titleAccent: ' - от структуры до запуска.',
-      description: 'Привлекайте клиентов из Яндекса и 2ГИС без ежемесячной платы за конструктор. Сайт работает быстро на любых телефонах, заявки приходят сразу вам в WhatsApp или Telegram.',
+      title: 'Сайт или CRM для бизнеса в Омске за 3–14 дней —',
+      titleAccentLead: 'с оплатой только',
+      titleAccent: ' после запуска',
+      description: 'Превращаю звонки и трафик из Яндекса и 2ГИС в заявки без абонентской платы за конструктор и дорогие CRM. Вы платите один раз — код, домен и база клиентов навсегда ваши.',
+      directNote: 'Общаетесь напрямую с разработчиком, без менеджеров и навязанных допуслуг',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
       previewBadge: 'Пример сайта для локального бизнеса',
       trustBadges: [
@@ -255,7 +258,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       ],
     },
     projects: {
-      kicker: '05 — ДРУГИЕ ПРОЕКТЫ',
+      kicker: '06 — ДРУГИЕ ПРОЕКТЫ',
       title: 'Мои другие проекты и пет-проекты',
       intro: 'Пять справочников и баз знаний показывают, как я проектирую структуру, поиск и удобную работу с материалами.',
       filterAria: 'Фильтр проектов',
@@ -449,8 +452,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       },
     },
     pricing: {
-      kicker: '03 — ЦЕНЫ',
-      title: 'Тарифы на разработку сайта',
+      kicker: '04 — ЦЕНЫ',
+      title: 'Тарифы на разработку сайтов и систем',
       intro: 'Понятные стартовые цены, согласованные объём и сроки. Работаю как самозанятый, выдаю чек.',
       select: 'Обсудить тариф',
       guarantee: 'Работаю без предоплаты. Вы оплачиваете результат только после того, как увидите готовый рабочий сайт на тестовой ссылке и примете работу.',
@@ -492,25 +495,49 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           features: ['Масштабируемая структура', 'Справочник', 'Поиск по материалам', 'Высокая скорость загрузки'],
           term: 'Срок: от 14 дней',
         },
+        {
+          id: 'crm',
+          kicker: '05 / B2B И CRM-СИСТЕМЫ',
+          title: 'B2B и CRM-системы',
+          price: 'от 35 000 ₽',
+          features: ['Личные кабинеты и роли сотрудников', 'База данных, калькуляторы и генерация PDF', 'Уведомления в Telegram и интеграция с картами', 'Без ежемесячной платы за систему (сервер отдельно, исходники передаю)', 'Окупается за 4–6 месяцев по сравнению с арендой облачных CRM на команду от 5 человек'],
+          term: 'Срок: от 7 до 14 дней',
+        },
       ],
       extrasTitle: 'Что ещё можно добавить на сайт по вашему запросу',
       extras: [
-        'Перенос на ваш действующий домен и настройка корпоративной почты',
-        'Отправка заявок с сайта сразу в Telegram или на почту',
-        'Подключение Яндекс.Метрики для отслеживания посетителей',
-        'Интерактивная карта Яндекс или 2ГИС с меткой и маршрутом',
-        'Переключатель светлой и тёмной темы',
-        'Мгновенный поиск, фильтрация по тегам и словарь терминов',
-        'Интерактивный квиз (опросник) или расчётный калькулятор для ваших клиентов',
-        'Написание структуры и текстов с нуля под ваш бизнес',
-        'Русская и английская версии сайта',
-        'Ускорение загрузки действующего сайта',
-        'Режим установки как мобильного приложения (PWA)',
+        {
+          title: 'Маркетинг и локальное SEO',
+          items: [
+            'Базовое и региональное SEO для поиска',
+            'Подключение Яндекс.Метрики',
+            'Карта Яндекс или 2ГИС с меткой и маршрутом',
+            'Структура и тексты с нуля под ваш бизнес',
+          ],
+        },
+        {
+          title: 'Конверсия и автоматизация',
+          items: [
+            'Квиз или калькулятор для клиентов',
+            'Отправка заявок с сайта в Telegram или на почту',
+            'Мгновенный поиск, фильтры по тегам и словарь',
+          ],
+        },
+        {
+          title: 'Инфраструктура и код',
+          items: [
+            'Перенос на ваш домен и настройка корпоративной почты',
+            'Установка сайта как мобильного приложения (PWA)',
+            'Переключатель светлой и тёмной темы',
+            'Ускорение загрузки действующего сайта',
+            'Русская и английская версии сайта',
+          ],
+        },
       ],
       extrasNote: 'Нужные функции обсудим перед стартом — подскажу, что действительно пригодится вашему бизнесу, а на чём можно сэкономить.',
     },
     benefits: {
-      kicker: '04 — ЧТО ВЫ ПОЛУЧИТЕ',
+      kicker: '05 — ЧТО ВЫ ПОЛУЧИТЕ',
       title: 'Что вы получите',
       intro: 'Понятный результат, заранее согласованные условия и связь напрямую с исполнителем.',
       items: [
@@ -524,7 +551,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       ],
     },
     process: {
-      kicker: '02 — КАК ПРОХОДИТ РАБОТА',
+      kicker: '03 — КАК ПРОХОДИТ РАБОТА',
       title: 'Как проходит работа: от задачи до сдачи',
       intro: 'Вы понимаете, что происходит на каждом этапе и когда ждать результат.',
       steps: [
@@ -536,18 +563,23 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       caption: 'Работаю без предоплаты. Вы оплачиваете только после проверки готового сайта и приёмки результата.',
     },
     about: {
-      kicker: '06 — ОБО МНЕ',
+      kicker: '07 — ОБО МНЕ',
       title: 'Немного обо мне',
       location: 'Омск, Россия',
       avatarAlt: 'Портрет Владислава Булова',
       name: 'Владислав Булов',
       description: 'Я Владислав, разработчик из Омска. Помогаю малому и микробизнесу превратить задачи клиентов в понятный сайт: продумываю структуру, готовлю страницы под мобильный сценарий и сопровождаю запуск. Передаю доступы и инструкцию; без ежемесячной платы за конструктор.',
+      localPresence: 'Работаю в Омске: при необходимости встретимся лично в центре города, разберём ваши текущие таблицы или процессы и на месте прикинем структуру будущего сайта.',
       techTitle: 'Технологии и подход',
       techDescription: 'Создаю сайт под задачи бизнеса, а не на типовом шаблоне. Выбираю стек, который удобно развивать и настраивать для поискового продвижения.',
-      techStack: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'SEO-оптимизация', 'PWA'],
+      techGroups: [
+        { label: 'Frontend', items: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'PWA'] },
+        { label: 'Backend & DB', items: ['Python (FastAPI)', 'PHP 8.1', 'PostgreSQL', 'MySQL'] },
+        { label: 'Cloud & Ops', items: ['Docker', 'S3', 'REST API', 'SEO'] },
+      ],
     },
     contact: {
-      kicker: '07 — КОНТАКТЫ',
+      kicker: '09 — КОНТАКТЫ',
       title: 'Обсудим задачу?',
       intro: 'Напишите в WhatsApp, Telegram или Max либо позвоните — отвечу в день обращения. Номер:',
       maxAria: 'Открыть чат MAX',
@@ -555,17 +587,17 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       honesty: 'Работаю как самозанятый. Выдаю чек. Оплата на карту или по СБП.',
       telegram: 'Написать в Telegram',
       telegramUnavailable: 'Ссылка на Telegram пока не указана',
-      formKicker: '07 / ЗАЯВКА',
+      formKicker: '09 / ЗАЯВКА',
       formTitle: 'Удобнее оставить заявку?',
       formIntro: 'Опишите задачу и оставьте контакт для ответа. Заявка отправится через защищённый сервис формы.',
       form: {
         nameLabel: 'Имя',
-        namePlaceholder: 'Как к вам обращаться',
+        namePlaceholder: 'Ваше имя',
         nameRequired: 'Укажите имя.',
         nameTooLong: 'Имя должно быть короче 80 символов.',
         nameTooShort: 'Укажите имя — не короче двух символов.',
         emailLabel: 'Электронная почта',
-        emailPlaceholder: 'name@company.ru',
+        emailPlaceholder: 'mail@company.ru',
         emailRequired: 'Укажите электронную почту.',
         emailTooLong: 'Адрес слишком длинный.',
         emailInvalid: 'Проверьте адрес электронной почты.',
@@ -580,7 +612,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         consentHint: 'Без согласия отправить заявку нельзя.',
         consentRequired: 'Чтобы отправить заявку, подтвердите согласие.',
         consentAccepted: 'Согласие на обработку персональных данных: принято',
-        responseNote: 'Отвечу в течение дня. Если срочно — напишите в WhatsApp, Telegram или Max.',
+        responseNote: 'Опишите задачу в двух словах — изучу нишу и пришлю варианты решения с расчётом сроков и стоимости в течение дня.',
         submit: 'Отправить заявку',
         sending: 'Отправляю заявку…',
         success: 'Заявка отправлена. Отвечу по указанной почте.',
@@ -612,9 +644,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   },
   en: {
     seo: {
-      title: 'Websites for Omsk Small Businesses — Vladislav Bulov',
-      description: 'Websites for small businesses in Omsk, launched in 3–7 days. Mobile-ready pages, WhatsApp and Telegram inquiries, fixed price, contract, and receipt.',
-      ogDescription: 'A business website in Omsk, from structure to launch: clear pricing, mobile-ready pages, messenger inquiries, and a fixed price before work begins.',
+      title: 'Websites and CRM for Omsk Businesses — Vladislav Bulov',
+      description: 'Websites and CRM for Omsk businesses in 3–14 days: fixed pricing, payment after launch, source code, and full access handoff.',
+      ogDescription: 'Websites and CRM for Omsk businesses with clear scope, mobile-ready pages, and payment only after acceptance.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
     theme: { switchToDark: 'Switch to dark theme', switchToLight: 'Switch to light theme' },
@@ -634,10 +666,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
-      title: 'I’ll build a modern business website in Omsk in 3-7 days.',
-      titleAccentLead: 'End to end',
-      titleAccent: ' - from structure to launch.',
-      description: 'Attract customers from Yandex and 2GIS without a monthly website-builder fee. The site loads quickly on phones, and inquiries go straight to your WhatsApp or Telegram.',
+      title: 'A website or CRM for your business in Omsk in 3–14 days —',
+      titleAccentLead: 'pay only',
+      titleAccent: ' after launch',
+      description: 'I turn calls and traffic from Yandex and 2GIS into inquiries without monthly website-builder fees or expensive CRM subscriptions. You pay once—the code, domain, and customer database are yours.',
+      directNote: 'Work directly with the developer, without account managers or unnecessary add-ons.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
       previewBadge: 'A website concept for a local business',
       trustBadges: [
@@ -647,7 +680,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       ],
     },
     projects: {
-      kicker: '05 — OTHER PROJECTS',
+      kicker: '06 — OTHER PROJECTS',
       title: 'Other projects and side projects',
       intro: 'Five reference guides and knowledge bases show how I organize information, search, and practical learning materials.',
       filterAria: 'Filter projects',
@@ -805,8 +838,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       },
     },
     pricing: {
-      kicker: '03 — PRICING',
-      title: 'Website development packages',
+      kicker: '04 — PRICING',
+      title: 'Website and system development packages',
       intro: 'Clear starting prices, with the scope and timeline agreed in advance. Registered as self-employed in Russia; receipt provided.',
       select: 'Discuss this package',
       guarantee: 'No upfront payment. You pay only after you have seen the finished working website on a test link and accepted the work.',
@@ -848,25 +881,49 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           features: ['Scalable structure', 'Reference guide', 'Search across materials', 'Fast loading'],
           term: 'Typical timing: 14 days or more',
         },
+        {
+          id: 'crm',
+          kicker: '05 / B2B & CRM SYSTEMS',
+          title: 'B2B and CRM systems',
+          price: 'from 35,000 RUB',
+          features: ['User accounts and employee roles', 'Database, calculators, and PDF generation', 'Telegram notifications and map integrations', 'No monthly software subscription (hosting is separate; source files handed over)', 'Pays back in 4–6 months compared with cloud CRM subscriptions for teams of five or more'],
+          term: 'Typical timing: 7–14 days',
+        },
       ],
       extrasTitle: 'What else can be added to your website on request',
       extras: [
-        'Move to your existing domain and configure business email',
-        'Send website inquiries directly to Telegram or email',
-        'Connect Yandex Metrica to track visitors',
-        'Interactive Yandex or 2GIS map with a pin and route',
-        'Light / dark theme switcher',
-        'Instant search, tag filters, and glossary',
-        'Interactive quiz or calculator for your customers',
-        'Write the site structure and copy from scratch for your business',
-        'Russian and English versions',
-        'Speed up an existing website',
-        'Installable Progressive Web App (PWA) mode',
+        {
+          title: 'Marketing & local SEO',
+          items: [
+            'Basic and regional SEO',
+            'Connect Yandex Metrica',
+            'Yandex or 2GIS map with a pin and route',
+            'Website structure and copy written for your business',
+          ],
+        },
+        {
+          title: 'Conversion & automation',
+          items: [
+            'A quiz or calculator for customers',
+            'Send website inquiries to Telegram or email',
+            'Instant search, tag filters, and glossary',
+          ],
+        },
+        {
+          title: 'Infrastructure & code',
+          items: [
+            'Move to your domain and configure business email',
+            'Installable Progressive Web App (PWA)',
+            'Light and dark theme switcher',
+            'Speed up an existing website',
+            'Russian and English versions',
+          ],
+        },
       ],
       extrasNote: 'We’ll discuss the right features before work starts. I’ll suggest what will help your business and where you can save.',
     },
     benefits: {
-      kicker: '04 — WHAT YOU GET',
+      kicker: '05 — WHAT YOU GET',
       title: 'What you get',
       intro: 'A clear result, agreed terms, and direct communication with the person building your site.',
       items: [
@@ -880,7 +937,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       ],
     },
     process: {
-      kicker: '02 — HOW IT WORKS',
+      kicker: '03 — HOW IT WORKS',
       title: 'From the first conversation to handoff',
       intro: 'You know what is happening at each stage and when to expect a result.',
       steps: [
@@ -892,18 +949,23 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       caption: 'No upfront payment: you pay only after checking the finished website and accepting the result.',
     },
     about: {
-      kicker: '06 — ABOUT',
+      kicker: '07 — ABOUT',
       title: 'A little about me',
       location: 'Omsk, Russia',
       avatarAlt: 'Portrait of Vladislav Bulov',
       name: 'Vladislav Bulov',
       description: 'I’m Vladislav, a developer based in Omsk. I help small businesses turn customer needs into a clear website: I plan the structure, build for mobile use, and support the launch. I hand over access and instructions, with no monthly website-builder fee.',
+      localPresence: 'I work in Omsk. If useful, we can meet in the city center, review your current spreadsheets or processes, and outline the structure of the future website together.',
       techTitle: 'Technology and approach',
       techDescription: 'I build for the business rather than relying on a generic template. I choose a stack that is easy to maintain and prepare for search visibility.',
-      techStack: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'SEO', 'PWA'],
+      techGroups: [
+        { label: 'Frontend', items: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'PWA'] },
+        { label: 'Backend & DB', items: ['Python (FastAPI)', 'PHP 8.1', 'PostgreSQL', 'MySQL'] },
+        { label: 'Cloud & Ops', items: ['Docker', 'S3', 'REST API', 'SEO'] },
+      ],
     },
     contact: {
-      kicker: '07 — CONTACT',
+      kicker: '09 — CONTACT',
       title: 'Let’s discuss your project',
       intro: 'Message me on WhatsApp, Telegram, or Max, or call — I reply the same day. Phone:',
       maxAria: 'Open MAX chat',
@@ -911,17 +973,17 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       honesty: 'Registered as self-employed in Russia. Receipt provided. Payment by card or Faster Payments System.',
       telegram: 'Message on Telegram',
       telegramUnavailable: 'Telegram link has not been added yet',
-      formKicker: '07 / PROJECT REQUEST',
+      formKicker: '09 / PROJECT REQUEST',
       formTitle: 'Prefer to leave a request?',
       formIntro: 'Describe your project and leave a way to reach you. The request is sent through a secure form service.',
       form: {
         nameLabel: 'Name',
-        namePlaceholder: 'How should I address you?',
+        namePlaceholder: 'Your name',
         nameRequired: 'Please enter your name.',
         nameTooLong: 'Name must be fewer than 80 characters.',
         nameTooShort: 'Please enter a name with at least two characters.',
         emailLabel: 'Email address',
-        emailPlaceholder: 'name@company.com',
+        emailPlaceholder: 'mail@company.com',
         emailRequired: 'Please enter your email address.',
         emailTooLong: 'Email address is too long.',
         emailInvalid: 'Please check the email address.',
@@ -936,7 +998,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         consentHint: 'You must give consent before sending the request.',
         consentRequired: 'Please confirm consent to send your request.',
         consentAccepted: 'Personal data processing consent: accepted',
-        responseNote: 'I’ll reply within a day. If it’s urgent, message me on WhatsApp, Telegram, or Max.',
+        responseNote: 'Describe your project in a few words. I’ll review your industry and send possible solutions with estimated timing and cost within one day.',
         submit: 'Send request',
         sending: 'Sending request…',
         success: 'Your request was sent. I’ll reply to the email you provided.',
