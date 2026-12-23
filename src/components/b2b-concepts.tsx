@@ -103,7 +103,7 @@ const systems: System[] = [
     stackEn: ['Catalog & map', 'Delivery estimate', 'DaData', 'PDF invoice'],
     previewLabel: 'Каталог техники',
     previewLabelEn: 'Equipment catalog',
-    metrics: ['В каталоге', 'Заявки', 'Подача'],
+    metrics: ['В каталоге:', 'Заявки:', 'Подача:'],
     rows: ['Автокран · 25 т', 'Самосвал · 20 м³', 'Экскаватор · 1,2 м³'],
   },
   {

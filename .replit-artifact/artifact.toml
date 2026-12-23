@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/developer-portfolio/"
+title = "Портфолио разработчика"
+description = "Портфолио Владислава Булова — сайты для малого бизнеса в Омске: реальные проекты, понятные цены и сроки, этапы работы и способы связи."
+version = "1.0.0"
+id = "artifacts/developer-portfolio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/developer-portfolio/" ]
+localPort = 19815
+
+[services.development]
+run = "pnpm --filter @workspace/developer-portfolio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/developer-portfolio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/developer-portfolio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19815"
+BASE_PATH = "/developer-portfolio/"

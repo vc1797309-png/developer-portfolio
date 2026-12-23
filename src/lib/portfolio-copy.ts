@@ -1,7 +1,7 @@
 export type Language = 'ru' | 'en';
 export const paymentFaqAnswers = {
-  ru: 'Без предоплаты. Сначала я собираю сайт и показываю вам рабочую версию по тестовой ссылке. Когда вы всё проверите и примете работу — оплачиваете полную стоимость. Выдаю чек самозанятого, после чего переношу сайт на ваш хостинг и передаю все исходники.',
-  en: 'There is no upfront payment. I first build the site and show you a working version through a test link. After you check and accept it, you pay the full amount. I issue a self-employed receipt, then move the site to your hosting and hand over all source files.',
+  ru: 'Для лендингов и сайтов компаний стоимостью до 25 000 ₽ предоплаты нет: вы оплачиваете работу после проверки и приёмки. Для B2B/CRM-систем оплата по договору в два этапа: 30% после утверждения ТЗ и прототипа, 70% после сдачи. После оплаты передаю исходники и доступы.',
+  en: 'Landing pages and company websites priced up to RUB 25,000 have no upfront payment: you pay after review and acceptance. B2B/CRM systems use two contract payments: 30% after the specification and prototype are approved, and 70% at handoff. Source files and access are transferred after payment.',
 } as const;
 
 export type PricingPlanId = 'businessCard' | 'company' | 'catalog' | 'portal' | 'crm';
@@ -122,6 +122,7 @@ export type PortfolioCopy = {
     title: string;
     intro: string;
     select: string;
+    configure: string;
     guarantee: string;
     notes: string[];
     plans: PricingPlan[];
@@ -172,11 +173,13 @@ export type PortfolioCopy = {
       nameRequired: string;
       nameTooLong: string;
       nameTooShort: string;
-      emailLabel: string;
-      emailPlaceholder: string;
-      emailRequired: string;
-      emailTooLong: string;
-      emailInvalid: string;
+        contactLabel: string;
+        contactPlaceholder: string;
+        contactRequired: string;
+        contactTooLong: string;
+        contactTooShort: string;
+        preferredContactLabel: string;
+        preferredContactOptions: { telegram: string; whatsapp: string; call: string };
       messageLabel: string;
       messagePlaceholder: string;
       messageRequired: string;
@@ -189,9 +192,11 @@ export type PortfolioCopy = {
       consentRequired: string;
       consentAccepted: string;
       responseNote: string;
+      telegramSetupNote: string;
       submit: string;
       sending: string;
       success: string;
+        partial: string;
       error: string;
       errorWhatsapp: string;
       errorTelegram: string;
@@ -225,7 +230,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   ru: {
     seo: {
       title: 'Сайты и CRM для бизнеса в Омске — Владислав Булов',
-      description: 'Сайты и CRM для бизнеса в Омске за 3–14 дней: фиксированная цена, оплата после запуска, исходный код и передача доступов.',
+      description: 'Сайты и CRM для бизнеса в Омске за 3–28 дней: понятная цена, условия оплаты по договору, исходный код и передача доступов.',
       ogDescription: 'Сайты и CRM для бизнеса в Омске: понятная структура, заявка до запуска и оплата только после принятия результата.',
     },
     language: { switchLabel: 'EN', linkLabel: 'Переключить на английский' },
@@ -247,15 +252,15 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Владислав Булов · Создание сайтов в Омске',
-      title: 'Сайт или CRM для бизнеса в Омске за 3-14 дней -',
-      titleAccentLead: 'с оплатой только',
-      titleAccent: ' после запуска',
+      title: 'Сайт или CRM для бизнеса в Омске за 3–28 дней —',
+      titleAccentLead: 'с прозрачной оплатой',
+      titleAccent: ' по договору',
       description: 'Превращаю звонки и трафик из Яндекса и 2ГИС в заявки без абонентской платы за конструктор и дорогие CRM. Вы платите один раз — код, домен и база клиентов навсегда ваши.',
       directNote: 'Общаетесь напрямую с разработчиком, без менеджеров и навязанных допуслуг',
       screenshotAlt: 'Скриншот первого экрана концепта фотостудии «Люмен» в Омске',
       previewBadge: 'Пример сайта для локального бизнеса',
       trustBadges: [
-        'Без предоплаты — оплата по факту',
+        'Сайты до 25 000 ₽ — после приёмки; CRM — 30/70 по договору',
         'Официально: договор и чек самозанятого',
         'Бесплатная консультация в Омске или онлайн',
       ],
@@ -465,7 +470,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'Тарифы на разработку сайтов и систем',
       intro: 'Понятные стартовые цены, согласованные объём и сроки. Работаю как самозанятый, выдаю чек.',
       select: 'Обсудить тариф',
-      guarantee: 'Работаю без предоплаты. Вы оплачиваете результат только после того, как увидите готовый рабочий сайт на тестовой ссылке и примете работу.',
+      configure: 'Настроить в калькуляторе',
+      guarantee: 'Для лендингов и сайтов компаний до 25 000 ₽ предоплаты нет; для B2B/CRM действует оплата 30/70 по договору.',
       notes: [
         'До начала разработки фиксируем ТЗ, сроки и стоимость в договоре. Структуру и сценарии согласуем заранее; правки прототипа до старта кода входят в стоимость.',
         'При сдаче подписываем акт приёмки, выдаю чек самозанятого и передаю ZIP-архив, репозиторий GitHub и README-инструкцию. 14 дней после запуска бесплатно исправляю баги; новый функционал согласуем отдельно.',
@@ -476,25 +482,25 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           id: 'businessCard',
           kicker: '01 / СТАРТ',
           title: 'Сайт-визитка / Лендинг',
-          price: 'от 8 000 ₽',
+          price: 'от 9 000 ₽',
           features: ['Одна страница', 'Адаптация под телефоны', 'Базовое SEO', 'Кнопка заявки в WhatsApp или Telegram'],
-          term: 'Срок: 3–4 дня',
+          term: 'Срок: 3–5 рабочих дней',
         },
         {
           id: 'company',
           kicker: '02 / КОМПАНИЯ',
           title: 'Сайт компании (3–5 страниц)',
-          price: 'от 15 000 ₽',
+          price: 'от 16 000 ₽',
           features: ['Главная, услуги, прайс, галерея и контакты', 'Форма заявок'],
-          term: 'Срок: 5–7 дней',
+          term: 'Срок: 5–7 рабочих дней',
         },
         {
           id: 'catalog',
           kicker: '03 / КАТАЛОГ',
           title: 'Многостраничный сайт / Каталог',
-          price: 'от 25 000 ₽',
+          price: 'от 24 000 ₽',
           features: ['До 10 страниц или каталог товаров и услуг', 'Фильтрация', 'Яндекс.Метрика', 'SEO под регион'],
-          term: 'Срок: 10–14 дней',
+          term: 'Срок: 9–11 рабочих дней',
         },
         {
           id: 'portal',
@@ -502,15 +508,15 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Портал / База знаний',
           price: 'от 30 000 ₽',
           features: ['Масштабируемая структура', 'Справочник', 'Поиск по материалам', 'Высокая скорость загрузки'],
-          term: 'Срок: от 14 дней',
+          term: 'Срок: 14–16 рабочих дней',
         },
         {
           id: 'crm',
           kicker: '05 / B2B И CRM-СИСТЕМЫ',
           title: 'B2B и CRM-системы',
-          price: 'от 35 000 ₽',
-          features: ['Личные кабинеты и роли сотрудников', 'База данных, калькуляторы и генерация PDF', 'Уведомления в Telegram и интеграция с картами', 'Без ежемесячной платы за систему (сервер отдельно, исходники передаю)', 'Окупается за 4–6 месяцев по сравнению с арендой облачных CRM на команду от 5 человек'],
-          term: 'Срок: от 7 до 14 дней',
+          price: 'от 38 000 ₽',
+          features: ['Личные кабинеты и роли сотрудников', 'База данных, калькуляторы и генерация PDF', 'Уведомления в Telegram и интеграция с картами', 'Без ежемесячной платы за систему (сервер отдельно, исходники передаю)', 'Оплата по договору: 30% после утверждения ТЗ и прототипа, 70% после сдачи'],
+          term: 'Срок: 12–14 рабочих дней',
         },
       ],
       extrasTitle: 'Что ещё можно добавить на сайт по вашему запросу',
@@ -553,9 +559,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'Мгновенная загрузка на смартфоне: 80% клиентов в Омске заходят с телефона, сайт не будет тормозить даже при плохом интернете.',
         'Ваш клиент найдёт нужное и напишет вам — проверяю основные сценарии перед сдачей на телефоне и компьютере.',
         'Заявки приходят прямо вам в WhatsApp, Telegram или Max; отвечаю в день обращения.',
-        'Работаю без предоплаты. Вы оплачиваете результат только после того, как увидите готовый рабочий сайт на тестовой ссылке и примете работу.',
+        'Для лендингов и сайтов компаний до 25 000 ₽ — без предоплаты; для B2B/CRM — 30% после утверждения ТЗ и прототипа, 70% после сдачи по договору.',
         'Полная свобода и владение: сайт, домен и хостинг оформляются на вас. Вы не привязаны ко мне или к дорогому конструктору.',
-        'Помощь с обновлением цен и фото: покажу, как менять информацию, или бесплатно внесу правки в течение первого месяца после запуска.',
+        'Для проектов с регулярными обновлениями — визуальная панель для редактирования цен и фото без кода; техническое сопровождение можно подключить отдельно.',
         'Официальная работа: договор, чек самозанятого, акт приёмки и 14 дней бесплатной поддержки по исправлению ошибок.',
       ],
     },
@@ -567,9 +573,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         { title: 'Обсуждение задачи и фиксация условий', text: 'Обсуждаем задачу, заключаем договор и фиксируем объём работ, сроки и цену.' },
         { title: 'Сборка сайта и тестовая ссылка', text: 'Собираю сайт и показываю готовую рабочую версию на тестовой ссылке.' },
         { title: 'Правки по вашим комментариям', text: 'Вношу согласованные правки по вашим комментариям.' },
-        { title: 'Оплата и передача сайта', text: 'Оплата — после приёмки: выдаю чек самозанятого, переношу сайт на ваш домен и передаю все исходники.' },
+        { title: 'Оплата и передача сайта', text: 'Для сайтов до 25 000 ₽ — оплата после приёмки; для B2B/CRM — 30% после утверждения ТЗ и прототипа, 70% после сдачи по договору. Передаю исходники и доступы.' },
       ],
-      caption: 'Работаю без предоплаты. Вы оплачиваете только после проверки готового сайта и приёмки результата.',
+      caption: 'Условия оплаты зависят от проекта: сайты до 25 000 ₽ — после приёмки, B2B/CRM — поэтапно 30/70 по договору.',
     },
     about: {
       kicker: '07 — ОБО МНЕ',
@@ -598,33 +604,37 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       telegramUnavailable: 'Ссылка на Telegram пока не указана',
       formKicker: '09 / ЗАЯВКА',
       formTitle: 'Удобнее оставить заявку?',
-      formIntro: 'Опишите задачу и оставьте контакт для ответа. Заявка отправится через защищённый сервис формы.',
+      formIntro: 'Укажите, куда вам удобнее ответить, и коротко опишите задачу.',
       form: {
         nameLabel: 'Имя',
         namePlaceholder: 'Ваше имя',
         nameRequired: 'Укажите имя.',
         nameTooLong: 'Имя должно быть короче 80 символов.',
         nameTooShort: 'Укажите имя — не короче двух символов.',
-        emailLabel: 'Электронная почта',
-        emailPlaceholder: 'mail@company.ru',
-        emailRequired: 'Укажите электронную почту.',
-        emailTooLong: 'Адрес слишком длинный.',
-        emailInvalid: 'Проверьте адрес электронной почты.',
+        contactLabel: 'Телефон или ник в Telegram / WhatsApp',
+        contactPlaceholder: '+7 999 123-45-67 или @username',
+        contactRequired: 'Оставьте телефон или ник для связи.',
+        contactTooLong: 'Контакт должен быть короче 120 символов.',
+        contactTooShort: 'Укажите телефон или ник — не короче трёх символов.',
+        preferredContactLabel: 'Предпочтительный способ связи',
+        preferredContactOptions: { telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Звонок' },
         messageLabel: 'Сообщение',
         messagePlaceholder: 'Коротко расскажите, что хотите обсудить',
         messageRequired: 'Напишите сообщение.',
         messageTooLong: 'Сообщение должно быть короче 500 символов.',
         messageTooShort: 'Сообщение должно содержать не менее 10 символов.',
-        privacy: 'Имя, почта и сообщение передаются через Web3Forms для ответа. Не указывайте чувствительные данные.',
+        privacy: 'Имя, контакт и сообщение используются только для ответа. Не указывайте чувствительные данные.',
         consentLead: 'Я согласен на обработку персональных данных в соответствии с',
         privacyPolicyLink: 'Политикой конфиденциальности',
         consentHint: 'Без согласия отправить заявку нельзя.',
         consentRequired: 'Чтобы отправить заявку, подтвердите согласие.',
         consentAccepted: 'Согласие на обработку персональных данных: принято',
-        responseNote: 'Опишите задачу в двух словах — изучу нишу и пришлю варианты решения с расчётом сроков и стоимости в течение дня.',
+        responseNote: 'Заявка придёт напрямую в мой рабочий Telegram — отвечу в течение 2 часов.',
+        telegramSetupNote: 'Пока заявка отправляется через форму; после настройки сервера она будет приходить напрямую в мой рабочий Telegram. Отвечу по указанному контакту в течение 2 часов.',
         submit: 'Отправить заявку',
         sending: 'Отправляю заявку…',
-        success: 'Заявка отправлена. Отвечу по указанной почте.',
+        success: 'Заявка отправлена. Отвечу выбранным способом в течение двух часов.',
+        partial: 'Заявка принята одним из каналов доставки, но подтверждение второго не получено. Для срочного ответа напишите напрямую.',
         error: 'Не удалось отправить заявку. Выберите удобный способ связи:',
         errorWhatsapp: 'Написать в WhatsApp',
         errorTelegram: 'Написать в Telegram',
@@ -634,9 +644,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         title: 'Политика обработки персональных данных',
         intro: 'Оператор: Владислав Булов, плательщик налога на профессиональный доход (самозанятый), г. Омск. Эта политика описывает обработку данных, отправленных через форму на сайте.',
         sections: [
-          { title: 'Какие данные и для чего', body: 'Форма собирает имя, адрес электронной почты и текст обращения, чтобы ответить на запрос и обсудить возможный заказ. Не отправляйте через форму паспортные, медицинские, платёжные и другие чувствительные сведения.' },
+          { title: 'Какие данные и для чего', body: 'Форма собирает имя, телефон или ник в мессенджере, предпочтительный способ связи и текст обращения, чтобы ответить на запрос и обсудить возможный заказ. Не отправляйте паспортные, медицинские, платёжные и другие чувствительные сведения.' },
           { title: 'Основание обработки', body: 'Данные из формы обрабатываются после того, как вы поставите отметку согласия и отправите заявку. Вы можете отозвать согласие или запросить доступ, исправление либо удаление данных по адресу tsf@chvladisl.ru или телефону +7 995 515-29-81, если их дальнейшее хранение не требуется по закону.' },
-          { title: 'Сервис формы', body: 'Для доставки заявок используется Web3Forms. Имя, адрес электронной почты и сообщение передаются этому сервису. Срок хранения, расположение серверов и возможная передача данных за пределы России зависят от условий провайдера и должны быть проверены оператором перед использованием формы.' },
+          { title: 'Доставка заявок', body: 'Форма передаёт заявку через Web3Forms и, при включённых серверных настройках уведомлений, дублирует её в Telegram Bot API. Передаются имя, контакт, предпочитаемый способ связи и сообщение. Условия обработки данных этих сервисов следует проверить до включения отправки.' },
           { title: 'Аналитика сайта', body: 'На сайте работает Яндекс.Метрика для статистики посещений. Сервис может обрабатывать сведения о действиях на сайте и технические данные устройства и браузера, включая данные cookie, согласно своим настройкам и документам. Оператору следует отдельно проверить требования к уведомлению и согласию для аналитики.' },
           { title: 'Сроки хранения и защита', body: 'Данные заявки используются только для ответа и обсуждения заказа. Они хранятся у оператора и провайдера формы столько, сколько необходимо для этой цели, с учётом сроков провайдера и требований закона. Оператор принимает разумные меры для защиты данных от неправомерного доступа.' },
           { title: 'Обращения по данным', body: 'По вопросам обработки, для отзыва согласия или запроса на исправление и удаление данных свяжитесь с Владиславом Буловым: tsf@chvladisl.ru, +7 995 515-29-81.' },
@@ -654,7 +664,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
   en: {
     seo: {
       title: 'Websites and CRM for Omsk Businesses — Vladislav Bulov',
-      description: 'Websites and CRM for Omsk businesses in 3–14 days: fixed pricing, payment after launch, source code, and full access handoff.',
+      description: 'Websites and CRM for Omsk businesses in 3–28 days: clear pricing, contract payment terms, source code, and full access handoff.',
       ogDescription: 'Websites and CRM for Omsk businesses with clear scope, mobile-ready pages, and payment only after acceptance.',
     },
     language: { switchLabel: 'RU', linkLabel: 'Switch to Russian' },
@@ -676,15 +686,15 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
-      title: 'A website or CRM for your business in Omsk in 3-14 days -',
-      titleAccentLead: 'pay only',
-      titleAccent: ' after launch',
+      title: 'A website or CRM for your Omsk business in 3–28 days —',
+      titleAccentLead: 'clear payment terms',
+      titleAccent: ' in the contract',
       description: 'I turn calls and traffic from Yandex and 2GIS into inquiries without monthly website-builder fees or expensive CRM subscriptions. You pay once—the code, domain, and customer database are yours.',
       directNote: 'Work directly with the developer, without account managers or unnecessary add-ons.',
       screenshotAlt: 'First-screen screenshot of the Lyumen photo studio website concept in Omsk',
       previewBadge: 'A website concept for a local business',
       trustBadges: [
-        'No upfront payment — pay after acceptance',
+        'Websites up to RUB 25,000 after acceptance; CRM 30/70 by contract',
         'Written agreement and self-employed receipt',
         'Free consultation in Omsk or online',
       ],
@@ -858,7 +868,8 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       title: 'Website and system development packages',
       intro: 'Clear starting prices, with the scope and timeline agreed in advance. Registered as self-employed in Russia; receipt provided.',
       select: 'Discuss this package',
-      guarantee: 'No upfront payment. You pay only after you have seen the finished working website on a test link and accepted the work.',
+      configure: 'Configure in calculator',
+      guarantee: 'Landing pages and company websites up to RUB 25,000 have no upfront payment; B2B/CRM projects use contract payments of 30/70.',
       notes: [
         'Before development, we put the specification, timeline, and price in a contract. We agree on the structure and key flows first; prototype revisions before coding are included.',
         'At handoff, we sign an acceptance act. I provide a self-employed receipt and deliver the project ZIP, GitHub repository, and README guide. Bug fixes are free for 14 days after launch; new features are scoped separately.',
@@ -869,25 +880,25 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           id: 'businessCard',
           kicker: '01 / START',
           title: 'Business card / Landing page',
-          price: 'from 8,000 RUB',
+          price: 'from 9,000 RUB',
           features: ['One page', 'Mobile-responsive layout', 'Basic SEO', 'WhatsApp or Telegram inquiry button'],
-          term: 'Typical timing: 3–4 days',
+          term: 'Typical timing: 3–5 business days',
         },
         {
           id: 'company',
           kicker: '02 / COMPANY',
           title: 'Company website (3–5 pages)',
-          price: 'from 15,000 RUB',
+          price: 'from 16,000 RUB',
           features: ['Home, services, pricing, gallery, and contacts', 'Inquiry form'],
-          term: 'Typical timing: 5–7 days',
+          term: 'Typical timing: 5–7 business days',
         },
         {
           id: 'catalog',
           kicker: '03 / CATALOG',
           title: 'Multi-page website / Catalog',
-          price: 'from 25,000 RUB',
+          price: 'from 24,000 RUB',
           features: ['Up to 10 pages or a product / service catalog', 'Filtering', 'Yandex Metrica', 'Regional SEO'],
-          term: 'Typical timing: 10–14 days',
+          term: 'Typical timing: 9–11 business days',
         },
         {
           id: 'portal',
@@ -895,15 +906,15 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           title: 'Portal / Knowledge base',
           price: 'from 30,000 RUB',
           features: ['Scalable structure', 'Reference guide', 'Search across materials', 'Fast loading'],
-          term: 'Typical timing: 14 days or more',
+          term: 'Typical timing: 14–16 business days',
         },
         {
           id: 'crm',
           kicker: '05 / B2B & CRM SYSTEMS',
           title: 'B2B and CRM systems',
-          price: 'from 35,000 RUB',
-          features: ['User accounts and employee roles', 'Database, calculators, and PDF generation', 'Telegram notifications and map integrations', 'No monthly software subscription (hosting is separate; source files handed over)', 'Pays back in 4–6 months compared with cloud CRM subscriptions for teams of five or more'],
-          term: 'Typical timing: 7–14 days',
+          price: 'from 38,000 RUB',
+          features: ['User accounts and employee roles', 'Database, calculators, and PDF generation', 'Telegram notifications and map integrations', 'No monthly software subscription (hosting is separate; source files handed over)', 'Contract payments: 30% after specification and prototype approval, 70% at handoff'],
+          term: 'Typical timing: 12–14 business days',
         },
       ],
       extrasTitle: 'What else can be added to your website on request',
@@ -946,9 +957,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'Fast mobile loading: 80% of customers in Omsk browse from their phones, and the site won’t slow down even on a weak connection.',
         'Customers can find what they need and contact you; I check the key flows on phones and computers before handoff.',
         'Inquiries go straight to your WhatsApp, Telegram, or Max; I reply the same day.',
-        'No upfront payment. You pay only after you have seen the finished working website on a test link and accepted the work.',
+        'Landing pages and company websites up to RUB 25,000 have no upfront payment; B2B/CRM projects use 30% after specification and prototype approval, then 70% at handoff under contract.',
         'Full ownership: the website, domain, and hosting are registered in your name. You are not tied to me or an expensive website builder.',
-        'Help updating prices and photos: I’ll show you how, or make these changes for free during the first month after launch.',
+        'For projects with regular content updates, a visual panel can let you edit prices and photos without code; technical maintenance is available separately.',
         'Written agreement, receipt, acceptance act, and 14 days of free bug-fix support after launch.',
       ],
     },
@@ -960,9 +971,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         { title: 'Discuss the task and agree on terms', text: 'We sign an agreement and fix the scope, timeline, and price.' },
         { title: 'Build the website and share a test link', text: 'I build the site and show you a working version through a test link.' },
         { title: 'Revise based on your feedback', text: 'I make the agreed changes based on your comments.' },
-        { title: 'Accept, pay, and receive the site', text: 'There is no upfront payment. After you accept the finished site, I issue a self-employed receipt, move the site to your domain, and hand over all source files.' },
+        { title: 'Accept, pay, and receive the site', text: 'Websites up to RUB 25,000 are paid after acceptance; B2B/CRM uses 30% after specification and prototype approval, then 70% at handoff under contract. I hand over the source files and access.' },
       ],
-      caption: 'No upfront payment: you pay only after checking the finished website and accepting the result.',
+      caption: 'Payment terms depend on the project: websites up to RUB 25,000 are paid after acceptance; B2B/CRM uses contract payments of 30/70.',
     },
     about: {
       kicker: '07 — ABOUT',
@@ -991,33 +1002,37 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       telegramUnavailable: 'Telegram link has not been added yet',
       formKicker: '09 / PROJECT REQUEST',
       formTitle: 'Prefer to leave a request?',
-      formIntro: 'Describe your project and leave a way to reach you. The request is sent through a secure form service.',
+      formIntro: 'Choose how you would like me to reply and briefly describe your project.',
       form: {
         nameLabel: 'Name',
         namePlaceholder: 'Your name',
         nameRequired: 'Please enter your name.',
         nameTooLong: 'Name must be fewer than 80 characters.',
         nameTooShort: 'Please enter a name with at least two characters.',
-        emailLabel: 'Email address',
-        emailPlaceholder: 'mail@company.com',
-        emailRequired: 'Please enter your email address.',
-        emailTooLong: 'Email address is too long.',
-        emailInvalid: 'Please check the email address.',
+        contactLabel: 'Phone or Telegram / WhatsApp handle',
+        contactPlaceholder: '+7 999 123-45-67 or @username',
+        contactRequired: 'Please leave a phone number or handle.',
+        contactTooLong: 'Contact must be fewer than 120 characters.',
+        contactTooShort: 'Enter a phone number or handle with at least three characters.',
+        preferredContactLabel: 'Preferred contact method',
+        preferredContactOptions: { telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Phone call' },
         messageLabel: 'Project details',
         messagePlaceholder: 'Briefly describe what you would like to discuss',
         messageRequired: 'Please enter a message.',
         messageTooLong: 'Message must be fewer than 500 characters.',
         messageTooShort: 'Message must contain at least 10 characters.',
-        privacy: 'Your name, email, and message are sent through Web3Forms so I can reply. Do not include sensitive information.',
+        privacy: 'Your name, contact details, and message are used only to reply. Do not include sensitive information.',
         consentLead: 'I consent to the processing of my personal data in accordance with the',
         privacyPolicyLink: 'Privacy Policy',
         consentHint: 'You must give consent before sending the request.',
         consentRequired: 'Please confirm consent to send your request.',
         consentAccepted: 'Personal data processing consent: accepted',
-        responseNote: 'Describe your project in a few words. I’ll review your industry and send possible solutions with estimated timing and cost within one day.',
+        responseNote: 'Your request will go directly to my work Telegram. I’ll reply within two hours.',
+        telegramSetupNote: 'For now, requests go through the form; direct work-Telegram notifications will start after server setup. I will reply using your contact method within two hours.',
         submit: 'Send request',
         sending: 'Sending request…',
-        success: 'Your request was sent. I’ll reply to the email you provided.',
+        success: 'Your request was sent. I’ll reply using your preferred method within two hours.',
+        partial: 'Your request reached one delivery channel, but the second channel did not confirm it. For a quick reply, contact me directly.',
         error: 'The request could not be sent. Choose a direct way to contact me:',
         errorWhatsapp: 'Message on WhatsApp',
         errorTelegram: 'Message on Telegram',
@@ -1027,9 +1042,9 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         title: 'Personal Data Processing Policy',
         intro: 'Operator: Vladislav Bulov, self-employed taxpayer, Omsk, Russia. This policy describes how data submitted through the website form is handled.',
         sections: [
-          { title: 'Data collected and purpose', body: 'The form collects your name, email address, and message so the operator can reply and discuss a potential project. Do not submit passport, medical, payment, or other sensitive information.' },
+          { title: 'Data collected and purpose', body: 'The form collects your name, phone number or messenger handle, preferred contact method, and message so the operator can reply and discuss a potential project. Do not submit passport, medical, payment, or other sensitive information.' },
           { title: 'Legal basis', body: 'Form data is processed after you check the consent box and submit the request. You may withdraw consent or request access, correction, or deletion by emailing tsf@chvladisl.ru or calling +7 995 515-29-81, unless the law requires continued storage.' },
-          { title: 'Form provider', body: 'Web3Forms delivers form submissions. Your name, email address, and message are sent to this service. Its retention period, server locations, and any transfers outside Russia depend on the provider’s terms and must be checked by the operator before using the form.' },
+          { title: 'Request delivery', body: 'The form sends requests through Web3Forms and, when server-side notification settings are enabled, duplicates them to the Telegram Bot API. The name, contact details, preferred method, and message are shared for delivery. The operator should review each service’s processing terms before enabling notifications.' },
           { title: 'Website analytics', body: 'The site uses Yandex Metrica for visit statistics. Depending on its settings and documentation, it may process site activity and technical device or browser data, including cookie data. The operator should separately verify applicable notice and consent requirements for analytics.' },
           { title: 'Retention and protection', body: 'Request data is used only to reply and discuss a project. The operator and form provider retain it only as long as needed for that purpose, subject to the provider’s retention terms and legal requirements. The operator takes reasonable steps to protect the data from unauthorized access.' },
           { title: 'Contact about your data', body: 'For questions, consent withdrawal, or requests to correct or delete data, contact Vladislav Bulov at tsf@chvladisl.ru or +7 995 515-29-81.' },

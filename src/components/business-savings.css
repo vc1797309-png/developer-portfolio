@@ -1,0 +1,36 @@
+.business-savings { border: 1px solid var(--pe-line); border-radius: 10px; background: var(--pe-paper); overflow: hidden; }
+.bs-header { padding: clamp(19px, 3vw, 28px); border-bottom: 1px solid var(--pe-line); }
+.bs-title { margin: 0; font-size: clamp(21px, 3vw, 28px); line-height: 1.2; letter-spacing: -.035em; }
+.bs-intro { max-width: 740px; margin: 9px 0 0; color: var(--pe-body); font-size: 14px; line-height: 1.6; }
+.bs-assumptions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; color: var(--pe-muted); font-size: 12px; }
+.bs-assumptions span { display: inline-flex; align-items: baseline; gap: 5px; }
+.bs-assumptions strong { color: var(--pe-ink); font-variant-numeric: tabular-nums; }
+.bs-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: clamp(14px, 2.5vw, 24px); }
+.bs-card { min-width: 0; overflow: hidden; border: 1px solid var(--pe-line); border-radius: 8px; background: #fff; }
+.bs-card-header { padding: 16px 16px 13px; border-bottom: 1px solid var(--pe-line); background: #f7f9fb; }
+.bs-card-kicker { margin: 0 0 5px; color: var(--pe-muted); font: 10px/1.4 var(--app-font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; }
+.bs-team { margin: 0; color: var(--pe-ink); font-size: 18px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; }
+.bs-metrics { margin: 0; padding: 4px 16px 12px; }
+.bs-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 9px; padding: 12px 0; border-bottom: 1px solid #edf0f4; }
+.bs-metric:last-child { border-bottom: 0; }
+.bs-metric dt { color: var(--pe-body); font-size: 12px; line-height: 1.45; }
+.bs-metric dd { margin: 0; color: var(--pe-ink); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bs-metric.bs-difference { align-items: start; }
+.bs-metric.bs-difference dt, .bs-metric.bs-difference dd { font-weight: 700; color: #334155; }
+.bs-footnote { margin: 0; padding: 16px clamp(19px, 3vw, 28px) 20px; border-top: 1px solid var(--pe-line); color: var(--pe-body); font-size: 12px; line-height: 1.6; }
+.bs-footnote strong { color: var(--pe-ink); }
+@media(max-width: 820px) { .bs-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 560px) { .bs-card-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; } .bs-card-header { padding: 14px 14px 11px; } .bs-metrics { padding-inline: 14px; } .bs-metric { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; } .bs-metric dt { font-size: 12px; } .bs-metric dd { font-size: 12px; } }
+
+.portfolio[data-theme="dark"] .business-savings {
+  --pe-ink: #e5edf7;
+  --pe-body: #b9c6d7;
+  --pe-muted: #91a2b9;
+  --pe-line: #34465f;
+  --pe-paper: #101a2a;
+}
+.portfolio[data-theme="dark"] .bs-card { background: #172438; }
+.portfolio[data-theme="dark"] .bs-card-header { border-color: #34465f; background: #132035; }
+.portfolio[data-theme="dark"] .bs-metric { border-color: #2c3e56; }
+.portfolio[data-theme="dark"] .bs-metric.bs-difference dt,
+.portfolio[data-theme="dark"] .bs-metric.bs-difference dd { color: #dce7f4; }

@@ -7,6 +7,16 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 SetEnvIf Request_URI "^/(en/)?calculators/" CALCULATOR_IFRAME
 
+<Files "config.php">
+  Require all denied
+</Files>
+
+<FilesMatch "^(contact|contact-status)\.php$">
+  <IfModule mod_headers.c>
+    Header always set Cache-Control "no-store, max-age=0"
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN" env=!CALCULATOR_IFRAME

@@ -27,9 +27,12 @@ import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm, { WEB3FORMS_ACCESS_KEY } from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
+import ProjectCostEstimator from './components/project-cost-estimator';
+import BusinessSavings from './components/business-savings';
 import { CalculatorAppShell, CalculatorRouteFallback } from './components/calculators/CalculatorAppShell';
 import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
 import { getCalculatorSeo } from './lib/calculator-seo';
+import { PROJECT_ESTIMATE_SELECT_EVENT, type ProjectType } from './lib/project-cost-estimate';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
 import {
   Dialog,
@@ -76,6 +79,13 @@ const deliveryDemoUrl = 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/';
 
 const contactPhone = '+7 995 515 2981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
+const pricingEstimatorProjects: Record<'businessCard' | 'company' | 'catalog' | 'portal' | 'crm', ProjectType> = {
+  businessCard: 'landing',
+  company: 'company',
+  catalog: 'catalog',
+  portal: 'portal',
+  crm: 'crm',
+};
 
 function TelegramAction({
   label,
@@ -434,7 +444,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   const [conceptIndex, setConceptIndex] = useState(0);
   const [conceptsPerView, setConceptsPerView] = useState(3);
   const [showAllConcepts, setShowAllConcepts] = useState(false);
-  const [activeAnchor, setActiveAnchor] = useState('business-concepts');
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
   const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
@@ -494,14 +503,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
       catalogs: 'Catalogs & online booking',
       websites: 'Websites & landing pages',
     };
-  const quickLinks = [
-    { id: 'business-concepts', label: language === 'ru' ? 'Примеры' : 'Examples' },
-    { id: 'process', label: language === 'ru' ? 'Процесс' : 'Process' },
-    { id: 'pricing', label: language === 'ru' ? 'Цены' : 'Prices' },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'contact', label: language === 'ru' ? 'Контакты' : 'Contact' },
-  ];
-
   const scrollToConcept = (index: number) => {
     const track = conceptTrackRef.current;
     const cards = track?.querySelectorAll<HTMLElement>('.business-concept-card');
@@ -523,6 +524,11 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     if (!target) return;
     track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
     setProjectIndex(targetIndex);
+  };
+
+  const selectEstimatorProject = (project: ProjectType) => {
+    window.dispatchEvent(new CustomEvent(PROJECT_ESTIMATE_SELECT_EVENT, { detail: { project } }));
+    document.getElementById('cost-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleHeroPreviewTabKeyDown = (
@@ -603,30 +609,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   }, [showAllConcepts, conceptsPerView]);
 
   useEffect(() => {
-    const sections = quickLinks
-      .map(({ id }) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-    let updateScheduled = false;
-    const updateActiveAnchor = () => {
-      if (updateScheduled) return;
-      updateScheduled = true;
-      window.requestAnimationFrame(() => {
-        updateScheduled = false;
-        const markerY = Math.min(window.innerHeight * 0.35, 240);
-        const activeSection = [...sections].reverse().find((section) => section.getBoundingClientRect().top <= markerY);
-        if (activeSection) setActiveAnchor(activeSection.id);
-      });
-    };
-    updateActiveAnchor();
-    window.addEventListener('scroll', updateActiveAnchor, { passive: true });
-    window.addEventListener('resize', updateActiveAnchor);
-    return () => {
-      window.removeEventListener('scroll', updateActiveAnchor);
-      window.removeEventListener('resize', updateActiveAnchor);
-    };
-  }, [language]);
-
-  useEffect(() => {
     const updateCta = () => {
       const contact = document.getElementById('contact');
       const contactBounds = contact?.getBoundingClientRect();
@@ -701,7 +683,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
             <a href="#benefits" onClick={closeMenu}>{t.nav.benefits}</a>
             <a href="#about" onClick={closeMenu}>{t.nav.about}</a>
-            <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} onClick={closeMenu}>{t.nav.calculators}</a>
+            <a href="#cost-estimator" onClick={closeMenu}>{t.nav.calculators}</a>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.contact} <ArrowUpRight size={14} /></a>
           </div>
           <div className="header-actions">
@@ -752,8 +734,8 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
               <h1>
-                {t.hero.title.split(/(3-14)/g).map((part, index) =>
-                  part === '3-14'
+                {t.hero.title.split(/(3–28)/g).map((part, index) =>
+                  part === '3–28'
                     ? <span className="hero-duration-range" key={index}>{part}</span>
                     : part
                 )}{' '}
@@ -865,16 +847,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           </div>
         </section>
 
-        <nav className="quick-anchor-nav" aria-label={language === 'ru' ? 'Навигация по разделам' : 'Section navigation'}>
-          <div className="container quick-anchor-inner">
-            {quickLinks.map(({ id, label }) => (
-              <a key={id} className={activeAnchor === id ? 'is-active' : ''} href={`#${id}`} aria-current={activeAnchor === id ? 'location' : undefined} onClick={() => setActiveAnchor(id)} data-testid={`link-quick-anchor-${id}`}>
-                {label}
-              </a>
-            ))}
-          </div>
-        </nav>
-
         <section className="section business-concepts" id="business-concepts" aria-labelledby="business-concepts-heading" data-testid="section-business-concepts">
           <div className="container">
             <div className="section-head reveal">
@@ -956,6 +928,9 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
         </section>
 
         <B2BConcepts language={language} />
+        <div className="container">
+          <BusinessSavings language={language} />
+        </div>
 
         <section className="section process" id="process">
           <div className="container">
@@ -978,6 +953,13 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               );})}
             </div>
             <div className="process-caption"><Workflow size={16} /><span>{t.process.caption}</span></div>
+          </div>
+        </section>
+
+        <section className="section estimator-section" id="cost-estimator" aria-labelledby="estimator-heading">
+          <div className="container">
+            <p className="section-kicker">{language === 'ru' ? '03.5 — КАЛЬКУЛЯТОР СТОИМОСТИ' : '03.5 — PROJECT COST CALCULATOR'}</p>
+            <ProjectCostEstimator language={language} />
           </div>
         </section>
 
@@ -1011,6 +993,14 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                   >
                     {t.pricing.select}
                   </a>
+                  <button
+                    className="button button-secondary price-select price-estimator-select"
+                    type="button"
+                    onClick={() => selectEstimatorProject(pricingEstimatorProjects[plan.id])}
+                    data-testid={`button-price-estimate-${plan.id}`}
+                  >
+                    {t.pricing.configure}
+                  </button>
                 </article>
               ))}
             </div>

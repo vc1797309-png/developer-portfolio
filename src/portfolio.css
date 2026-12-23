@@ -739,6 +739,7 @@
 .price-features strong { color: var(--text); font-weight: 650; }
 .price-term { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--soft-line); color: var(--label); font: 12px/1.4 var(--mono); }
 .price-select { width: 100%; margin-top: 10px; }
+.price-estimator-select { margin-top: 7px; }
 .pricing-options { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .pricing-options h3 { margin: 0 0 14px; color: var(--text); font-size: 19px; font-weight: 650; line-height: 1.35; }
 .pricing-options-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; margin: 0; padding: 0; }
@@ -968,12 +969,6 @@
 
 /* Task 178: compact jump links and a native scroll-snap concept carousel. */
 .section[id] { scroll-margin-top: 88px; }
-.quick-anchor-nav { position: relative; z-index: 2; border-block: 1px solid var(--line); background: var(--surface); }
-.quick-anchor-inner { display: flex; min-height: 54px; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 36px); overflow-x: auto; scrollbar-width: none; }
-.quick-anchor-inner::-webkit-scrollbar { display: none; }
-.quick-anchor-inner a { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; border-bottom: 2px solid transparent; color: var(--label); font-size: 13px; font-weight: 600; text-decoration: none; transition: color .18s ease, border-color .18s ease; }
-.quick-anchor-inner a:hover,
-.quick-anchor-inner a.is-active { border-color: var(--blue); color: var(--text); }
 .concept-carousel-controls { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin: 0 0 14px; }
 .concept-arrow { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--surface); cursor: pointer; }
 .concept-arrow:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
@@ -1002,8 +997,6 @@
 @media (max-width: 680px) {
   .section { padding-block: 48px; }
   .section[id] { scroll-margin-top: 76px; }
-  .quick-anchor-inner { min-height: 50px; justify-content: flex-start; gap: 22px; }
-  .quick-anchor-inner a { font-size: 13px; }
   .concept-carousel-controls { justify-content: space-between; gap: 7px; margin-bottom: 12px; }
   .concept-arrow { width: 44px; height: 44px; }
   .concept-show-all { flex: 1; }
@@ -1119,10 +1112,10 @@
 .contact-field { display: grid; gap: 7px !important; }
 .contact-message-field { grid-column: 1 / -1; }
 .contact-field label { color: #475569; font-size: 13px; }
-.contact-field input, .contact-field textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 5px; padding: 11px 12px; color: #0f172a; background: #fff; font-size: 14px; }
+.contact-field input, .contact-field textarea, .contact-field select { width: 100%; min-width: 0; border: 1px solid #cbd5e1; border-radius: 5px; padding: 11px 12px; color: #0f172a; background: #fff; font-size: 14px; }
 .contact-field textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
 .contact-field input::placeholder, .contact-field textarea::placeholder { color: #738196; }
-.contact-field input:focus-visible, .contact-field textarea:focus-visible { border-color: #2563eb; outline: 2px solid rgb(37 99 235 / 22%); outline-offset: 1px; }
+.contact-field input:focus-visible, .contact-field textarea:focus-visible, .contact-field select:focus-visible { border-color: #2563eb; outline: 2px solid rgb(37 99 235 / 22%); outline-offset: 1px; }
 .contact-field [aria-invalid="true"] { border-color: #b42318; }
 .contact-field [data-slot="form-message"], .contact-field p[role="alert"] { margin: 0; color: #a12620; font-size: 12px; line-height: 1.5; }
 .contact-field p:not([role="alert"]) { margin: 0; color: var(--label); font-size: 12px; line-height: 1.5; }
@@ -1133,6 +1126,9 @@
 .contact-form-status.is-success { color: #176b3a; }
 .contact-form-status.is-error { color: #a12620; }
 .contact-submit:disabled { border-color: #e2e8f0; color: #475569; background: #e2e8f0; box-shadow: none; cursor: not-allowed; opacity: 1; transform: none; }
+.estimator-section > .container { display: grid; gap: 12px; }
+.estimator-section .section-kicker { margin: 0; }
+#cost-estimator { scroll-margin-top: 88px; }
 .contact-consent { display: grid; grid-column: 1 / -1; gap: 7px; }
 .contact-consent-row { display: flex; align-items: flex-start; gap: 10px; }
 .contact-consent-row input { width: 18px; height: 18px; flex: 0 0 18px; margin: 3px 0 0; accent-color: var(--blue); cursor: pointer; }
@@ -1567,7 +1563,8 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
 .portfolio[data-theme="dark"] .contact-form-toggle:hover { border-color: #6b829f; background: #1a2940; }
 .portfolio[data-theme="dark"] .contact-field label { color: #c2cede; }
 .portfolio[data-theme="dark"] .contact-field input,
-.portfolio[data-theme="dark"] .contact-field textarea {
+.portfolio[data-theme="dark"] .contact-field textarea,
+.portfolio[data-theme="dark"] .contact-field select {
   border-color: #3a4d66;
   color: #e5edf7;
   background: #0e1928;
@@ -1739,6 +1736,12 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
 .dashboard-metrics small { display: block; overflow: hidden; color: #8192a8; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-metrics b { display: block; margin-top: 2px; color: #e1e9f2; font: 13px var(--mono); }
 .dashboard-metrics i { position: absolute; right: 7px; bottom: 5px; height: 2px; border-radius: 2px; background: #45d6b0; opacity: .72; }
+.b2b-dashboard-omsk-spectech .dashboard-toolbar > div { gap: 5px; }
+.b2b-dashboard-omsk-spectech .dashboard-toolbar small { line-height: 1.5; }
+.b2b-dashboard-omsk-spectech .dashboard-metrics { gap: 7px; margin-top: 11px; }
+.b2b-dashboard-omsk-spectech .dashboard-metrics > div { min-height: 46px; padding: 7px; }
+.b2b-dashboard-omsk-spectech .dashboard-metrics small { font-size: 6.5px; line-height: 1.35; }
+.b2b-dashboard-omsk-spectech .dashboard-metrics b { margin-top: 4px; }
 .dashboard-content { margin-top: 8px; overflow: hidden; border: 1px solid #29394e; border-radius: 4px; }
 .dashboard-content-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px 7px; color: #cbd6e2; font-size: 8px; }
 .dashboard-content-head span { display: inline-flex; align-items: center; gap: 2px; color: #8192a8; font-size: 7px; }

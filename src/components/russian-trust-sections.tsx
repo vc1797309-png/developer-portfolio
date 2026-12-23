@@ -12,8 +12,8 @@ const guarantees = [
     text: 'Безопасная сделка по договору: оплата на счёт или по СБП с выдачей официального чека самозанятого для бухгалтерии.',
   },
   {
-    title: 'Без предоплаты',
-    text: 'Сначала показываю готовый сайт на тестовой ссылке; оплата — после приёмки.',
+    title: 'Оплата по договору',
+    text: 'Для сайтов до 25 000 ₽ — после приёмки; для B2B/CRM — 30% после утверждения ТЗ и прототипа, 70% после сдачи.',
   },
   {
     title: '14 дней поддержки',
@@ -32,7 +32,7 @@ const russianQuestions = [
   },
   {
     question: 'Сколько времени занимает разработка?',
-    answer: 'Сайт-визитка или лендинг — 3–4 дня, сайт компании — 5–7, многостраничный сайт или каталог — 10–14, портал — от 14 дней. Срок фиксируется в договоре.',
+    answer: 'Лендинг — 3–5 рабочих дней, сайт компании — 5–7, каталог — 9–11, портал — 14–16, B2B/CRM — 12–14 рабочих дней. Итоговый срок с выбранными модулями фиксируется в договоре.',
   },
   {
     question: 'У меня нет фото и текстов. Это проблема?',
@@ -48,7 +48,7 @@ const russianQuestions = [
   },
   {
     question: 'Смогу ли я дорабатывать сайт без вас?',
-    answer: 'Да. В течение первого месяца я бесплатно помогу поменять цены, фото или контакты. Сайт написан на современном стандарте, поэтому при необходимости его сможет доработать любой специалист. Я передам все доступы и инструкцию.',
+    answer: 'Если в проект входит визуальная панель, цены и фото можно менять без кода. В течение первого месяца я бесплатно помогу с первыми обновлениями; далее техническое сопровождение подключается отдельно. Все доступы и инструкцию передаю.',
   },
   {
     question: 'Что входит в 14 дней поддержки?',
@@ -83,7 +83,7 @@ const englishQuestions = [
   },
   {
     question: 'How long does development take?',
-    answer: 'A business-card site or landing page takes 3–4 days, a company website 5–7 days, a multi-page website or catalog 10–14 days, and a portal 14 days or more. The timeline is written into the agreement.',
+    answer: 'A landing page takes 3–5 business days, a company website 5–7, a catalog 9–11, a portal 14–16, and a B2B/CRM system 12–14 business days. The final timeline, including selected modules, is written into the agreement.',
   },
   {
     question: 'I don’t have photos or copy. Is that a problem?',
@@ -99,7 +99,7 @@ const englishQuestions = [
   },
   {
     question: 'Can I update the website without you?',
-    answer: 'Yes. During the first month, I’ll help update prices, photos, or contact details for free. The website follows modern development standards, so another professional can maintain it too. I’ll hand over all access and instructions.',
+    answer: 'If the project includes a visual admin panel, you can update prices and photos without code. I’ll help with the first updates during the initial month; ongoing technical maintenance is available separately. I hand over all access and instructions.',
   },
   {
     question: 'What does the 14-day support period include?',
@@ -185,7 +185,7 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
                     ))}
                   </div>
                   <p className="trust-note">
-                     Портфолио — 5 опубликованных справочников, 6 B2B-систем, 5 из них с живым демо, и 8 дизайн-концепций. Готов рассказать о каждом проекте и обсудить адаптацию системы под вашу задачу.
+                     Портфолио — 5 опубликованных справочников, 6 B2B-систем, 5 из них с живым демо, и 9 дизайн-концепций. Готов рассказать о каждом проекте и обсудить адаптацию системы под вашу задачу.
                   </p>
                 </div>
               </div>

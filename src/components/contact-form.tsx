@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUpRight } from 'lucide-react';
 import {
@@ -25,7 +25,8 @@ const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 type ContactValues = {
   name: string;
-  email: string;
+  contact: string;
+  preferredMethod: 'telegram' | 'whatsapp' | 'call';
   message: string;
   botcheck: string;
   privacyConsent: boolean;
@@ -35,13 +36,36 @@ export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
   const policyCopy = portfolioCopy[language].contact.privacyPolicy;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
-  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'partial' | 'error'>('idle');
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
+  const [telegramReady, setTelegramReady] = useState(false);
   const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
-    defaultValues: { name: '', email: '', message: '', botcheck: '', privacyConsent: false },
+    defaultValues: { name: '', contact: '', preferredMethod: 'telegram', message: '', botcheck: '', privacyConsent: false },
   });
   const privacyConsent = form.watch('privacyConsent');
+
+  useEffect(() => {
+    let mounted = true;
+    const statusUrl = new URL(`${import.meta.env.BASE_URL}api/contact-status.php`, document.baseURI);
+    fetch(statusUrl)
+      .then((response) => response.ok ? response.json() as Promise<{ telegramConfigured?: boolean }> : null)
+      .then((result) => {
+        if (mounted) setTelegramReady(result?.telegramConfigured === true);
+      })
+      .catch(() => {
+        if (mounted) setTelegramReady(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const openPrivacyPolicy = () => setPrivacyPolicyOpen(true);
+    window.addEventListener('portfolio:open-privacy-policy', openPrivacyPolicy);
+    return () => window.removeEventListener('portfolio:open-privacy-policy', openPrivacyPolicy);
+  }, []);
 
   const submitRequest = async (values: ContactValues) => {
     if (!values.privacyConsent || values.botcheck.trim() || submissionLock.current) return;
@@ -54,33 +78,60 @@ export default function ContactForm({ language }: { language: Language }) {
         throw new Error('Web3Forms access key is missing.');
       }
 
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY.trim(),
-          subject: language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry',
-          name: values.name.trim(),
-          email: values.email.trim(),
-          message: values.message.trim(),
-          botcheck: values.botcheck,
-          privacy_consent: copy.consentAccepted,
-          privacy_consent_text: `${copy.consentLead} ${copy.privacyPolicyLink}.`,
-        }),
-      });
+      const messageWithContact = [
+        values.message.trim(),
+        '',
+        `${copy.contactLabel}: ${values.contact.trim()}`,
+        `${copy.preferredContactLabel}: ${copy.preferredContactOptions[values.preferredMethod]}`,
+      ].join('\n');
+      const emailAddress = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact.trim())
+        ? values.contact.trim()
+        : undefined;
+      const telegramApiUrl = new URL(`${import.meta.env.BASE_URL}api/contact.php`, document.baseURI);
+      const [web3FormsDelivery, telegramDelivery] = await Promise.allSettled([
+        (async () => {
+          const response = await fetch(WEB3FORMS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY.trim(),
+              subject: language === 'ru' ? 'Заявка с сайта-портфолио' : 'Portfolio website inquiry',
+              name: values.name.trim(),
+              ...(emailAddress ? { email: emailAddress } : {}),
+              message: messageWithContact,
+              botcheck: values.botcheck,
+              privacy_consent: copy.consentAccepted,
+              privacy_consent_text: `${copy.consentLead} ${copy.privacyPolicyLink}.`,
+            }),
+          });
+          if (!response.ok) throw new Error('Form delivery failed.');
+          const result = (await response.json()) as { success?: boolean };
+          if (!result.success) throw new Error('Form delivery was not confirmed.');
+        })(),
+        (async () => {
+          const response = await fetch(telegramApiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              name: values.name.trim(),
+              contact: values.contact.trim(),
+              preferredMethod: values.preferredMethod,
+              message: values.message.trim(),
+              botcheck: values.botcheck,
+              privacyConsent: values.privacyConsent,
+            }),
+          });
+          if (!response.ok) throw new Error('Telegram delivery failed.');
+          const result = (await response.json()) as { success?: boolean };
+          if (!result.success) throw new Error('Telegram delivery was not confirmed.');
+        })(),
+      ]);
 
-      if (!response.ok) {
-        throw new Error(`Web3Forms returned ${response.status}.`);
-      }
-
-      const result = (await response.json()) as { success?: boolean };
-      if (!result.success) throw new Error('Web3Forms did not confirm the request.');
-
+      const deliveredCount = [web3FormsDelivery, telegramDelivery]
+        .filter((delivery) => delivery.status === 'fulfilled').length;
+      if (deliveredCount === 0) throw new Error('No delivery channel confirmed the request.');
       form.reset();
-      setSubmissionState('success');
+      setSubmissionState(deliveredCount === 2 ? 'success' : 'partial');
     } catch {
       setSubmissionState('error');
     } finally {
@@ -138,30 +189,56 @@ export default function ContactForm({ language }: { language: Language }) {
         />
         <FormField
           control={form.control}
-          name="email"
+          name="contact"
           rules={{
-            required: copy.emailRequired,
-            maxLength: { value: 254, message: copy.emailTooLong },
-            validate: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || copy.emailInvalid,
+            required: copy.contactRequired,
+            maxLength: { value: 120, message: copy.contactTooLong },
+            validate: (value) => value.trim().length >= 3 || copy.contactTooShort,
           }}
           render={({ field }) => (
             <FormItem className="contact-field">
-              <FormLabel>{copy.emailLabel}</FormLabel>
+              <FormLabel>{copy.contactLabel}</FormLabel>
               <FormControl>
                 <input
                   {...field}
                   className="ym-hide-content ym-disable-keys"
                   required
-                  type="email"
-                  maxLength={254}
-                  autoComplete="email"
-                  placeholder={copy.emailPlaceholder}
-                  data-testid="input-contact-email"
+                  type="text"
+                  maxLength={120}
+                  autoComplete="tel"
+                  placeholder={copy.contactPlaceholder}
+                  data-testid="input-contact-method"
                   onChange={(event) => {
                     field.onChange(event);
                     setSubmissionState('idle');
                   }}
                 />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="preferredMethod"
+          rules={{ required: true }}
+          render={({ field }) => (
+            <FormItem className="contact-field">
+              <FormLabel>{copy.preferredContactLabel}</FormLabel>
+              <FormControl>
+                <select
+                  {...field}
+                  className="ym-hide-content ym-disable-keys"
+                  data-testid="select-preferred-contact"
+                  onChange={(event) => {
+                    field.onChange(event);
+                    setSubmissionState('idle');
+                  }}
+                >
+                  <option value="telegram">{copy.preferredContactOptions.telegram}</option>
+                  <option value="whatsapp">{copy.preferredContactOptions.whatsapp}</option>
+                  <option value="call">{copy.preferredContactOptions.call}</option>
+                </select>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -241,7 +318,9 @@ export default function ContactForm({ language }: { language: Language }) {
             </FormItem>
           )}
         />
-        <p className="contact-form-response-note">{copy.responseNote}</p>
+        <p className="contact-form-response-note" data-testid="text-contact-response-note">
+          {telegramReady ? copy.responseNote : copy.telegramSetupNote}
+        </p>
         <button
           type="submit"
           className="button button-primary contact-submit"
@@ -254,6 +333,11 @@ export default function ContactForm({ language }: { language: Language }) {
         {submissionState === 'success' && (
           <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
             {copy.success}
+          </p>
+        )}
+        {submissionState === 'partial' && (
+          <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
+            {copy.partial}
           </p>
         )}
         {submissionState === 'error' && (
