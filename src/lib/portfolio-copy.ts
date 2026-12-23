@@ -245,7 +245,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Владислав Булов · Создание сайтов в Омске',
-      title: 'Сайт или CRM для бизнеса в Омске за 3–14 дней —',
+      title: 'Сайт или CRM для бизнеса в Омске за 3-14 дней -',
       titleAccentLead: 'с оплатой только',
       titleAccent: ' после запуска',
       description: 'Превращаю звонки и трафик из Яндекса и 2ГИС в заявки без абонентской платы за конструктор и дорогие CRM. Вы платите один раз — код, домен и база клиентов навсегда ваши.',
@@ -454,7 +454,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'siberian-master-55': {
           title: 'Ремонт квартир «Сибирский Мастер 55»',
           description: 'Калькулятор сметы по новостройкам и вторичке Омска, примеры работ, поэтапная оплата и заявка в WhatsApp/Telegram.',
-          imageAlt: 'Концепт сайта ремонта квартир в Омске: калькулятор сметы, примеры работ и терракотовые акценты',
+          imageAlt: 'Скриншот опубликованного сайта «Сибирский Мастер 55» с калькулятором сметы и примерами ремонта',
         },
       },
     },
@@ -673,7 +673,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
     },
     hero: {
       eyebrow: 'Vladislav Bulov · Website design and development in Omsk',
-      title: 'A website or CRM for your business in Omsk in 3–14 days —',
+      title: 'A website or CRM for your business in Omsk in 3-14 days -',
       titleAccentLead: 'pay only',
       titleAccent: ' after launch',
       description: 'I turn calls and traffic from Yandex and 2GIS into inquiries without monthly website-builder fees or expensive CRM subscriptions. You pay once—the code, domain, and customer database are yours.',
@@ -846,7 +846,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         'siberian-master-55': {
           title: 'Apartment Renovation “Siberian Master 55”',
           description: 'Estimate calculator for new-build and resale apartments in Omsk, project examples, staged payments, and WhatsApp or Telegram inquiries.',
-          imageAlt: 'Omsk apartment renovation website concept with an estimate calculator, work samples, and terracotta accents',
+          imageAlt: 'Screenshot of the live Siberian Master 55 renovation website with an estimate calculator and project examples',
         },
       },
     },

@@ -119,7 +119,7 @@ const systems: System[] = [
     previewLabelEn: 'Configurator & production',
     metrics: ['Заказы', 'В цехе', 'Материалы'],
     rows: ['Кухня · ЛДСП дуб', 'Раскрой · Карта 08', 'Фурнитура · Резерв'],
-    screenshot: 'assets/b2b-demo-irtyshmebel-pro.svg',
+    screenshot: 'assets/b2b-demo-irtyshmebel-live.webp',
     orderMessageRu: 'Здравствуйте, Владислав! Посмотрел демо «ИртышМебель Про» — хочу обсудить разработку похожего сайта или CRM под моё производство/бизнес в Омске.',
     orderMessageEn: 'Hello, Vladislav! I viewed the IrtyshMebel Pro demo and would like to discuss a similar website or CRM for my manufacturing business in Omsk.',
   },

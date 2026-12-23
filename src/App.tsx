@@ -242,7 +242,8 @@ const businessConcepts: BusinessConcept[] = [
   },
   {
     id: 'siberian-master-55',
-    image: `${import.meta.env.BASE_URL}concept-siberian-master-55.svg`,
+    image: `${import.meta.env.BASE_URL}concept-siberian-master-55.webp`,
+    url: 'https://siberian-master-55-euv5muuvnq-ey.a.run.app/',
     contactMessage: {
       ru: 'Здравствуйте! Хочу обсудить сайт для ремонта квартир в Омске, как концепт «Сибирский Мастер 55».',
       en: 'Hello! I’d like to discuss a website for apartment renovations in Omsk, based on the Siberian Master 55 concept.',
@@ -744,8 +745,8 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
               <h1>
-                {t.hero.title.split(/(3–14)/g).map((part, index) =>
-                  part === '3–14'
+                {t.hero.title.split(/(3-14)/g).map((part, index) =>
+                  part === '3-14'
                     ? <span className="hero-duration-range" key={index}>{part}</span>
                     : part
                 )}{' '}

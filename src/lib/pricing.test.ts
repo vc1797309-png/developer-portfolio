@@ -73,7 +73,7 @@ test('section numbers, technology groups, and compact Russian form placeholders 
   assert.equal(portfolioCopy.ru.projects.kicker.split(' ')[0], '06');
   assert.equal(portfolioCopy.ru.about.kicker.split(' ')[0], '07');
   assert.equal(portfolioCopy.ru.contact.kicker.split(' ')[0], '09');
-  assert.equal(portfolioCopy.ru.hero.title, 'Сайт или CRM для бизнеса в Омске за 3–14 дней —');
+  assert.equal(portfolioCopy.ru.hero.title, 'Сайт или CRM для бизнеса в Омске за 3-14 дней -');
   assert.equal(portfolioCopy.ru.hero.titleAccentLead + portfolioCopy.ru.hero.titleAccent, 'с оплатой только после запуска');
   assert.equal(portfolioCopy.ru.hero.directNote, 'Общаетесь напрямую с разработчиком, без менеджеров и навязанных допуслуг');
   assert.deepEqual(portfolioCopy.ru.about.techGroups.map(({ label }) => label), [
@@ -113,7 +113,7 @@ test('the no-prepayment terms match across pricing, benefits, workflow, and FAQ'
   assert.doesNotMatch(paymentCopy, /50\s*%|50\s*\/\s*50|оплата по этапам|payment is split into stages/i);
 });
 
-test('the Siberian Master renovation concept has Russian and English copy and a preview action', () => {
+test('the Siberian Master renovation project has Russian and English copy', () => {
   assert.equal(
     portfolioCopy.ru.concepts.items['siberian-master-55'].title,
     'Ремонт квартир «Сибирский Мастер 55»',
