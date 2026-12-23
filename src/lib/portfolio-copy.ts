@@ -111,6 +111,7 @@ export type PortfolioCopy = {
     cta: string;
     openSite: string;
     comingSoon: string;
+    previewConcept: string;
     whatsappMessage: (title: string) => string;
     note: string;
     items: Record<string, { title: string; description: string; imageAlt: string; stack?: string }>;
@@ -398,6 +399,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       cta: 'Хочу такой же сайт',
       openSite: 'Смотреть живой пример',
       comingSoon: 'Живой пример скоро появится',
+    previewConcept: 'Посмотреть концепт',
       whatsappMessage: (title) => `Здравствуйте! Понравился концепт «${title}», хочу обсудить похожий сайт.`,
       note: 'Это демонстрационные концепты, а не действующие компании. Содержание адаптирую под ваш бизнес.',
       items: {
@@ -448,6 +450,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'Каталог велокомпонентов, подбор деталей и запись в сервис.',
           imageAlt: 'Скриншот концепта «ВелоДвиж Омск» с каталогом велотоваров и записью в сервис',
           stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
+        },
+        'siberian-master-55': {
+          title: 'Ремонт квартир «Сибирский Мастер 55»',
+          description: 'Калькулятор сметы по новостройкам и вторичке Омска, примеры работ, поэтапная оплата и заявка в WhatsApp/Telegram.',
+          imageAlt: 'Концепт сайта ремонта квартир в Омске: калькулятор сметы, примеры работ и терракотовые акценты',
         },
       },
     },
@@ -784,6 +791,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       cta: 'I want a website like this',
       openSite: 'View live example',
       comingSoon: 'Live example coming soon',
+      previewConcept: 'View concept',
       whatsappMessage: (title) => `Hello! I like the ${title} concept and would like to discuss a similar website.`,
       note: 'These are demonstration concepts, not operating businesses. I’ll adapt the content to your business.',
       items: {
@@ -834,6 +842,11 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           description: 'A cycling parts catalog, component selection, and repair service booking.',
           imageAlt: 'Screenshot of the Velodvizh Omsk concept with a cycling products catalog and service booking',
           stack: 'React · TypeScript · Vite · Tailwind CSS · React Router · LocalStorage',
+        },
+        'siberian-master-55': {
+          title: 'Apartment Renovation “Siberian Master 55”',
+          description: 'Estimate calculator for new-build and resale apartments in Omsk, project examples, staged payments, and WhatsApp or Telegram inquiries.',
+          imageAlt: 'Omsk apartment renovation website concept with an estimate calculator, work samples, and terracotta accents',
         },
       },
     },

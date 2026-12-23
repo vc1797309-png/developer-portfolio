@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#f4f1eb"/>
+  <rect x="24" y="24" width="1552" height="952" rx="20" fill="#fbfaf7" stroke="#ddd7ce" stroke-width="2"/>
+  <rect x="24" y="24" width="1552" height="94" rx="20" fill="#fbfaf7"/>
+  <path d="M24 96h1552" stroke="#e4ded4" stroke-width="2"/>
+  <rect x="66" y="48" width="46" height="46" rx="8" fill="#a95843"/>
+  <path d="M78 78 89 61l12 17M82 77h14" stroke="#fffaf4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="129" y="68" fill="#2e302d" font-family="Arial,sans-serif" font-size="21" font-weight="700">СИБИРСКИЙ МАСТЕР</text>
+  <text x="130" y="91" fill="#9b6554" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">РЕМОНТ КВАРТИР · ОМСК</text>
+  <text x="822" y="79" fill="#5e5e58" font-family="Arial,sans-serif" font-size="17">Услуги</text>
+  <text x="930" y="79" fill="#5e5e58" font-family="Arial,sans-serif" font-size="17">Работы</text>
+  <text x="1035" y="79" fill="#5e5e58" font-family="Arial,sans-serif" font-size="17">Калькулятор</text>
+  <rect x="1293" y="47" width="236" height="48" rx="8" fill="#a95843"/>
+  <text x="1324" y="77" fill="#fffaf4" font-family="Arial,sans-serif" font-size="16" font-weight="700">Обсудить ремонт</text>
+  <text x="76" y="183" fill="#a95843" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">РЕМОНТ БЕЗ НЕПРЕДВИДЕННЫХ РАСХОДОВ</text>
+  <text x="76" y="265" fill="#2e302d" font-family="Georgia,serif" font-size="65" font-weight="700">Ремонт квартиры</text>
+  <text x="76" y="338" fill="#2e302d" font-family="Georgia,serif" font-size="65" font-weight="700">по понятной смете</text>
+  <path d="M78 370h488" stroke="#b86a52" stroke-width="5"/>
+  <text x="78" y="420" fill="#666761" font-family="Arial,sans-serif" font-size="21">Работаем с новостройками и вторичным жильём.</text>
+  <text x="78" y="454" fill="#666761" font-family="Arial,sans-serif" font-size="21">Покажем этапы, согласуем бюджет и зафиксируем сроки.</text>
+  <rect x="78" y="494" width="230" height="58" rx="8" fill="#a95843"/>
+  <text x="108" y="530" fill="#fffaf4" font-family="Arial,sans-serif" font-size="17" font-weight="700">Рассчитать стоимость</text>
+  <rect x="326" y="494" width="194" height="58" rx="8" fill="#fbfaf7" stroke="#cfc7bc" stroke-width="2"/>
+  <text x="357" y="530" fill="#474944" font-family="Arial,sans-serif" font-size="17" font-weight="700">Посмотреть работы</text>
+  <text x="80" y="607" fill="#85867f" font-family="Arial,sans-serif" font-size="16">Договор · поэтапная оплата · гарантия на работы</text>
+  <rect x="853" y="151" width="657" height="509" rx="14" fill="#e9e2d8"/>
+  <rect x="887" y="179" width="590" height="450" rx="11" fill="#d4c7b7"/>
+  <path d="M888 526 1088 340l155 132 90-89 144 133v113H888V526Z" fill="#c1ad98"/>
+  <rect x="1002" y="272" width="385" height="267" rx="7" fill="#f0e9df"/>
+  <path d="M1002 272h385v267h-385z" stroke="#a58c74" stroke-width="6"/>
+  <path d="M1196 274v263m-192-131h383" stroke="#b59a80" stroke-width="5"/>
+  <rect x="1030" y="300" width="142" height="106" rx="5" fill="#c8d1cb"/>
+  <rect x="1218" y="301" width="141" height="105" rx="5" fill="#c8d1cb"/>
+  <path d="M1030 406h142m46 0h141" stroke="#8c9a90" stroke-width="4"/>
+  <rect x="1094" y="444" width="206" height="94" rx="7" fill="#9e7158"/>
+  <rect x="1113" y="461" width="168" height="62" rx="5" fill="#c69877"/>
+  <rect x="932" y="576" width="490" height="39" rx="8" fill="#fbfaf7"/>
+  <circle cx="954" cy="595" r="6" fill="#a95843"/>
+  <text x="973" y="601" fill="#5f625d" font-family="Arial,sans-serif" font-size="15">Пример интерьера · ремонт под ключ</text>
+  <rect x="76" y="703" width="1434" height="218" rx="14" fill="#f3eee6" stroke="#e0d8cc" stroke-width="2"/>
+  <text x="106" y="751" fill="#343733" font-family="Arial,sans-serif" font-size="23" font-weight="700">Калькулятор ремонта</text>
+  <text x="106" y="782" fill="#7d7d76" font-family="Arial,sans-serif" font-size="16">Ориентир по бюджету — до выезда специалиста</text>
+  <rect x="106" y="812" width="263" height="73" rx="8" fill="#fbfaf7" stroke="#d8d0c4"/>
+  <text x="128" y="841" fill="#8a8982" font-family="Arial,sans-serif" font-size="14">ТИП ЖИЛЬЯ</text>
+  <text x="128" y="868" fill="#3b3d38" font-family="Arial,sans-serif" font-size="19" font-weight="700">Новостройка</text>
+  <path d="m334 842 9 9 9-9" stroke="#8b7667" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="389" y="812" width="263" height="73" rx="8" fill="#fbfaf7" stroke="#d8d0c4"/>
+  <text x="411" y="841" fill="#8a8982" font-family="Arial,sans-serif" font-size="14">ПЛОЩАДЬ</text>
+  <text x="411" y="868" fill="#3b3d38" font-family="Arial,sans-serif" font-size="19" font-weight="700">54 м²</text>
+  <rect x="672" y="812" width="263" height="73" rx="8" fill="#fbfaf7" stroke="#d8d0c4"/>
+  <text x="694" y="841" fill="#8a8982" font-family="Arial,sans-serif" font-size="14">УРОВЕНЬ ОТДЕЛКИ</text>
+  <text x="694" y="868" fill="#3b3d38" font-family="Arial,sans-serif" font-size="19" font-weight="700">Комфорт</text>
+  <rect x="977" y="812" width="496" height="73" rx="8" fill="#efe2d8"/>
+  <text x="1001" y="841" fill="#94604c" font-family="Arial,sans-serif" font-size="14">ПРЕДВАРИТЕЛЬНАЯ СМЕТА</text>
+  <text x="1001" y="872" fill="#8e503e" font-family="Arial,sans-serif" font-size="25" font-weight="700">от 1 620 000 ₽</text>
+  <text x="106" y="907" fill="#85847c" font-family="Arial,sans-serif" font-size="14">Иллюстрация и расчёт приведены для демонстрации концепта.</text>
+</svg>

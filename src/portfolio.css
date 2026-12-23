@@ -641,6 +641,23 @@
 .concept-live-link svg { transition: transform .18s ease; }
 .concept-live-link:hover svg { transform: translate(2px, -2px); }
 .business-concept-note { margin: 17px 0 0; color: var(--label); font-size: 13px; line-height: 1.55; }
+.concept-preview-dialog {
+  width: min(94vw, 1050px);
+  max-width: 1050px;
+  max-height: 92vh;
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface);
+}
+.concept-preview-dialog-image {
+  display: block;
+  width: 100%;
+  max-height: min(68vh, 680px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f6f3ee;
+  object-fit: contain;
+}
 
 /* Accessible, non-photographic project diagrams; all surfaces remain flat. */
 .case-mobile, .case-api, .case-health, .case-blueprint, .case-courier { display: grid; place-items: center; }
@@ -1807,4 +1824,9 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .b2b-carousel { scroll-behavior: auto; }
+}
+.concept-preview-dialog { padding: 24px; }
+@media (max-width: 700px) {
+  .concept-preview-dialog { width: calc(100vw - 24px); padding: 20px 16px 16px; }
+  .concept-preview-dialog-image { max-height: 60vh; }
 }

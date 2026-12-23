@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#ebe6dc"/>
+  <rect x="27" y="26" width="1546" height="948" rx="22" fill="#f8f6f1" stroke="#c9c1b4" stroke-width="2"/>
+  <path d="M49 26h1502a22 22 0 0 1 22 22v76H27V48a22 22 0 0 1 22-22Z" fill="#202a30"/>
+  <circle cx="62" cy="68" r="10" fill="#d77958"/>
+  <circle cx="94" cy="68" r="10" fill="#c7a66a"/>
+  <circle cx="126" cy="68" r="10" fill="#81927e"/>
+  <rect x="176" y="47" width="835" height="42" rx="10" fill="#303b40"/>
+  <text x="196" y="74" fill="#d9e0dc" font-family="Arial,sans-serif" font-size="18">erp.irtyshmebel.ru / Заказы / Кухня 24-061</text>
+  <rect x="1320" y="47" width="206" height="42" rx="10" fill="#2c3939" stroke="#52605b"/>
+  <circle cx="1345" cy="68" r="7" fill="#7ab392"/>
+  <text x="1362" y="74" fill="#d7e5dc" font-family="Arial,sans-serif" font-size="17">Цех синхронизирован</text>
+  <text x="72" y="156" fill="#74766e" font-family="Arial,sans-serif" font-size="17" letter-spacing="2">ЗАКАЗ 24-061 · ИРТЫШМЕБЕЛЬ ПРО</text>
+  <text x="72" y="210" fill="#222b2b" font-family="Arial,sans-serif" font-size="40" font-weight="700">Кухня «Север» · 2,7 м</text>
+  <rect x="1280" y="148" width="235" height="48" rx="10" fill="#e5eee7"/>
+  <circle cx="1306" cy="172" r="7" fill="#518666"/>
+  <text x="1324" y="179" fill="#3c6e51" font-family="Arial,sans-serif" font-size="18" font-weight="700">В производстве</text>
+  <rect x="65" y="244" width="905" height="665" rx="16" fill="#fffefa" stroke="#ded8cd" stroke-width="2"/>
+  <text x="96" y="290" fill="#3e4844" font-family="Arial,sans-serif" font-size="22" font-weight="700">2D-конструктор кухни</text>
+  <text x="96" y="321" fill="#8b8980" font-family="Arial,sans-serif" font-size="16">Вид сверху · размеры и модули согласованы</text>
+  <rect x="100" y="356" width="824" height="386" rx="12" fill="#f2efe8" stroke="#e0d9ce"/>
+  <path d="M131 389H894V710H131V389Z" stroke="#a3a194" stroke-width="3" stroke-dasharray="9 8"/>
+  <rect x="156" y="415" width="706" height="116" rx="7" fill="#b78b61" stroke="#765b44" stroke-width="4"/>
+  <path d="M324 415v116m176-116v116m174-116v116" stroke="#765b44" stroke-width="4"/>
+  <rect x="346" y="431" width="130" height="82" rx="16" fill="#e5d2b7" stroke="#8b735b" stroke-width="3"/>
+  <rect x="526" y="431" width="130" height="82" rx="16" fill="#e5d2b7" stroke="#8b735b" stroke-width="3"/>
+  <rect x="700" y="431" width="136" height="82" rx="6" fill="#59645e" stroke="#36413d" stroke-width="3"/>
+  <path d="M370 455h82v34h-82z" fill="#c8d5cb" stroke="#87948b" stroke-width="2"/>
+  <path d="M550 455h82v34h-82z" fill="#c8d5cb" stroke="#87948b" stroke-width="2"/>
+  <rect x="156" y="564" width="188" height="138" rx="7" fill="#d8c7ae" stroke="#927b5f" stroke-width="4"/>
+  <rect x="358" y="564" width="203" height="138" rx="7" fill="#bea07b" stroke="#927b5f" stroke-width="4"/>
+  <rect x="575" y="564" width="287" height="138" rx="7" fill="#d8c7ae" stroke="#927b5f" stroke-width="4"/>
+  <path d="M250 564v138m108-69h203m123 69V564" stroke="#927b5f" stroke-width="4"/>
+  <circle cx="272" cy="635" r="5" fill="#52605b"/>
+  <circle cx="380" cy="635" r="5" fill="#52605b"/>
+  <circle cx="725" cy="635" r="5" fill="#52605b"/>
+  <circle cx="846" cy="635" r="5" fill="#52605b"/>
+  <path d="M156 762v20m706-20v20m-706-9h706" stroke="#858478" stroke-width="2"/>
+  <path d="M143 415h-18m9 0v287m-9 0h18" stroke="#c67d5b" stroke-width="2"/>
+  <text x="435" y="811" fill="#6c716c" font-family="Arial,sans-serif" font-size="17">2700 мм</text>
+  <text x="91" y="575" fill="#a35f46" font-family="Arial,sans-serif" font-size="15" transform="rotate(-90 91 575)">2150 мм</text>
+  <rect x="99" y="838" width="205" height="42" rx="9" fill="#efe6d8"/>
+  <circle cx="121" cy="859" r="6" fill="#b87952"/>
+  <text x="139" y="866" fill="#765b44" font-family="Arial,sans-serif" font-size="16">ЛДСП · Дуб сонома</text>
+  <rect x="322" y="838" width="210" height="42" rx="9" fill="#e7ece7"/>
+  <circle cx="344" cy="859" r="6" fill="#6a8a70"/>
+  <text x="362" y="866" fill="#536c57" font-family="Arial,sans-serif" font-size="16">Фурнитура · резерв</text>
+  <rect x="989" y="244" width="526" height="665" rx="16" fill="#fffefa" stroke="#ded8cd" stroke-width="2"/>
+  <text x="1020" y="290" fill="#3e4844" font-family="Arial,sans-serif" font-size="22" font-weight="700">Канбан цеха</text>
+  <text x="1020" y="321" fill="#8b8980" font-family="Arial,sans-serif" font-size="16">Статус обновится в трекере клиента</text>
+  <rect x="1010" y="352" width="145" height="515" rx="10" fill="#f0eee8"/>
+  <rect x="1171" y="352" width="145" height="515" rx="10" fill="#f0eee8"/>
+  <rect x="1332" y="352" width="153" height="515" rx="10" fill="#f0eee8"/>
+  <text x="1028" y="382" fill="#71766f" font-family="Arial,sans-serif" font-size="15" font-weight="700">РАСКРОЙ</text>
+  <text x="1188" y="382" fill="#71766f" font-family="Arial,sans-serif" font-size="15" font-weight="700">СБОРКА</text>
+  <text x="1349" y="382" fill="#71766f" font-family="Arial,sans-serif" font-size="15" font-weight="700">ГОТОВО</text>
+  <rect x="1021" y="402" width="123" height="145" rx="9" fill="#fffefa" stroke="#ddd5c8"/>
+  <rect x="1035" y="418" width="45" height="28" rx="4" fill="#c18b60"/>
+  <text x="1034" y="474" fill="#39423d" font-family="Arial,sans-serif" font-size="15" font-weight="700">Кухня 24-061</text>
+  <text x="1034" y="500" fill="#85847b" font-family="Arial,sans-serif" font-size="13">Карта раскроя №08</text>
+  <rect x="1021" y="558" width="123" height="36" rx="7" fill="#f1e5d7"/>
+  <text x="1033" y="582" fill="#8a6247" font-family="Arial,sans-serif" font-size="13">ЛДСП зарезервирован</text>
+  <rect x="1182" y="402" width="123" height="145" rx="9" fill="#fffefa" stroke="#ddd5c8"/>
+  <rect x="1196" y="418" width="45" height="28" rx="4" fill="#6d7c70"/>
+  <text x="1195" y="474" fill="#39423d" font-family="Arial,sans-serif" font-size="15" font-weight="700">Шкаф 24-058</text>
+  <text x="1195" y="500" fill="#85847b" font-family="Arial,sans-serif" font-size="13">Сборка корпуса</text>
+  <rect x="1343" y="402" width="131" height="145" rx="9" fill="#fffefa" stroke="#ddd5c8"/>
+  <rect x="1357" y="418" width="45" height="28" rx="4" fill="#b87952"/>
+  <text x="1356" y="474" fill="#39423d" font-family="Arial,sans-serif" font-size="15" font-weight="700">Кухня 24-052</text>
+  <text x="1356" y="500" fill="#85847b" font-family="Arial,sans-serif" font-size="13">Готова к доставке</text>
+  <rect x="1017" y="882" width="465" height="1" fill="#e3ded4"/>
+  <text x="1020" y="902" fill="#827f75" font-family="Arial,sans-serif" font-size="14">Материалы и заказ синхронизированы</text>
+</svg>

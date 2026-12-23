@@ -112,3 +112,20 @@ test('the no-prepayment terms match across pricing, benefits, workflow, and FAQ'
   ]);
   assert.doesNotMatch(paymentCopy, /50\s*%|50\s*\/\s*50|оплата по этапам|payment is split into stages/i);
 });
+
+test('the Siberian Master renovation concept has Russian and English copy and a preview action', () => {
+  assert.equal(
+    portfolioCopy.ru.concepts.items['siberian-master-55'].title,
+    'Ремонт квартир «Сибирский Мастер 55»',
+  );
+  assert.match(
+    portfolioCopy.ru.concepts.items['siberian-master-55'].description,
+    /калькулятор сметы.*Омска.*поэтапная оплата/i,
+  );
+  assert.equal(
+    portfolioCopy.en.concepts.items['siberian-master-55'].title,
+    'Apartment Renovation “Siberian Master 55”',
+  );
+  assert.equal(portfolioCopy.ru.concepts.previewConcept, 'Посмотреть концепт');
+  assert.equal(portfolioCopy.en.concepts.previewConcept, 'View concept');
+});

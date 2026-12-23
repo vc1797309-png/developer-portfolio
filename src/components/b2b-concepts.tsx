@@ -16,6 +16,8 @@ type System = {
   metrics: [string, string, string];
   rows: [string, string, string];
   screenshot?: string;
+  orderMessageRu?: string;
+  orderMessageEn?: string;
 };
 
 // Keep demo destinations in one place. Replace the #demo-link placeholder once the
@@ -26,6 +28,7 @@ const DEMO_URLS: Record<string, string> = {
   'omsk-service-pro': 'https://omsk-service-pro-euv5muuvnq-ey.a.run.app/',
   'omsk-delivery-55': 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/',
   'omsk-spectech': '#demo-link',
+  'irtysh-mebel-pro': 'https://irtyshmebel-pro-euv5muuvnq-ey.a.run.app/',
 };
 
 const systems: System[] = [
@@ -103,21 +106,39 @@ const systems: System[] = [
     metrics: ['В каталоге', 'Заявки', 'Подача'],
     rows: ['Автокран · 25 т', 'Самосвал · 20 м³', 'Экскаватор · 1,2 м³'],
   },
+  {
+    id: 'irtysh-mebel-pro',
+    title: 'ИртышМебель Про',
+    industry: 'Мебельное производство',
+    industryEn: 'Furniture manufacturing',
+    description: 'Объединяет витрину с 2D-конструктором кухонь и цеховую ERP/CRM: заказ с сайта сразу попадает в Канбан цеха, резервирует ЛДСП/фурнитуру на складе, строит 2D-карту раскроя листа и обновляет статус в трекере клиента.',
+    descriptionEn: 'Combines a storefront with a 2D kitchen configurator and workshop ERP/CRM: website orders enter the shop Kanban, reserve boards and hardware, generate a 2D sheet-cutting layout, and update the customer tracker.',
+    stack: ['2D-конструктор', 'Раскрой ЧПУ', 'Склад и резерв', 'Трекер договора'],
+    stackEn: ['2D configurator', 'CNC cutting', 'Inventory & reservations', 'Order tracker'],
+    previewLabel: 'Конструктор и производство',
+    previewLabelEn: 'Configurator & production',
+    metrics: ['Заказы', 'В цехе', 'Материалы'],
+    rows: ['Кухня · ЛДСП дуб', 'Раскрой · Карта 08', 'Фурнитура · Резерв'],
+    screenshot: 'assets/b2b-demo-irtyshmebel-pro.svg',
+    orderMessageRu: 'Здравствуйте, Владислав! Посмотрел демо «ИртышМебель Про» — хочу обсудить разработку похожего сайта или CRM под моё производство/бизнес в Омске.',
+    orderMessageEn: 'Hello, Vladislav! I viewed the IrtyshMebel Pro demo and would like to discuss a similar website or CRM for my manufacturing business in Omsk.',
+  },
 ];
 
 const tabs = [
-  { id: 'all', ru: 'Все системы (5)', en: 'All systems (5)', index: 0 },
+  { id: 'all', ru: `Все системы (${systems.length})`, en: `All systems (${systems.length})`, index: 0 },
   { id: 'irtysh-development', ru: 'Недвижимость', en: 'Real estate', index: 0 },
   { id: 'autocraft-55', ru: 'Автосервис и детейлинг', en: 'Auto service & detailing', index: 1 },
   { id: 'omsk-service-pro', ru: 'Выездные бригады', en: 'Field teams', index: 2 },
   { id: 'omsk-delivery-55', ru: 'Доставка и логистика', en: 'Delivery & logistics', index: 3 },
   { id: 'omsk-spectech', ru: 'Аренда спецтехники', en: 'Equipment rental', index: 4 },
+  { id: 'irtysh-mebel-pro', ru: 'Мебельное производство', en: 'Furniture manufacturing', index: 5 },
 ];
 
-function makeWhatsappUrl(title: string, language: Language) {
+function makeWhatsappUrl(system: System, language: Language) {
   const message = language === 'ru'
-    ? `Здравствуйте! Хочу обсудить систему «${title}» для моего бизнеса.`
-    : `Hello! I’d like to discuss adapting “${title}” for my business.`;
+    ? system.orderMessageRu ?? `Здравствуйте! Хочу обсудить систему «${system.title}» для моего бизнеса.`
+    : system.orderMessageEn ?? `Hello! I’d like to discuss adapting “${system.title}” for my business.`;
   return `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
 }
 
@@ -222,7 +243,7 @@ export default function B2BConcepts({ language }: { language: Language }) {
             <h2 id="b2b-heading">{isRu ? 'Рабочие системы для бизнеса — уже в деле' : 'Business systems that are already at work'}</h2>
           </div>
           <p>{isRu
-            ? 'Откройте опубликованные системы в один клик — без регистрации и ввода телефона. В демо протестируйте интерфейсы от лица владельца, менеджера или мастера и оцените, как это заменяет таблицы Excel и дорогие подписки. Для «ОмскСпецТех» показан макет, не публичное демо.'
+            ? 'Откройте любую систему в один клик — без регистрации и ввода телефона. Протестируйте интерфейс от лица владельца, менеджера или мастера и оцените, как это заменит таблицы Excel и дорогие подписки. Для «ОмскСпецТех» пока доступен визуальный макет, не живое демо.'
             : 'Open the published systems in one click—no registration or phone number needed. Test demo workflows as an owner, manager, or technician and see how they can replace spreadsheets and costly subscriptions. The OmskSpetsTech card is a mockup, not a public demo.'}</p>
         </div>
 
@@ -250,11 +271,11 @@ export default function B2BConcepts({ language }: { language: Language }) {
                 className={`b2b-card${activeIndex === index ? ' is-current' : ''}`}
                 key={system.id}
                 ref={(element) => { cardRefs.current[index] = element; }}
-                aria-label={`${String(index + 1).padStart(2, '0')} / 05 — ${system.title}`}
+                aria-label={`${String(index + 1).padStart(2, '0')} / ${String(systems.length).padStart(2, '0')} — ${system.title}`}
                 data-testid={`card-b2b-${system.id}`}
               >
                 <div className="b2b-card-top">
-                  <span>{String(index + 1).padStart(2, '0')} <i>/ 05</i></span>
+                  <span>{String(index + 1).padStart(2, '0')} <i>/ {String(systems.length).padStart(2, '0')}</i></span>
                   <span className="b2b-status"><i />{system.screenshot
                     ? (isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo')
                     : (isRu ? 'Визуальный макет' : 'Interface mockup')}</span>
@@ -285,7 +306,7 @@ export default function B2BConcepts({ language }: { language: Language }) {
                         ? (isRu ? 'Открыть живое демо' : 'Open live demo')
                         : (isRu ? 'Смотреть макет' : 'View mockup')} <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
-                    <a className="b2b-order-link" href={makeWhatsappUrl(system.title, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-order-b2b-${system.id}`}>
+                    <a className="b2b-order-link" href={makeWhatsappUrl(system, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-order-b2b-${system.id}`}>
                       {isRu ? 'Заказать под мой бизнес' : 'Adapt for my business'}
                     </a>
                   </div>
@@ -313,8 +334,8 @@ export default function B2BConcepts({ language }: { language: Language }) {
             : 'Changes, timeline, hosting, and third-party integrations are agreed separately after we discuss your requirements.'}</p>
         </div>
         <p className="b2b-note" id="demo-link" data-testid="text-b2b-note">{isRu
-          ? 'Первые четыре карточки ведут на реальные рабочие приложения с личными кабинетами, базой данных, генерацией PDF и облачным хранилищем — доступные роли можно проверить прямо в браузере. Для «ОмскСпецТех» пока показан визуальный макет без публичной ссылки. Состав функций и доступность интеграций подтверждаются для каждого бизнеса отдельно.'
-          : 'The first four cards open working applications with user accounts, databases, PDF generation, and cloud storage; available roles can be tested in the browser. OmskSpetsTech is currently shown as a visual mockup without a public link. Feature scope and integrations are confirmed for each business.'}</p>
+          ? 'Пять карточек с живым демо ведут на рабочие приложения с личными кабинетами, базами данных, генерацией PDF и облачным хранилищем — доступные роли можно проверить прямо в браузере. «ОмскСпецТех» показан как визуальный макет без публичной ссылки. Состав функций и доступность интеграций подтверждаются для каждого бизнеса отдельно.'
+          : 'Five cards open live applications with user accounts, databases, PDF generation, and cloud storage; available roles can be tested in the browser. OmskSpetsTech is shown as a visual mockup without a public link. Feature scope and integrations are confirmed for each business.'}</p>
       </div>
     </section>
   );

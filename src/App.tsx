@@ -27,6 +27,13 @@ import { portfolioCopy, type Language } from './lib/portfolio-copy';
 import ContactForm from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from './components/ui/dialog';
 import './portfolio.css';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
@@ -51,6 +58,12 @@ type Project = {
 };
 
 type HeroPreviewTabId = 'crm' | 'catalogs' | 'websites';
+type BusinessConcept = {
+  id: string;
+  image: string;
+  url?: string;
+  contactMessage?: { ru: string; en: string };
+};
 
 const heroPreviewTabIds: HeroPreviewTabId[] = ['crm', 'catalogs', 'websites'];
 const deliveryDemoUrl = 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/';
@@ -186,7 +199,7 @@ const projects: Project[] = [
   },
 ];
 
-const businessConcepts = [
+const businessConcepts: BusinessConcept[] = [
   {
     id: 'hlebny-omsk',
     image: `${import.meta.env.BASE_URL}concept-hlebny-omsk.webp`,
@@ -226,6 +239,14 @@ const businessConcepts = [
     id: 'velodvizh-omsk',
     image: `${import.meta.env.BASE_URL}concept-velodvizh-omsk.webp`,
     url: 'http://velodvizh.developer-omsk.ru',
+  },
+  {
+    id: 'siberian-master-55',
+    image: `${import.meta.env.BASE_URL}concept-siberian-master-55.svg`,
+    contactMessage: {
+      ru: 'Здравствуйте! Хочу обсудить сайт для ремонта квартир в Омске, как концепт «Сибирский Мастер 55».',
+      en: 'Hello! I’d like to discuss a website for apartment renovations in Omsk, based on the Siberian Master 55 concept.',
+    },
   },
 ];
 
@@ -410,6 +431,12 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
   const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
+  const [conceptPreview, setConceptPreview] = useState<{
+    title: string;
+    description: string;
+    image: string;
+    imageAlt: string;
+  } | null>(null);
   const projectTrackRef = useRef<HTMLDivElement>(null);
   const conceptTrackRef = useRef<HTMLDivElement>(null);
   const localizedProjects = projects.map((project) => ({
@@ -424,6 +451,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const localizedConcepts = businessConcepts.map((concept) => ({
     ...concept,
     ...t.concepts.items[concept.id],
+    contactMessage: concept.contactMessage?.[language],
   }));
   const heroPreviewContent = {
     crm: {
@@ -857,10 +885,10 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                 {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Следующий пример' : 'Next example'} disabled={conceptIndex >= localizedConcepts.length - conceptsPerView} onClick={() => scrollToConcept(conceptIndex + 1)} data-testid="button-concept-next"><ChevronRight size={19} /></button>}
               </div>
               <div className={`business-concept-grid${showAllConcepts ? ' is-grid' : ' is-carousel'}`} ref={conceptTrackRef} role="region" aria-roledescription={language === 'ru' ? 'Карусель' : 'Carousel'} aria-label={language === 'ru' ? 'Концепции сайтов для бизнеса' : 'Business website concepts'}>
-              {localizedConcepts.map(({ id, title, description, image, imageAlt, url }, index) => (
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url, contactMessage }, index) => (
                 <article className="business-concept-card reveal" key={id} role="group" aria-roledescription={language === 'ru' ? 'Слайд' : 'Slide'} aria-label={`${index + 1} ${language === 'ru' ? 'из' : 'of'} ${localizedConcepts.length}`} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
-                    <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />
+                    {image.endsWith('.webp') && <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />}
                     <img
                       src={image}
                       alt={imageAlt}
@@ -885,13 +913,19 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                         {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
                       ) : (
-                        <button className="button button-secondary concept-live-link" type="button" disabled data-testid={`link-live-concept-${id}`}>
-                          {t.concepts.comingSoon}
+                        <button
+                          className="button button-secondary concept-live-link"
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setConceptPreview({ title, description, image, imageAlt })}
+                          data-testid={`link-live-concept-${id}`}
+                        >
+                          {t.concepts.previewConcept} <ArrowUpRight size={15} aria-hidden="true" />
                         </button>
                       )}
                       <a
                         className="button button-primary concept-cta"
-                        href={`https://wa.me/79955152981?text=${encodeURIComponent(t.concepts.whatsappMessage(title))}`}
+                        href={`https://wa.me/79955152981?text=${encodeURIComponent(contactMessage ?? t.concepts.whatsappMessage(title))}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         data-testid={`link-business-concept-${id}`}
@@ -1252,6 +1286,22 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             </div>
           </div>
         </section>
+        {conceptPreview && (
+          <Dialog open onOpenChange={(open) => { if (!open) setConceptPreview(null); }}>
+            <DialogContent
+              className="concept-preview-dialog"
+              closeLabel={language === 'ru' ? 'Закрыть просмотр концепта' : 'Close concept preview'}
+              data-testid="dialog-concept-preview"
+            >
+              <DialogHeader className="project-dialog-header">
+                <p className="section-kicker">{language === 'ru' ? 'КОНЦЕПТ САЙТА' : 'WEBSITE CONCEPT'}</p>
+                <DialogTitle className="project-dialog-title">{conceptPreview.title}</DialogTitle>
+                <DialogDescription className="project-dialog-description">{conceptPreview.description}</DialogDescription>
+              </DialogHeader>
+              <img className="concept-preview-dialog-image" src={conceptPreview.image} alt={conceptPreview.imageAlt} />
+            </DialogContent>
+          </Dialog>
+        )}
       </main>
 
       <footer className="footer">
