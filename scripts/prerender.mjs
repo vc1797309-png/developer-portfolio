@@ -155,8 +155,156 @@ try {
     await writeFile(targetPath, prerenderedHtml, 'utf8');
   };
 
+  const [
+    { CalculatorAppShell },
+    { CalculatorCatalogPage },
+    { CalculatorToolPage },
+    { hrefFor },
+  ] = await Promise.all([
+    vite.ssrLoadModule('/src/components/calculators/CalculatorAppShell.tsx'),
+    vite.ssrLoadModule('/src/components/calculators/CalculatorCatalogPage.tsx'),
+    vite.ssrLoadModule('/src/components/calculators/CalculatorToolPage.tsx'),
+    vite.ssrLoadModule('/src/lib/calculator-routes.ts'),
+  ]);
+
+  const calculatorPages = [
+    {
+      language: 'ru',
+      routePath: '/calculators/',
+      relativeDirectory: 'calculators',
+      baseHref: '../',
+      type: 'catalog',
+    },
+    {
+      language: 'en',
+      routePath: '/en/calculators/',
+      relativeDirectory: 'en/calculators',
+      baseHref: '../../',
+      type: 'catalog',
+    },
+    ...['remont-kvartir', 'auto-detailing'].flatMap((slug) => [
+      {
+        language: 'ru',
+        routePath: `/calculators/${slug}/`,
+        relativeDirectory: `calculators/${slug}`,
+        baseHref: '../../',
+        type: 'tool',
+        slug,
+      },
+      {
+        language: 'en',
+        routePath: `/en/calculators/${slug}/`,
+        relativeDirectory: `en/calculators/${slug}`,
+        baseHref: '../../../',
+        type: 'tool',
+        slug,
+      },
+    ]),
+  ];
+
+  const calculatorSeo = (language, slug) => {
+    const english = language === 'en';
+    if (!slug) {
+      return english
+        ? {
+            title: 'Business Calculators & Project Estimates — Vladislav Bulov',
+            description: 'Interactive business calculators for preliminary renovation and vehicle-protection estimates, with configurable demo rates.',
+          }
+        : {
+            title: 'Бизнес-калькуляторы и сметы — Владислав Булов',
+            description: 'Интерактивные калькуляторы для предварительной оценки ремонта квартир и оклейки автомобиля с настраиваемыми демонстрационными ставками.',
+          };
+    }
+    if (slug === 'remont-kvartir') {
+      return english
+        ? {
+            title: 'Apartment Renovation Calculator — Vladislav Bulov',
+            description: 'Configure property type, area, repair level and add-ons to review a preliminary renovation estimate.',
+          }
+        : {
+            title: 'Калькулятор ремонта квартир — Владислав Булов',
+            description: 'Выберите тип жилья, площадь, уровень ремонта и дополнительные работы, чтобы получить предварительную смету.',
+          };
+    }
+    return english
+      ? {
+          title: 'Car Detailing & Paint Protection Film Calculator — Vladislav Bulov',
+          description: 'Select vehicle panels, film type and add-ons for a configurable preliminary paint-protection estimate.',
+        }
+      : {
+          title: 'Калькулятор детейлинга и оклейки авто — Владислав Булов',
+          description: 'Выберите класс автомобиля, зоны кузова, тип плёнки и услуги для предварительной оценки оклейки.',
+        };
+  };
+
+  const renderCalculatorPage = async ({ language, routePath, relativeDirectory, baseHref, type, slug }) => {
+    const english = language === 'en';
+    const pageUrl = new URL(routePath.replace(/^\//, ''), siteBase).toString();
+    const pageTitle = calculatorSeo(language, slug).title;
+    const pageDescription = calculatorSeo(language, slug).description;
+    const activePage = type === 'catalog'
+      ? React.createElement(CalculatorCatalogPage, { language, hrefFor })
+      : React.createElement(CalculatorToolPage, {
+          language,
+          slug,
+          hrefFor,
+          onInquiry: async () => undefined,
+          onDownloadPdf: async () => undefined,
+        });
+    const markup = renderToString(
+      React.createElement(
+        CalculatorAppShell,
+        { language, routePath },
+        React.createElement(React.Suspense, { fallback: null }, activePage),
+      ),
+    );
+    let pageHtml = localizeShell(htmlTemplate, language, pageUrl);
+    pageHtml = pageHtml
+      .replace(/<title>[^<]*<\/title>/, `<title>${pageTitle}</title>`)
+      .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${pageDescription}" />`)
+      .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${pageTitle}" />`)
+      .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${pageDescription}" />`)
+      .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${pageTitle}" />`)
+      .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${pageDescription}" />`);
+
+    const ruAlternate = new URL(routePath.replace(/^\/en\//, '/').replace(/^\//, ''), siteBase).toString();
+    const enAlternate = new URL(routePath.startsWith('/en/')
+      ? routePath.replace(/^\//, '')
+      : `en${routePath}`, siteBase).toString();
+    const alternates = [
+      `<link rel="alternate" hreflang="ru" href="${ruAlternate}" />`,
+      `<link rel="alternate" hreflang="en" href="${enAlternate}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${ruAlternate}" />`,
+    ].join('\n    ');
+    pageHtml = pageHtml.replace(
+      /<link rel="alternate" hreflang="ru"[^>]*>\s*<link rel="alternate" hreflang="en"[^>]*>\s*<link rel="alternate" hreflang="x-default"[^>]*>/,
+      alternates,
+    );
+
+    const structuredPage = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageTitle,
+      description: pageDescription,
+      url: pageUrl,
+      inLanguage: english ? 'en' : 'ru-RU',
+      isPartOf: { '@id': `${siteBase}#website` },
+    };
+    pageHtml = pageHtml.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">${JSON.stringify(structuredPage)}</script>`,
+    );
+    pageHtml = pageHtml.replace('</head>', `    <base href="${baseHref}" />\n  </head>`);
+    pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
+
+    const targetPath = path.join(projectRoot, 'dist/public', relativeDirectory, 'index.html');
+    await mkdir(path.dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, pageHtml, 'utf8');
+  };
+
   await renderPage('ru', siteBase, outputPath);
   await renderPage('en', englishUrl, path.join(projectRoot, 'dist/public/en/index.html'));
+  for (const page of calculatorPages) await renderCalculatorPage(page);
 
   for (const fileName of ['robots.txt', 'sitemap.xml']) {
     const filePath = path.join(projectRoot, 'dist/public', fileName);
@@ -169,7 +317,7 @@ try {
     await writeFile(filePath, content, 'utf8');
   }
 
-  console.log('Pre-rendered Russian and English portfolio pages.');
+  console.log('Pre-rendered Russian and English portfolio and calculator pages.');
 } finally {
   await vite.close();
 }

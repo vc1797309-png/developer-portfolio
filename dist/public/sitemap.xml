@@ -18,4 +18,58 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://developer-omsk.ru/calculators/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://developer-omsk.ru/en/calculators/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-omsk.ru/calculators/remont-kvartir/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/remont-kvartir/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-omsk.ru/en/calculators/remont-kvartir/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/remont-kvartir/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://developer-omsk.ru/calculators/auto-detailing/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/auto-detailing/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/auto-detailing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/auto-detailing/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://developer-omsk.ru/en/calculators/auto-detailing/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/auto-detailing/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/auto-detailing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/auto-detailing/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

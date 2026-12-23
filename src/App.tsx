@@ -24,9 +24,12 @@ import {
 } from 'lucide-react';
 import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import ContactForm from './components/contact-form';
+import ContactForm, { WEB3FORMS_ACCESS_KEY } from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
+import { CalculatorAppShell, CalculatorRouteFallback } from './components/calculators/CalculatorAppShell';
+import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
+import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +40,8 @@ import {
 import './portfolio.css';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
+const CalculatorCatalogPage = lazy(() => import('./components/calculators/CalculatorCatalogPage').then((module) => ({ default: module.CalculatorCatalogPage })));
+const CalculatorToolPage = lazy(() => import('./components/calculators/CalculatorToolPage').then((module) => ({ default: module.CalculatorToolPage })));
 
 type Project = {
   index: string;
@@ -416,7 +421,7 @@ function ProjectVisual({ project, language }: { project: Project; language: Lang
   );
 }
 
-function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
+function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [language] = useState<Language>(() => initialLanguage ?? detectLanguageFromPath());
   const t = portfolioCopy[language];
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -695,6 +700,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
             <a href="#benefits" onClick={closeMenu}>{t.nav.benefits}</a>
             <a href="#about" onClick={closeMenu}>{t.nav.about}</a>
+            <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} onClick={closeMenu}>{t.nav.calculators}</a>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.contact} <ArrowUpRight size={14} /></a>
           </div>
           <div className="header-actions">
@@ -1309,6 +1315,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
         <div className="container footer-inner">
           <a className="footer-brand" href="#top"><span className="brand-mark"><Braces size={15} /></span><span>{t.footer.brand}</span></a>
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a className="footer-calculators" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} data-testid="link-footer-calculators">{t.nav.calculators}</a>
           <a
             className="footer-metrika"
             href="https://metrika.yandex.ru/stat/?id=115118161&amp;from=informer"
@@ -1336,6 +1343,75 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
       </a>
     </div>
   );
+}
+
+async function submitCalculatorInquiry(language: Language, values: InquiryValues) {
+  if (!values.name.trim() || !values.email.trim() || !values.consent) {
+    throw new Error('The inquiry form is incomplete.');
+  }
+  if (!WEB3FORMS_ACCESS_KEY.trim()) throw new Error('Web3Forms access key is missing.');
+
+  const privacyCopy = portfolioCopy[language].contact.form;
+  const response = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: WEB3FORMS_ACCESS_KEY.trim(),
+      subject: language === 'ru' ? 'Заявка из калькулятора на сайте-портфолио' : 'Portfolio calculator inquiry',
+      name: values.name.trim(),
+      email: values.email.trim(),
+      message: values.summary,
+      botcheck: '',
+      privacy_consent: privacyCopy.consentAccepted,
+      privacy_consent_text: `${privacyCopy.consentLead} ${privacyCopy.privacyPolicyLink}.`,
+    }),
+  });
+  if (!response.ok) throw new Error(`Web3Forms returned ${response.status}.`);
+  const result = (await response.json()) as { success?: boolean };
+  if (!result.success) throw new Error('Web3Forms did not confirm the inquiry.');
+}
+
+async function downloadCalculatorPdf(snapshot: EstimateSnapshot) {
+  const { downloadEstimatePdf } = await import('./lib/calculator-pdf');
+  await downloadEstimatePdf(snapshot);
+}
+
+function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
+  const route = typeof window === 'undefined' ? null : getCalculatorRoute(window.location.pathname);
+  if (!route) return <PortfolioHome initialLanguage={initialLanguage} />;
+
+  const language = route.language ?? initialLanguage ?? 'ru';
+  const lastSegment = typeof window === 'undefined'
+    ? ''
+    : window.location.pathname.split('/').filter(Boolean).at(-1) ?? '';
+  const isUnknownSlug = lastSegment !== 'calculators' && lastSegment !== 'en' && route.slug === undefined;
+  const page = (
+    <Suspense fallback={<CalculatorRouteFallback language={language} />}>
+      {route.slug ? (
+        <CalculatorToolPage
+          language={language}
+          slug={route.slug}
+          hrefFor={hrefFor}
+          onInquiry={(values) => submitCalculatorInquiry(language, values)}
+          onDownloadPdf={downloadCalculatorPdf}
+        />
+      ) : isUnknownSlug ? (
+        <main className="calc-page">
+          <div className="calc-shell">
+            <p className="calc-eyebrow">{language === 'ru' ? '404 · калькулятор не найден' : '404 · calculator not found'}</p>
+            <h1 className="calc-heading">{language === 'ru' ? 'Такого калькулятора пока нет' : 'This calculator is not available'}</h1>
+            <a className="calc-button" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')}>
+              {language === 'ru' ? 'Вернуться к каталогу' : 'Back to calculators'}
+            </a>
+          </div>
+        </main>
+      ) : (
+        <CalculatorCatalogPage language={language} hrefFor={hrefFor} />
+      )}
+    </Suspense>
+  );
+
+  return <CalculatorAppShell language={language} routePath={route.routePath}>{page}</CalculatorAppShell>;
 }
 
 export default App;

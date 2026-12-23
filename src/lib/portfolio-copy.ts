@@ -50,6 +50,7 @@ export type PortfolioCopy = {
     process: string;
     benefits: string;
     about: string;
+    calculators: string;
     contact: string;
     whatsapp: string;
     max: string;
@@ -239,6 +240,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       process: 'Этапы',
       benefits: 'Что получите',
       about: 'Обо мне',
+      calculators: 'Калькуляторы',
       contact: 'Контакты',
       whatsapp: 'Написать в WhatsApp',
       max: 'Написать в MAX',
@@ -667,6 +669,7 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       process: 'How it works',
       benefits: 'What you get',
       about: 'About',
+      calculators: 'Calculators',
       contact: 'Contact',
       whatsapp: 'Message on WhatsApp',
       max: 'Message on MAX',
