@@ -1826,6 +1826,42 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
   .b2b-carousel { scroll-behavior: auto; }
 }
 .concept-preview-dialog { padding: 24px; }
+.calculator-promo { padding-top: 0; }
+.calculator-promo-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.calculator-promo-panel .section-kicker { margin: 0 0 9px; }
+.calculator-promo-panel h2 { max-width: 620px; margin: 0; font-size: clamp(21px, 3vw, 28px); line-height: 1.25; letter-spacing: -.035em; }
+.calculator-promo-panel a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.calculator-promo-panel a:hover { border-color: var(--blue); color: var(--blue); background: color-mix(in srgb, var(--blue) 5%, var(--surface)); }
+.calculator-promo-panel a:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 32%, transparent); outline-offset: 3px; }
+@media (max-width: 680px) {
+  .calculator-promo-panel { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .calculator-promo-panel a { width: 100%; }
+}
 @media (max-width: 700px) {
   .concept-preview-dialog { width: calc(100vw - 24px); padding: 20px 16px 16px; }
   .concept-preview-dialog-image { max-height: 60vh; }

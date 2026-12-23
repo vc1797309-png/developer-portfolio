@@ -9,7 +9,7 @@ type CalculatorCard = {
   category: Category;
   title: Record<Language, string>;
   description: Record<Language, string>;
-  path?: string;
+  path: string;
 };
 
 const DEMO_RUB_PER_USD = 95;
@@ -17,10 +17,10 @@ const DEMO_RUB_PER_USD = 95;
 const calculators: CalculatorCard[] = [
   { id: 'remont', category: 'construction', title: { ru: 'Расчёт ремонта квартиры', en: 'Apartment renovation estimate' }, description: { ru: 'Предварительная оценка работ и материалов по площади, типу ремонта и услугам.', en: 'A preliminary estimate for work and materials by area, repair type, and services.' }, path: '/calculators/remont-kvartir' },
   { id: 'detailing', category: 'automotive', title: { ru: 'Расчёт оклейки автомобиля', en: 'Vehicle protection film estimate' }, description: { ru: 'Выберите зоны кузова, тип плёнки и пакет для ориентировочной сметы.', en: 'Select vehicle zones, film type, and a package for an indicative estimate.' }, path: '/calculators/auto-detailing' },
-  { id: 'equipment', category: 'equipment', title: { ru: 'Расчёт аренды спецтехники', en: 'Heavy equipment rental estimate' }, description: { ru: 'Планирование смен, доставки и дополнительных работ.', en: 'Plan shifts, delivery, and additional work.' } },
-  { id: 'furniture', category: 'furniture', title: { ru: 'Расчёт мебели на заказ', en: 'Custom furniture estimate' }, description: { ru: 'Подбор основных параметров проекта и предварительной стоимости.', en: 'Choose core project parameters and review a preliminary estimate.' } },
-  { id: 'cleaning', category: 'services', title: { ru: 'Расчёт клининга', en: 'Cleaning service estimate' }, description: { ru: 'Площадь, тип уборки и дополнительные задачи.', en: 'Area, cleaning type, and additional tasks.' } },
-  { id: 'windows', category: 'construction', title: { ru: 'Расчёт установки окон', en: 'Window installation estimate' }, description: { ru: 'Оценка проекта по количеству окон, конфигурации и монтажу.', en: 'Estimate a project by window count, configuration, and installation.' } },
+  { id: 'equipment', category: 'equipment', title: { ru: 'Расчёт спецтехники в Омске', en: 'Omsk heavy equipment estimate' }, description: { ru: 'Выберите технику, смены или часы и способ доставки по Омску или за город.', en: 'Choose equipment, shifts or hours, and delivery within Omsk or outside the city.' }, path: '/calculators/spectehnika-omsk' },
+  { id: 'furniture', category: 'furniture', title: { ru: 'Расчёт мебели на заказ', en: 'Custom furniture estimate' }, description: { ru: 'Сравните прямую, угловую и П-образную компоновки, фасады и фурнитуру.', en: 'Compare straight, corner, and U-shaped layouts, fronts, and hardware.' }, path: '/calculators/mebel-zakaz' },
+  { id: 'fencing', category: 'construction', title: { ru: 'Расчёт забора и ворот', en: 'Fence and gate estimate' }, description: { ru: 'Оцените ограждение по периметру, высоте, материалу и типу ворот.', en: 'Estimate fencing by perimeter, height, material, and gate type.' }, path: '/calculators/zabory-vorota' },
+  { id: 'cleaning', category: 'services', title: { ru: 'Расчёт клининга в Омске', en: 'Omsk cleaning estimate' }, description: { ru: 'Укажите тип уборки, площадь, санузлы и дополнительные работы.', en: 'Set the cleaning type, area, bathrooms, and additional tasks.' }, path: '/calculators/cleaning-omsk' },
 ];
 
 const categories: { id: 'all' | Category; label: Record<Language, string> }[] = [
@@ -47,10 +47,8 @@ const labels = {
     months: 'мес.',
     roiNote: 'Демонстрационный расчёт: стоимость модуля 12 000 ₽, конверсия формы 2,4%, рост на 0,8 п.п. и 35% квалифицированных обращений. Не является прогнозом.',
     collectionTitle: 'Подберите калькулятор',
-    collectionCopy: 'Активные демонстрации доступны для ремонта квартир и авто-детейлинга.',
-    upcoming: 'Скоро',
+    collectionCopy: 'Все шесть калькуляторов доступны для интерактивной настройки. Суммы демонстрационные и редактируются в режиме администрирования.',
     open: 'Открыть калькулятор',
-    upcomingLabel: 'Демонстрация в разработке',
     paybackPrefix: 'около',
     currencyNote: 'Английская версия показывает ориентировочный эквивалент по фиксированному курсу 95 ₽/$, не курсу реального времени.',
   },
@@ -68,10 +66,8 @@ const labels = {
     months: 'months',
     roiNote: 'Demonstration assumptions: a RUB 12,000 module, 2.4% form conversion, a 0.8-point lift and 35% qualified inquiries. Not a forecast.',
     collectionTitle: 'Choose a calculator',
-    collectionCopy: 'Live demos are available for apartment renovation and vehicle detailing.',
-    upcoming: 'Coming soon',
+    collectionCopy: 'All six calculators are interactive. Demonstration rates can be changed in the admin mode.',
     open: 'Open calculator',
-    upcomingLabel: 'Demo in development',
     paybackPrefix: 'about',
     currencyNote: 'The English version shows an approximate equivalent at a fixed RUB 95/USD rate, not a live rate.',
   },
@@ -169,7 +165,7 @@ export function CalculatorCatalogPage({ language, hrefFor }: CalculatorCatalogPa
             ))}
           </div>
           <div className="calc-catalog-grid" aria-live="polite">
-            {shownCards.map((card) => card.path ? (
+            {shownCards.map((card) => (
               <a className="calc-catalog-card" href={hrefFor(card.path)} key={card.id} data-testid={`link-calculator-${card.id}`}>
                 <div>
                   <span className="calc-card-category">{categories.find((category) => category.id === card.category)?.label[language]}</span>
@@ -178,18 +174,6 @@ export function CalculatorCatalogPage({ language, hrefFor }: CalculatorCatalogPa
                 </div>
                 <span className="calc-card-foot"><span>{copy.open}</span><span aria-hidden="true">↗</span></span>
               </a>
-            ) : (
-              <article className="calc-catalog-card" key={card.id} data-testid={`card-calculator-${card.id}`}>
-                <div>
-                  <div className="calc-card-top">
-                    <span className="calc-card-category">{categories.find((category) => category.id === card.category)?.label[language]}</span>
-                    <span className="calc-soon">{copy.upcoming}</span>
-                  </div>
-                  <h3 className="calc-card-title">{card.title[language]}</h3>
-                  <p className="calc-card-description">{card.description[language]}</p>
-                </div>
-                <span className="calc-card-foot" style={{ color: 'var(--calc-muted)' }}>{copy.upcomingLabel}</span>
-              </article>
             ))}
           </div>
         </section>

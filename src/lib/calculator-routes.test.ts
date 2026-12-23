@@ -26,6 +26,18 @@ test('supported calculator slugs retain the locale and slug', () => {
     routePath: '/calculators/auto-detailing/',
     slug: 'auto-detailing',
   });
+  for (const slug of ['spectehnika-omsk', 'mebel-zakaz', 'zabory-vorota', 'cleaning-omsk']) {
+    assert.deepEqual(getCalculatorRoute(`/developer-portfolio/calculators/${slug}/`), {
+      language: 'ru',
+      routePath: `/calculators/${slug}/`,
+      slug,
+    });
+    assert.deepEqual(getCalculatorRoute(`/en/calculators/${slug}/`), {
+      language: 'en',
+      routePath: `/en/calculators/${slug}/`,
+      slug,
+    });
+  }
 });
 
 test('language switching preserves catalog and calculator paths', () => {

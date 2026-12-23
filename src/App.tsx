@@ -29,6 +29,7 @@ import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
 import { CalculatorAppShell, CalculatorRouteFallback } from './components/calculators/CalculatorAppShell';
 import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
+import { getCalculatorSeo } from './lib/calculator-seo';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
 import {
   Dialog,
@@ -1189,6 +1190,25 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           </Suspense>
         )}
 
+        <section className="section calculator-promo" aria-labelledby="calculator-promo-title">
+          <div className="container">
+            <div className="calculator-promo-panel">
+              <div>
+                <p className="section-kicker">{language === 'ru' ? 'ИНТЕРАКТИВНЫЕ ИНСТРУМЕНТЫ' : 'INTERACTIVE TOOLS'}</p>
+                <h2 id="calculator-promo-title">
+                  {language === 'ru'
+                    ? 'Интерактивные калькуляторы для роста заявок'
+                    : 'Interactive calculators that turn visitors into inquiries'}
+                </h2>
+              </div>
+              <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} data-testid="link-projects-calculators">
+                {language === 'ru' ? 'Протестировать 6 готовых модулей' : 'Test six ready-made modules'}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </section>
+
         <section className="section about" id="about">
           <div className="container about-grid">
             <div className="about-lead reveal">
@@ -1378,6 +1398,22 @@ async function downloadCalculatorPdf(snapshot: EstimateSnapshot) {
 
 function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const route = typeof window === 'undefined' ? null : getCalculatorRoute(window.location.pathname);
+  const calculatorSeo = route ? getCalculatorSeo(route.language, route.slug) : null;
+  useEffect(() => {
+    if (!route || !calculatorSeo) return;
+    document.documentElement.lang = route.language;
+    document.title = calculatorSeo.title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = calculatorSeo.description;
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = calculatorSeo.title;
+    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDescription) ogDescription.content = calculatorSeo.description;
+    const twitterTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    if (twitterTitle) twitterTitle.content = calculatorSeo.title;
+    const twitterDescription = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (twitterDescription) twitterDescription.content = calculatorSeo.description;
+  }, [route?.language, calculatorSeo?.title, calculatorSeo?.description]);
   if (!route) return <PortfolioHome initialLanguage={initialLanguage} />;
 
   const language = route.language ?? initialLanguage ?? 'ru';

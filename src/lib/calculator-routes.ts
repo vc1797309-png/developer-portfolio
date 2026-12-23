@@ -1,8 +1,21 @@
 export type CalculatorRoute = {
   language: 'ru' | 'en';
   routePath: string;
-  slug?: 'remont-kvartir' | 'auto-detailing';
+  slug?: CalculatorSlug;
 };
+
+export const calculatorSlugs = [
+  'remont-kvartir',
+  'auto-detailing',
+  'spectehnika-omsk',
+  'mebel-zakaz',
+  'zabory-vorota',
+  'cleaning-omsk',
+] as const;
+
+export type CalculatorSlug = typeof calculatorSlugs[number];
+
+const calculatorSlugSet: ReadonlySet<string> = new Set(calculatorSlugs);
 
 export function getCalculatorRoute(pathname: string): CalculatorRoute | null {
   const segments = pathname.split('/').filter(Boolean);
@@ -11,7 +24,7 @@ export function getCalculatorRoute(pathname: string): CalculatorRoute | null {
 
   const language = segments[calculatorIndex - 1] === 'en' ? 'en' : 'ru';
   const rawSlug = segments[calculatorIndex + 1];
-  const slug = rawSlug === 'remont-kvartir' || rawSlug === 'auto-detailing' ? rawSlug : undefined;
+  const slug = rawSlug && calculatorSlugSet.has(rawSlug) ? rawSlug as CalculatorSlug : undefined;
   const prefix = language === 'en' ? '/en' : '';
   const routePath = `${prefix}/calculators${slug ? `/${slug}` : ''}/`;
 

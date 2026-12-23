@@ -7,10 +7,17 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { portfolioCopy } from '@/lib/portfolio-copy';
+import type { CalculatorSlug } from '@/lib/calculator-routes';
+import {
+  additionalCalculatorBasePrices,
+  calculateAdditionalCalculatorEstimate,
+  createDefaultAdditionalCalculatorValue,
+  getAdditionalRateOptions,
+} from '@/lib/calculator-additional-estimates';
+import { AdditionalCalculatorFields, type AdditionalCalculatorValue } from './AdditionalCalculatorFields';
 import './calculators.css';
 
 type Language = 'ru' | 'en';
-type Slug = 'remont-kvartir' | 'auto-detailing';
 type Mode = 'client' | 'admin' | 'embed';
 type RepairKind = 'cosmetic' | 'capital' | 'designer';
 type PropertyKind = 'secondary' | 'cottage' | 'newbuild';
@@ -31,7 +38,7 @@ export type EstimateSnapshot = {
 };
 export type CalculatorToolPageProps = {
   language: Language;
-  slug: Slug;
+  slug: CalculatorSlug;
   hrefFor: (path: string) => string;
   onInquiry: (values: InquiryValues) => Promise<void>;
   onDownloadPdf: (snapshot: EstimateSnapshot) => Promise<void>;
@@ -102,6 +109,7 @@ const basePrices: PriceOverrides = {
   filmGloss: 1, filmMatte: 1.18, filmSelfHealing: 1.36,
   zoneHood: 35000, zoneBumper: 25000, zoneFenders: 26000, zoneHeadlights: 12000, zoneRoof: 40000, zoneDoors: 55000,
   addonCeramic: 18000, addonGlass: 9500, addonEdge: 11000,
+  ...additionalCalculatorBasePrices,
 };
 
 const zoneNames: Record<CarZone, Record<Language, string>> = {
@@ -115,18 +123,27 @@ const initialZoneSet = (items: CarZone[]) => new Set<CarZone>(items);
 const displayAmount = (value: number, language: Language) =>
   language === 'ru' ? value : Math.round(value / DEMO_RUB_PER_USD);
 
+function normalizeAdminRates(rows: (string | number | undefined)[][]) {
+  return rows.map(([key, label, step, max]) => ({
+    key: String(key),
+    label: String(label),
+    step: typeof step === 'number' ? step : undefined,
+    max: typeof max === 'number' ? max : undefined,
+  }));
+}
+
 const formatMoney = (value: number, language: Language) => new Intl.NumberFormat(
   language === 'ru' ? 'ru-RU' : 'en-US',
   { style: 'currency', currency: language === 'ru' ? 'RUB' : 'USD', maximumFractionDigits: 0 },
 ).format(displayAmount(value, language));
 
 function displayRate(key: string, value: number, language: Language) {
-  if (language === 'ru' || key.startsWith('film')) return value;
+  if (language === 'ru' || key.startsWith('film') || key === 'equipmentShiftDiscount' || key === 'cleaningCrewHoursPer100M2') return value;
   return displayAmount(value, language);
 }
 
 function storeRate(key: string, value: number, language: Language) {
-  if (language === 'ru' || key.startsWith('film')) return value;
+  if (language === 'ru' || key.startsWith('film') || key === 'equipmentShiftDiscount' || key === 'cleaningCrewHoursPer100M2') return value;
   return value * DEMO_RUB_PER_USD;
 }
 
@@ -177,9 +194,26 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const copy = labels[language];
   const privacyCopy = portfolioCopy[language].contact.privacyPolicy;
   const isRenovation = slug === 'remont-kvartir';
-  const title = isRenovation
-    ? language === 'ru' ? 'Ремонт квартир под ключ' : 'Turnkey apartment renovation'
-    : language === 'ru' ? 'Детейлинг и оклейка авто плёнкой' : 'Car detailing and paint protection film';
+  const isDetailing = slug === 'auto-detailing';
+  const isAdditionalCalculator = !isRenovation && !isDetailing;
+  const titleBySlug: Record<CalculatorSlug, Record<Language, string>> = {
+    'remont-kvartir': { ru: 'Ремонт квартир под ключ', en: 'Turnkey apartment renovation' },
+    'auto-detailing': { ru: 'Детейлинг и оклейка авто плёнкой', en: 'Car detailing and paint protection film' },
+    'spectehnika-omsk': { ru: 'Аренда спецтехники в Омске', en: 'Heavy equipment rental in Omsk' },
+    'mebel-zakaz': { ru: 'Мебель на заказ', en: 'Custom furniture' },
+    'zabory-vorota': { ru: 'Заборы и автоматические ворота', en: 'Fences and gates' },
+    'cleaning-omsk': { ru: 'Клининг в Омске', en: 'Cleaning service in Omsk' },
+  };
+  const title = titleBySlug[slug][language];
+  const showMaterials = slug !== 'cleaning-omsk';
+  const materialsLabel = slug === 'spectehnika-omsk'
+    ? (language === 'ru' ? 'Подача и доставка техники' : 'Equipment dispatch and delivery')
+    : slug === 'mebel-zakaz'
+      ? (language === 'ru' ? 'Фасады, фурнитура и столешница' : 'Fronts, hardware, and worktop')
+      : copy.materials;
+  const estimateTimeLabel = slug === 'cleaning-omsk'
+    ? (language === 'ru' ? 'Время бригады' : 'Crew time')
+    : copy.duration;
   const [mode, setMode] = useState<Mode>('client');
   const [companyName, setCompanyName] = useState(language === 'ru' ? 'Демонстрационная компания' : 'Demo company');
   const [priceOverrides, setPriceOverrides] = useState<PriceOverrides>({ ...basePrices });
@@ -192,6 +226,8 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const [zones, setZones] = useState<Set<CarZone>>(initialZoneSet(riskZones));
   const [film, setFilm] = useState<FilmKind>('selfHealing');
   const [addons, setAddons] = useState({ ceramic: false, glass: false, edge: false });
+  const additionalSlug: AdditionalCalculatorValue['slug'] = isAdditionalCalculator ? slug as AdditionalCalculatorValue['slug'] : 'spectehnika-omsk';
+  const [additionalValue, setAdditionalValue] = useState<AdditionalCalculatorValue>(() => createDefaultAdditionalCalculatorValue(additionalSlug));
   const [customer, setCustomer] = useState({ name: '', email: '', consent: false });
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [pdfState, setPdfState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -210,8 +246,9 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
         + (remontExtras.ceilings ? area * priceOverrides.ceilingRate : 0)
         + (remontExtras.electrical ? area * priceOverrides.electricalRate : 0);
       const days = Math.max(10, Math.round(area * (repair === 'designer' ? 0.72 : repair === 'capital' ? 0.54 : 0.32)));
-      return { works: works + extras, materials, duration: formatDuration(days, language), total: works + materials + extras };
+      return { works: works + extras, materials, duration: formatDuration(days, language), total: works + materials + extras, details: [] };
     }
+    if (!isDetailing) return calculateAdditionalCalculatorEstimate(additionalValue, priceOverrides, language);
     const classPrice = priceOverrides[`car${vehicle[0].toUpperCase()}${vehicle.slice(1)}`] ?? basePrices.carCrossover;
     const zoneSum = [...zones].reduce((sum, zoneKey) => sum + priceOverrides[`zone${zoneKey[0].toUpperCase()}${zoneKey.slice(1)}`], 0);
     const isFullCoverage = allZones.every((zoneKey) => zones.has(zoneKey));
@@ -225,29 +262,29 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
     const extras = (addons.ceramic ? priceOverrides.addonCeramic : 0) + (addons.glass ? priceOverrides.addonGlass : 0) + (addons.edge ? priceOverrides.addonEdge : 0);
     const materialShare = Math.round(zoneAdjusted * 0.62);
     const days = Math.max(1, Math.ceil(zones.size / 2));
-    return { works: zoneAdjusted - materialShare + extras, materials: materialShare, duration: formatDuration(days, language), total: zoneAdjusted + extras };
-  }, [isRenovation, area, repair, property, bathroom, remontExtras, priceOverrides, vehicle, zones, film, addons, language]);
+    return { works: zoneAdjusted - materialShare + extras, materials: materialShare, duration: formatDuration(days, language), total: zoneAdjusted + extras, details: [] };
+  }, [isRenovation, isDetailing, area, repair, property, bathroom, remontExtras, priceOverrides, vehicle, zones, film, addons, additionalValue, language]);
 
   const configurationSummary = useMemo(() => {
     const lines = [
       `${title}`,
       `${copy.demoLabel}: ${formatMoney(estimate.total, language)}`,
       `${copy.works}: ${formatMoney(estimate.works, language)}`,
-      `${copy.materials}: ${formatMoney(estimate.materials, language)}`,
-      `${copy.duration}: ${estimate.duration}`,
+      ...(showMaterials ? [`${materialsLabel}: ${formatMoney(estimate.materials, language)}`] : []),
+      `${estimateTimeLabel}: ${estimate.duration}`,
     ];
     if (isRenovation) {
       lines.push(`${copy.categoryProperty}: ${copy[property]}; ${copy.area}: ${area} ${copy.m2}; ${copy.repair}: ${copy[repair]}`);
        lines.push(`${copy.bathroom}: ${bathroom ? (language === 'ru' ? 'да' : 'yes') : (language === 'ru' ? 'нет' : 'no')}`);
       const extras = Object.entries(remontExtras).filter(([, enabled]) => enabled).map(([key]) => copy[key as keyof typeof copy]);
       lines.push(`${copy.optional}: ${extras.length ? extras.join(', ') : '—'}`);
-    } else {
+    } else if (isDetailing) {
       lines.push(`${copy.class}: ${copy[vehicle]}; ${copy.film}: ${copy[film]}`);
       lines.push(`${copy.zonesTitle}: ${[...zones].map((zoneKey) => zoneNames[zoneKey][language]).join(', ') || '—'}`);
       lines.push(`${copy.addOns}: ${Object.entries(addons).filter(([, enabled]) => enabled).map(([key]) => copy[key as keyof typeof copy]).join(', ') || '—'}`);
-    }
+    } else lines.push(...estimate.details);
     return lines.join('\n');
-  }, [title, copy, estimate, language, isRenovation, property, area, repair, bathroom, remontExtras, vehicle, film, zones, addons]);
+  }, [title, copy, estimate, language, isRenovation, isDetailing, property, area, repair, bathroom, remontExtras, vehicle, film, zones, addons, showMaterials, estimateTimeLabel]);
 
   const embedUrl = typeof window === 'undefined'
     ? ''
@@ -288,8 +325,8 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
         currency: language === 'ru' ? 'RUB' : 'USD',
         rows: [
           { label: copy.works, value: displayAmount(estimate.works, language) },
-          { label: copy.materials, value: displayAmount(estimate.materials, language) },
-          { label: copy.duration, value: estimate.duration },
+          ...(showMaterials ? [{ label: materialsLabel, value: displayAmount(estimate.materials, language) }] : []),
+          { label: estimateTimeLabel, value: estimate.duration },
           { label: copy.total, value: displayAmount(estimate.total, language) },
         ],
         total: displayAmount(estimate.total, language),
@@ -310,6 +347,31 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
     }
   };
   const updatePrice = (key: string, value: number) => setPriceOverrides((current) => ({ ...current, [key]: Math.max(0, value) }));
+  const renderAdditionalFields = () => {
+    switch (slug) {
+      case 'spectehnika-omsk':
+        return additionalValue.slug === slug
+          ? <AdditionalCalculatorFields slug={slug} language={language} value={additionalValue} onChange={(nextValue) => setAdditionalValue(nextValue)} />
+          : null;
+      case 'mebel-zakaz':
+        return additionalValue.slug === slug
+          ? <AdditionalCalculatorFields slug={slug} language={language} value={additionalValue} onChange={(nextValue) => setAdditionalValue(nextValue)} />
+          : null;
+      case 'zabory-vorota':
+        return additionalValue.slug === slug
+          ? <AdditionalCalculatorFields slug={slug} language={language} value={additionalValue} onChange={(nextValue) => setAdditionalValue(nextValue)} />
+          : null;
+      case 'cleaning-omsk':
+        return additionalValue.slug === slug
+          ? <AdditionalCalculatorFields slug={slug} language={language} value={additionalValue} onChange={(nextValue) => setAdditionalValue(nextValue)} />
+          : null;
+      default:
+        return null;
+    }
+  };
+  const additionalAdminRates = isAdditionalCalculator
+    ? getAdditionalRateOptions(slug as AdditionalCalculatorValue['slug'], language).map(({ key, label, step }) => [key, label, step, key === 'equipmentShiftDiscount' ? 1 : undefined])
+    : [];
 
   return (
     <main className="calc-page calc-workbench">
@@ -331,7 +393,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
         {mode === 'client' && <>
           <div className="calc-workbench-grid">
             <section className="calc-panel calc-config-panel" aria-label={title}>
-              {isRenovation ? (
+      {isRenovation ? (
                 <>
                   <div className="calc-config-section">
                     <h2 className="calc-section-title">{copy.categoryProperty}</h2>
@@ -367,7 +429,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
                     </div>
                   </div>
                 </>
-              ) : (
+              ) : isDetailing ? (
                 <>
                   <div className="calc-config-section">
                     <h2 className="calc-section-title">{copy.class}</h2>
@@ -411,7 +473,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
                     </div>
                   </div>
                 </>
-              )}
+              ) : renderAdditionalFields()}
             </section>
 
             <aside className="calc-panel calc-estimate" aria-live="polite" data-testid="status-estimate">
@@ -421,8 +483,8 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               </div>
               <div className="calc-estimate-rows">
                 <div className="calc-estimate-row"><span>{copy.works}</span><strong>{formatMoney(estimate.works, language)}</strong></div>
-                <div className="calc-estimate-row"><span>{copy.materials}</span><strong>{formatMoney(estimate.materials, language)}</strong></div>
-                <div className="calc-estimate-row"><span>{copy.duration}</span><strong>{estimate.duration}</strong></div>
+                {showMaterials && <div className="calc-estimate-row"><span>{materialsLabel}</span><strong>{formatMoney(estimate.materials, language)}</strong></div>}
+                <div className="calc-estimate-row"><span>{estimateTimeLabel}</span><strong>{estimate.duration}</strong></div>
               </div>
               <div className="calc-estimate-total"><span>{copy.total}</span><strong>{formatMoney(estimate.total, language)}</strong></div>
               <div className="calc-estimate-actions">
@@ -473,7 +535,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           <p className="calc-section-copy">{copy.save}</p>
           <h3 className="calc-section-title" style={{ marginTop: 28 }}>{language === 'ru' ? 'Демо-ставки' : 'Demo rates'}</h3>
           <div className="calc-admin-grid">
-            {(isRenovation ? [
+            {normalizeAdminRates(isRenovation ? [
               ['rateCosmetic', language === 'ru' ? 'Косметический ремонт · за м²' : 'Cosmetic work · per m²'],
               ['rateCapital', language === 'ru' ? 'Капитальный ремонт · за м²' : 'Capital work · per m²'],
               ['rateDesigner', language === 'ru' ? 'Дизайнерский ремонт · за м²' : 'Design-led work · per m²'],
@@ -482,7 +544,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               ['underfloorRate', language === 'ru' ? 'Тёплый пол · за м²' : 'Underfloor heating · per m²'],
               ['ceilingRate', language === 'ru' ? 'Натяжные потолки · за м²' : 'Stretch ceiling · per m²'],
               ['electricalRate', language === 'ru' ? 'Электрика · за м²' : 'Electrical work · per m²'],
-            ] : [
+            ] : isDetailing ? [
               ['carCompact', language === 'ru' ? 'Компактный автомобиль' : 'Compact vehicle'],
               ['carSedan', language === 'ru' ? 'Седан' : 'Sedan'],
               ['carCrossover', language === 'ru' ? 'Кроссовер' : 'Crossover'],
@@ -494,10 +556,10 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               ['addonGlass', language === 'ru' ? 'Защита стёкол' : 'Glass protection'],
               ['addonEdge', language === 'ru' ? 'Подворот кромок' : 'Wrapped panel edges'],
               ...allZones.map((zoneKey) => [`zone${zoneKey[0].toUpperCase()}${zoneKey.slice(1)}`, `${zoneNames[zoneKey][language]} · ${language === 'ru' ? 'зона' : 'zone'}`]),
-            ] as [string, string][]).map(([key, label]) => (
+            ] : additionalAdminRates).map(({ key, label, step: rateStep, max: rateMax }) => (
               <div className="calc-admin-rate" key={key}>
                 <label htmlFor={`rate-${key}`}>{label}</label>
-                <input id={`rate-${key}`} className="calc-field" type="number" min="0" step={key.startsWith('film') ? '0.01' : '100'}
+                <input id={`rate-${key}`} className="calc-field" type="number" min="0" max={rateMax} step={rateStep ?? (key.startsWith('film') ? '0.01' : '100')}
                   value={displayRate(key, priceOverrides[key], language)} onChange={(event) => updatePrice(key, storeRate(key, Number(event.currentTarget.value), language))} data-testid={`input-price-${key}`} />
               </div>
             ))}

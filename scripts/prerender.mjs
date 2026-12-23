@@ -159,12 +159,14 @@ try {
     { CalculatorAppShell },
     { CalculatorCatalogPage },
     { CalculatorToolPage },
-    { hrefFor },
+    { hrefFor, calculatorSlugs },
+    { getCalculatorSeo },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/components/calculators/CalculatorAppShell.tsx'),
     vite.ssrLoadModule('/src/components/calculators/CalculatorCatalogPage.tsx'),
     vite.ssrLoadModule('/src/components/calculators/CalculatorToolPage.tsx'),
     vite.ssrLoadModule('/src/lib/calculator-routes.ts'),
+    vite.ssrLoadModule('/src/lib/calculator-seo.ts'),
   ]);
 
   const calculatorPages = [
@@ -182,7 +184,7 @@ try {
       baseHref: '../../',
       type: 'catalog',
     },
-    ...['remont-kvartir', 'auto-detailing'].flatMap((slug) => [
+    ...calculatorSlugs.flatMap((slug) => [
       {
         language: 'ru',
         routePath: `/calculators/${slug}/`,
@@ -202,46 +204,10 @@ try {
     ]),
   ];
 
-  const calculatorSeo = (language, slug) => {
-    const english = language === 'en';
-    if (!slug) {
-      return english
-        ? {
-            title: 'Business Calculators & Project Estimates — Vladislav Bulov',
-            description: 'Interactive business calculators for preliminary renovation and vehicle-protection estimates, with configurable demo rates.',
-          }
-        : {
-            title: 'Бизнес-калькуляторы и сметы — Владислав Булов',
-            description: 'Интерактивные калькуляторы для предварительной оценки ремонта квартир и оклейки автомобиля с настраиваемыми демонстрационными ставками.',
-          };
-    }
-    if (slug === 'remont-kvartir') {
-      return english
-        ? {
-            title: 'Apartment Renovation Calculator — Vladislav Bulov',
-            description: 'Configure property type, area, repair level and add-ons to review a preliminary renovation estimate.',
-          }
-        : {
-            title: 'Калькулятор ремонта квартир — Владислав Булов',
-            description: 'Выберите тип жилья, площадь, уровень ремонта и дополнительные работы, чтобы получить предварительную смету.',
-          };
-    }
-    return english
-      ? {
-          title: 'Car Detailing & Paint Protection Film Calculator — Vladislav Bulov',
-          description: 'Select vehicle panels, film type and add-ons for a configurable preliminary paint-protection estimate.',
-        }
-      : {
-          title: 'Калькулятор детейлинга и оклейки авто — Владислав Булов',
-          description: 'Выберите класс автомобиля, зоны кузова, тип плёнки и услуги для предварительной оценки оклейки.',
-        };
-  };
-
   const renderCalculatorPage = async ({ language, routePath, relativeDirectory, baseHref, type, slug }) => {
     const english = language === 'en';
     const pageUrl = new URL(routePath.replace(/^\//, ''), siteBase).toString();
-    const pageTitle = calculatorSeo(language, slug).title;
-    const pageDescription = calculatorSeo(language, slug).description;
+    const { title: pageTitle, description: pageDescription } = getCalculatorSeo(language, slug);
     const activePage = type === 'catalog'
       ? React.createElement(CalculatorCatalogPage, { language, hrefFor })
       : React.createElement(CalculatorToolPage, {
@@ -312,6 +278,34 @@ try {
     content = content.replaceAll(`${fallbackSiteUrl}/`, siteBase);
     if (fileName === 'sitemap.xml') {
       const buildDate = new Date().toISOString().slice(0, 10);
+      const missingCalculatorEntries = calculatorPages
+        .map((page) => {
+          const pageUrl = new URL(page.routePath.replace(/^\//, ''), siteBase).toString();
+          if (content.includes(`<loc>${pageUrl}</loc>`)) return '';
+          const alternateFor = (language) => calculatorPages.find((candidate) =>
+            candidate.language === language && candidate.type === page.type && candidate.slug === page.slug,
+          );
+          const ruPage = alternateFor('ru');
+          const enPage = alternateFor('en');
+          const ruUrl = new URL(ruPage.routePath.replace(/^\//, ''), siteBase).toString();
+          const enUrl = new URL(enPage.routePath.replace(/^\//, ''), siteBase).toString();
+          return [
+            '  <url>',
+            `    <loc>${pageUrl}</loc>`,
+            `    <xhtml:link rel="alternate" hreflang="ru" href="${ruUrl}" />`,
+            `    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />`,
+            `    <xhtml:link rel="alternate" hreflang="x-default" href="${ruUrl}" />`,
+            `    <lastmod>${buildDate}</lastmod>`,
+            '    <changefreq>monthly</changefreq>',
+            `    <priority>${page.type === 'catalog' ? '0.9' : page.language === 'ru' ? '0.8' : '0.7'}</priority>`,
+            '  </url>',
+          ].join('\n');
+        })
+        .filter(Boolean)
+        .join('\n');
+      if (missingCalculatorEntries) {
+        content = content.replace('</urlset>', `${missingCalculatorEntries}\n</urlset>`);
+      }
       content = content.replace(/<lastmod>[^<]+<\/lastmod>/g, `<lastmod>${buildDate}</lastmod>`);
     }
     await writeFile(filePath, content, 'utf8');
