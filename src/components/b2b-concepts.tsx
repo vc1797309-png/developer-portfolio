@@ -16,6 +16,7 @@ type System = {
   metrics: [string, string, string];
   rows: [string, string, string];
   screenshot?: string;
+  screenshotAlt?: string;
   orderMessageRu?: string;
   orderMessageEn?: string;
 };
@@ -29,6 +30,7 @@ const DEMO_URLS: Record<string, string> = {
   'omsk-delivery-55': 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/',
   'omsk-spectech': '#demo-link',
   'irtysh-mebel-pro': 'https://irtyshmebel-pro-euv5muuvnq-ey.a.run.app/',
+  'dentalflow': 'https://dentalflow-euv5muuvnq-ey.a.run.app/',
 };
 
 const systems: System[] = [
@@ -123,6 +125,22 @@ const systems: System[] = [
     orderMessageRu: 'Здравствуйте, Владислав! Посмотрел демо «ИртышМебель Про» — хочу обсудить разработку похожего сайта или CRM под моё производство/бизнес в Омске.',
     orderMessageEn: 'Hello, Vladislav! I viewed the IrtyshMebel Pro demo and would like to discuss a similar website or CRM for my manufacturing business in Omsk.',
   },
+  {
+    id: 'dentalflow',
+    title: 'DentalFlow',
+    industry: 'Медицина и стоматология',
+    industryEn: 'Healthcare & dentistry',
+    description: 'Убирает потери заказов между клиникой и зуботехнической лабораторией: врач отправляет коронку в работу прямо из интерактивной зубной формулы в 2 клика, а администратор сразу получает сигнал о готовности без переписок в WhatsApp.',
+    descriptionEn: 'Prevents orders from getting lost between a clinic and dental lab: a dentist submits a crown from the interactive tooth chart in two clicks, and the administrator gets a readiness update without WhatsApp back-and-forth.',
+    stack: ['Расписание', 'Зубная формула', 'Лаборатория', 'Склад и 152-ФЗ'],
+    stackEn: ['Scheduling', 'Dental chart', 'Lab workflow', 'Inventory & 152-FZ'],
+    previewLabel: 'Заказы в лабораторию',
+    previewLabelEn: 'Lab orders',
+    metrics: ['В работе', 'Готово', 'Материалы'],
+    rows: ['Коронка · В лаборатории', 'Модель · Готова к выдаче', 'Цирконий · На складе'],
+    screenshot: 'assets/b2b-demo-dentalflow.webp',
+    screenshotAlt: 'Скриншот интерфейса DentalFlow CRM для стоматологической клиники и лаборатории',
+  },
 ];
 
 const tabs = [
@@ -133,6 +151,7 @@ const tabs = [
   { id: 'omsk-delivery-55', ru: 'Доставка и логистика', en: 'Delivery & logistics', index: 3 },
   { id: 'omsk-spectech', ru: 'Аренда спецтехники', en: 'Equipment rental', index: 4 },
   { id: 'irtysh-mebel-pro', ru: 'Мебельное производство', en: 'Furniture manufacturing', index: 5 },
+  { id: 'dentalflow', ru: 'Медицина и стоматология', en: 'Healthcare & dentistry', index: 6 },
 ];
 
 function makeWhatsappUrl(system: System, language: Language) {
@@ -285,7 +304,7 @@ export default function B2BConcepts({ language }: { language: Language }) {
                     <img
                       className="b2b-live-screenshot"
                       src={`${assetBase}${system.screenshot}`}
-                      alt={isRu ? `Скриншот сайта ${system.title}` : `Screenshot of ${system.title}`}
+                      alt={system.screenshotAlt ?? (isRu ? `Скриншот сайта ${system.title}` : `Screenshot of ${system.title}`)}
                       loading="lazy"
                       decoding="async"
                     />
@@ -334,8 +353,8 @@ export default function B2BConcepts({ language }: { language: Language }) {
             : 'Changes, timeline, hosting, and third-party integrations are agreed separately after we discuss your requirements.'}</p>
         </div>
         <p className="b2b-note" id="demo-link" data-testid="text-b2b-note">{isRu
-          ? 'Пять карточек с живым демо ведут на рабочие приложения с личными кабинетами, базами данных, генерацией PDF и облачным хранилищем — доступные роли можно проверить прямо в браузере. «ОмскСпецТех» показан как визуальный макет без публичной ссылки. Состав функций и доступность интеграций подтверждаются для каждого бизнеса отдельно.'
-          : 'Five cards open live applications with user accounts, databases, PDF generation, and cloud storage; available roles can be tested in the browser. OmskSpetsTech is shown as a visual mockup without a public link. Feature scope and integrations are confirmed for each business.'}</p>
+          ? 'Шесть карточек с живым демо ведут на рабочие приложения с личными кабинетами, базами данных, генерацией PDF и облачным хранилищем — доступные роли можно проверить прямо в браузере. «ОмскСпецТех» пока показан как визуальный макет без публичной ссылки. Состав функций и доступность интеграций подтверждаются для каждого бизнеса отдельно.'
+          : 'Six cards open live applications with user accounts, databases, PDF generation, and cloud storage; available roles can be tested in the browser. OmskSpetsTech is currently a visual mockup without a public demo link. Feature scope and integrations are confirmed for each business.'}</p>
       </div>
     </section>
   );

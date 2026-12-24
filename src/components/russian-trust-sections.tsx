@@ -185,7 +185,9 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
                     ))}
                   </div>
                   <p className="trust-note">
-                     Портфолио — 5 опубликованных справочников, 6 B2B-систем, 5 из них с живым демо, и 9 дизайн-концепций. Готов рассказать о каждом проекте и обсудить адаптацию системы под вашу задачу.
+                    {language === 'ru'
+                      ? 'Портфолио — 5 опубликованных справочников, 7 B2B-систем, 6 из них с живым демо, и 9 дизайн-концепций.'
+                      : 'Portfolio: 5 published guides, 7 B2B systems, 6 with live demos, and 9 design concepts.'}
                   </p>
                 </div>
               </div>
