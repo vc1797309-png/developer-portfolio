@@ -72,6 +72,31 @@ def write_netrc(host: str, user: str, password: str) -> str:
     return path
 
 
+def php_string_literal(value: str) -> str:
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def write_telegram_config() -> str:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        raise ValueError("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID before uploading Telegram configuration.")
+
+    contents = (
+        "<?php\n"
+        "declare(strict_types=1);\n\n"
+        "return [\n"
+        f"    'telegram_bot_token' => {php_string_literal(token)},\n"
+        f"    'telegram_chat_id' => {php_string_literal(chat_id)},\n"
+        "];\n"
+    )
+    descriptor, path = tempfile.mkstemp(prefix="beget-telegram-config-", suffix=".php")
+    os.fchmod(descriptor, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as config_file:
+        config_file.write(contents)
+    return path
+
+
 def ftp_url(host: str, port: int, remote_path: str, relative_path: str = "") -> str:
     root_parts = [] if remote_path == "." else [part for part in remote_path.strip("/").split("/") if part]
     file_parts = [part for part in relative_path.split("/") if part]
@@ -112,12 +137,18 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="validate settings without connecting")
     mode.add_argument("--check-connection", action="store_true", help="verify FTPS and the target directory without uploading")
+    mode.add_argument(
+        "--telegram-config-only",
+        action="store_true",
+        help="securely upload Telegram settings to api/config.php without rebuilding or uploading the site",
+    )
     args = parser.parse_args()
 
     netrc_path: str | None = None
+    telegram_config_path: str | None = None
     try:
         host, user, remote_path, port, password = get_config(require_password=not args.dry_run)
-        files = check_build_output()
+        files = [] if args.telegram_config_only else check_build_output()
         print(f"Target: {user}@{host}:{remote_path} (explicit FTPS port {port})")
 
         if args.dry_run:
@@ -125,6 +156,16 @@ def main() -> int:
             return 0
 
         netrc_path = write_netrc(host, user, password or "")
+        if args.telegram_config_only:
+            telegram_config_path = write_telegram_config()
+            run_curl(
+                netrc_path,
+                ftp_url(host, port, remote_path, "api/config.php"),
+                ["--ftp-create-dirs", "--upload-file", telegram_config_path],
+            )
+            print("Telegram settings uploaded over explicit FTPS to the protected api/config.php.")
+            return 0
+
         if args.check_connection:
             run_curl(netrc_path, ftp_url(host, port, remote_path), ["--list-only"])
             print("Explicit FTPS login and protected data channel verified.")
@@ -150,6 +191,11 @@ def main() -> int:
         if netrc_path:
             try:
                 os.unlink(netrc_path)
+            except OSError:
+                pass
+        if telegram_config_path:
+            try:
+                os.unlink(telegram_config_path)
             except OSError:
                 pass
 
