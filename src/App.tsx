@@ -683,7 +683,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
             <a href="#benefits" onClick={closeMenu}>{t.nav.benefits}</a>
             <a href="#about" onClick={closeMenu}>{t.nav.about}</a>
-            <a href="#cost-estimator" onClick={closeMenu}>{t.nav.calculators}</a>
+            <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} onClick={closeMenu} data-testid="link-nav-calculators">{t.nav.calculators}</a>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.contact} <ArrowUpRight size={14} /></a>
           </div>
           <div className="header-actions">
@@ -1362,23 +1362,30 @@ async function submitCalculatorInquiry(language: Language, values: InquiryValues
   if (!WEB3FORMS_ACCESS_KEY.trim()) throw new Error('Web3Forms access key is missing.');
 
   const privacyCopy = portfolioCopy[language].contact.form;
-  const response = await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      access_key: WEB3FORMS_ACCESS_KEY.trim(),
-      subject: language === 'ru' ? 'Заявка из калькулятора на сайте-портфолио' : 'Portfolio calculator inquiry',
-      name: values.name.trim(),
-      email: values.email.trim(),
-      message: values.summary,
-      botcheck: '',
-      privacy_consent: privacyCopy.consentAccepted,
-      privacy_consent_text: `${privacyCopy.consentLead} ${privacyCopy.privacyPolicyLink}.`,
-    }),
-  });
-  if (!response.ok) throw new Error(`Web3Forms returned ${response.status}.`);
-  const result = (await response.json()) as { success?: boolean };
-  if (!result.success) throw new Error('Web3Forms did not confirm the inquiry.');
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY.trim(),
+        subject: language === 'ru' ? 'Заявка из калькулятора на сайте-портфолио' : 'Portfolio calculator inquiry',
+        name: values.name.trim(),
+        email: values.email.trim(),
+        message: values.summary,
+        botcheck: '',
+        privacy_consent: privacyCopy.consentAccepted,
+        privacy_consent_text: `${privacyCopy.consentLead} ${privacyCopy.privacyPolicyLink}.`,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Web3Forms returned ${response.status}.`);
+    const result = (await response.json()) as { success?: boolean };
+    if (!result.success) throw new Error('Web3Forms did not confirm the inquiry.');
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 async function downloadCalculatorPdf(snapshot: EstimateSnapshot) {

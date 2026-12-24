@@ -193,8 +193,10 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
 
   useEffect(() => {
     let mounted = true;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
     const statusUrl = new URL(`${import.meta.env.BASE_URL}api/contact-status.php`, document.baseURI);
-    fetch(statusUrl)
+    fetch(statusUrl, { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<{ telegramConfigured?: boolean }> : null)
       .then((result) => {
         if (mounted) setTelegramReady(result?.telegramConfigured === true);
@@ -203,9 +205,14 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
         if (mounted) setTelegramReady(false);
       })
       .finally(() => {
+        window.clearTimeout(timeoutId);
         if (mounted) setPhoneStatusChecked(true);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   useEffect(() => {
@@ -249,6 +256,8 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
     event.preventDefault();
     if (!telegramReady || !phoneConsent || phone.trim().length < 7 || phoneStatus === 'sending') return;
     setPhoneStatus('sending');
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
       const apiUrl = new URL(`${import.meta.env.BASE_URL}api/contact.php`, document.baseURI);
       const response = await fetch(apiUrl, {
@@ -262,12 +271,15 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           privacyConsent: true,
           botcheck: '',
         }),
+        signal: controller.signal,
       });
       const result = await response.json() as { success?: boolean };
       if (!response.ok || result.success !== true) throw new Error('Telegram delivery was not confirmed.');
       setPhoneStatus('success');
     } catch {
       setPhoneStatus('error');
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 

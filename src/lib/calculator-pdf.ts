@@ -20,10 +20,18 @@ function formatValue(value: number | string, currency: EstimateSnapshot['currenc
 }
 
 export async function downloadEstimatePdf(snapshot: EstimateSnapshot) {
-  const fontResponse = await fetch(`${import.meta.env.BASE_URL}fonts/DejaVuSans.ttf`);
-  if (!fontResponse.ok) throw new Error('The local PDF font could not be loaded.');
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+  let fontBytes: Uint8Array;
+  try {
+    const fontResponse = await fetch(`${import.meta.env.BASE_URL}fonts/DejaVuSans.ttf`, { signal: controller.signal });
+    if (!fontResponse.ok) throw new Error('The local PDF font could not be loaded.');
+    fontBytes = new Uint8Array(await fontResponse.arrayBuffer());
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 
-  const fontData = toBase64(new Uint8Array(await fontResponse.arrayBuffer()));
+  const fontData = toBase64(fontBytes);
   const document = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
   const fontFile = 'DejaVuSans.ttf';
   document.addFileToVFS(fontFile, fontData);
