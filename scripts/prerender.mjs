@@ -260,7 +260,17 @@ try {
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${JSON.stringify(structuredPage)}</script>`,
     );
-    pageHtml = pageHtml.replace('</head>', `    <base href="${baseHref}" />\n  </head>`);
+    pageHtml = pageHtml.replace('<head>', `<head>\n    <base href="${baseHref}" />`);
+    const baseTagPosition = pageHtml.indexOf('<base href=');
+    const firstResourcePosition = Math.min(
+      ...['<link rel="icon"', '<link rel="stylesheet"', '<script type="module"'].map((marker) => {
+        const position = pageHtml.indexOf(marker);
+        return position < 0 ? Number.POSITIVE_INFINITY : position;
+      }),
+    );
+    if (baseTagPosition < 0 || baseTagPosition > firstResourcePosition) {
+      throw new Error(`The calculator base URL must precede asset references: ${routePath}`);
+    }
     pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
 
     const targetPath = path.join(projectRoot, 'dist/public', relativeDirectory, 'index.html');
