@@ -11,6 +11,8 @@ type System = {
   descriptionEn: string;
   stack: string[];
   stackEn: string[];
+  replaces: string;
+  replacesEn: string;
   previewLabel: string;
   previewLabelEn: string;
   metrics: [string, string, string];
@@ -39,10 +41,12 @@ const systems: System[] = [
     title: 'ИртышДевелопмент CRM',
     industry: 'Недвижимость',
     industryEn: 'Real estate',
-    description: 'Убирает путаницу в бронях и защищает комиссию: система фиксирует клиента за риелтором на 30 дней и формирует PDF-оффер за 10 секунд.',
-    descriptionEn: 'Prevents booking mix-ups and protects commissions: the system assigns a client to an agent for 30 days and creates a PDF offer in 10 seconds.',
-    stack: ['Каталог объектов', 'Брони', 'Ипотека', 'PDF'],
-    stackEn: ['Property catalog', 'Reservations', 'Mortgage', 'PDF'],
+    description: 'Исключает споры между менеджерами и защищает комиссию агентства: система автоматически закрепляет клиента за риелтором на 30 дней, исключает двойные брони квартир и собирает презентацию с расчётом ипотеки в PDF за 10 секунд вместо часа ручной вёрстки.',
+    descriptionEn: 'Prevents disputes between agents and protects agency commissions: it assigns each client to an agent for 30 days, prevents duplicate apartment bookings, and creates a mortgage presentation PDF in 10 seconds instead of an hour of manual layout.',
+    stack: ['Защита комиссии', 'Без двойных броней', 'PDF-презентация за 10 сек', 'Ипотечный расчёт'],
+    stackEn: ['Commission protection', 'No duplicate bookings', 'PDF in 10 sec', 'Mortgage estimate'],
+    replaces: 'Заменяет Excel-шахматки, ручную верстку КП и споры в общих чатах.',
+    replacesEn: 'Replaces Excel booking grids, manual proposal layout, and disputes in shared chats.',
     previewLabel: 'Объекты и бронирования',
     previewLabelEn: 'Properties & reservations',
     metrics: ['Доступно', 'Брони', 'Заявки'],
@@ -54,10 +58,12 @@ const systems: System[] = [
     title: 'AutoCraft 55',
     industry: 'Автосервис',
     industryEn: 'Auto service',
-    description: 'Снижает споры при выдаче авто: мастер фиксирует сколы на схеме кузова при приёмке, а клиент видит фото «до/после» и согласует допработы со смартфона.',
-    descriptionEn: 'Reduces disputes at handoff: the technician marks damage on the intake diagram, while customers review before-and-after photos and approve extra work on a phone.',
-    stack: ['Приёмка', 'Канбан постов', 'Фотоотчёт', 'Заказ-наряд'],
-    stackEn: ['Vehicle intake', 'Bay kanban', 'Photo report', 'Work order'],
+    description: 'Защищает автосервис от необоснованных претензий при выдаче авто и повышает средний чек: приёмщик отмечает царапины на схеме кузова за 1 минуту, а клиент получает фото скрытых дефектов в смартфон и подтверждает допработы в один клик без долгих созвонов.',
+    descriptionEn: 'Protects the shop from unfounded handoff claims and helps raise the average invoice: the service advisor marks scratches on a body diagram in one minute, while customers review hidden-damage photos and approve extra work on their phone in one tap.',
+    stack: ['Защита от претензий', 'Рост среднего чека', 'Согласование со смартфона', 'Загрузка постов'],
+    stackEn: ['Fewer disputes', 'Higher average invoice', 'Mobile approvals', 'Bay utilization'],
+    replaces: 'Заменяет бумажные акты осмотра, звонки для согласования и доски на стене.',
+    replacesEn: 'Replaces paper inspection forms, approval calls, and wall-mounted boards.',
     previewLabel: 'Загрузка сервиса',
     previewLabelEn: 'Workshop overview',
     metrics: ['В работе', 'На выдачу', 'Посты'],
@@ -69,10 +75,12 @@ const systems: System[] = [
     title: 'ОмскСервис Про',
     industry: 'Выездные услуги',
     industryEn: 'Field services',
-    description: 'Помогает распределять заказы по округам Омска без холостых пробегов, учитывает оборотную тару и напоминает клиентам о повторном заказе.',
-    descriptionEn: 'Assigns orders across Omsk districts to reduce empty trips, tracks returnable containers, and reminds customers when it is time to reorder.',
-    stack: ['4 профиля', 'Расчёт заявки', 'Бригады', 'Мобильный отчёт'],
-    stackEn: ['4 profiles', 'Quote calculator', 'Field teams', 'Mobile report'],
+    description: 'Снижает затраты на бензин и увеличивает повторные продажи: система группирует заявки по районам Омска без холостых пробегов, контролирует возврат оборотной тары и автоматически напоминает клиентам, когда пора сделать следующий заказ.',
+    descriptionEn: 'Cuts fuel costs and supports repeat sales: the system groups requests by Omsk district to reduce empty trips, tracks returnable containers, and automatically reminds customers when it is time to reorder.',
+    stack: ['Экономия на ГСМ', 'Автоповтор заказов', 'Контроль тары', 'Маршруты по округам'],
+    stackEn: ['Fuel savings', 'Repeat-order reminders', 'Container tracking', 'District routing'],
+    replaces: 'Заменяет ручную логистику на карте, тетради учёта тары и потери постоянных клиентов.',
+    replacesEn: 'Replaces manual map-based dispatching, container logbooks, and missed repeat business.',
     previewLabel: 'Заявки и бригады',
     previewLabelEn: 'Requests & field teams',
     metrics: ['Новые', 'Бригады', 'Завершено'],
@@ -84,10 +92,12 @@ const systems: System[] = [
     title: 'ОмскДоставка 55',
     industry: 'Логистика и доставка',
     industryEn: 'Logistics & delivery',
-    description: 'Закрывает кассовые разрывы в конце смены: курьер отмечает вручение с фото, а логист видит сверку наличных и соблюдение окон доставки в реальном времени.',
-    descriptionEn: 'Helps close out each shift: couriers record delivery with a photo, while dispatchers see cash reconciliation and delivery-window compliance in real time.',
-    stack: ['Маршруты', 'Окна доставки', 'Сверка оплат', 'Трекер'],
-    stackEn: ['Routes', 'Delivery windows', 'Payment reconciliation', 'Order tracker'],
+    description: 'Исключает недостачи в кассе в конце смены и опоздания курьеров: водитель подтверждает вручение фотографией, а логист в реальном времени контролирует окна доставки и видит точную сумму наличных и переводов на руках у каждого сотрудника.',
+    descriptionEn: 'Prevents end-of-shift cash shortfalls and late deliveries: drivers confirm handoffs with a photo, while dispatchers track delivery windows in real time and see the exact cash and transfer totals held by each employee.',
+    stack: ['Без кассовых разрывов', 'Контроль опозданий', 'Фото вручения', 'Сверка наличных'],
+    stackEn: ['Fewer cash shortfalls', 'On-time delivery', 'Delivery photos', 'Cash reconciliation'],
+    replaces: 'Заменяет вечерний пересчёт чеков вручную, звонки курьерам и таблицы маршрутов.',
+    replacesEn: 'Replaces manual receipt counts at day-end, calls to couriers, and route spreadsheets.',
     previewLabel: 'Маршруты на сегодня',
     previewLabelEn: 'Today’s routes',
     metrics: ['Заказы', 'В пути', 'Окна'],
@@ -99,10 +109,12 @@ const systems: System[] = [
     title: 'ОмскСпецТех',
     industry: 'Спецтехника и перевозки',
     industryEn: 'Equipment & freight',
-    description: 'Сокращает время выставления счёта до 1 минуты: реквизиты ЮЛ/ИП подтягиваются по ИНН, а карта Омска сразу рассчитывает стоимость подачи.',
-    descriptionEn: 'Cuts invoice preparation to one minute: company details are filled from the tax ID, and the Omsk map immediately estimates delivery cost.',
-    stack: ['Каталог и карта', 'Расчёт подачи', 'DaData', 'PDF-счёт'],
-    stackEn: ['Catalog & map', 'Delivery estimate', 'DaData', 'PDF invoice'],
+    description: 'Помогает забирать срочные заказы быстрее конкурентов: диспетчер вводит ИНН заказчика, система за 5 секунд подтягивает реквизиты, рассчитывает стоимость подачи техники по карте Омска и формирует готовый счёт на оплату в PDF пока клиент ещё на линии.',
+    descriptionEn: 'Helps win urgent jobs before competitors: the dispatcher enters the customer’s tax ID, the system retrieves company details in five seconds, estimates equipment delivery on an Omsk map, and prepares a PDF invoice while the customer is still on the phone.',
+    stack: ['Счёт за 1 минуту', 'Реквизиты по ИНН', 'Расчёт подачи по Омску', 'Контроль занятости'],
+    stackEn: ['Invoice in 1 minute', 'Company details by tax ID', 'Omsk delivery estimate', 'Availability tracking'],
+    replaces: 'Заменяет ручное заполнение договоров в Word и долгий просчёт километража.',
+    replacesEn: 'Replaces manually prepared Word contracts and lengthy distance calculations.',
     previewLabel: 'Каталог техники',
     previewLabelEn: 'Equipment catalog',
     metrics: ['В каталоге:', 'Заявки:', 'Подача:'],
@@ -113,10 +125,12 @@ const systems: System[] = [
     title: 'ИртышМебель Про',
     industry: 'Мебельное производство',
     industryEn: 'Furniture manufacturing',
-    description: 'Объединяет витрину с 2D-конструктором кухонь и цеховую ERP/CRM: заказ с сайта сразу попадает в Канбан цеха, резервирует ЛДСП/фурнитуру на складе, строит 2D-карту раскроя листа и обновляет статус в трекере клиента.',
-    descriptionEn: 'Combines a storefront with a 2D kitchen configurator and workshop ERP/CRM: website orders enter the shop Kanban, reserve boards and hardware, generate a 2D sheet-cutting layout, and update the customer tracker.',
-    stack: ['2D-конструктор', 'Раскрой ЧПУ', 'Склад и резерв', 'Трекер договора'],
-    stackEn: ['2D configurator', 'CNC cutting', 'Inventory & reservations', 'Order tracker'],
+    description: 'Исключает ошибки замерщиков и простой цеха: клиент сам собирает кухню в 2D-конструкторе на сайте, система мгновенно считает смету, резервирует ЛДСП и фурнитуру на складе и формирует карту раскроя. Заказ уходит в работу без ручного переноса в таблицы и перерасхода материала.',
+    descriptionEn: 'Reduces measurement errors and workshop downtime: customers configure a kitchen in the website’s 2D tool, which instantly calculates an estimate, reserves boards and hardware, and creates a cutting plan. Orders move into production without manual spreadsheet entry or excess material use.',
+    stack: ['Смета за 2 минуты', 'Защита от перерасхода', 'Авторезерв склада', 'Трекер для клиента'],
+    stackEn: ['Estimate in 2 minutes', 'Less material waste', 'Automatic stock reservation', 'Customer tracker'],
+    replaces: 'Заменяет связку из 3 сервисов: сайт-калькулятор, Excel-склад и Trello.',
+    replacesEn: 'Replaces a three-tool setup: website calculator, Excel inventory, and Trello.',
     previewLabel: 'Конструктор и производство',
     previewLabelEn: 'Configurator & production',
     metrics: ['Заказы', 'В цехе', 'Материалы'],
@@ -130,10 +144,12 @@ const systems: System[] = [
     title: 'DentalFlow',
     industry: 'Медицина и стоматология',
     industryEn: 'Healthcare & dentistry',
-    description: 'Убирает потери заказов между клиникой и зуботехнической лабораторией: врач отправляет коронку в работу прямо из интерактивной зубной формулы в 2 клика, а администратор сразу получает сигнал о готовности без переписок в WhatsApp.',
-    descriptionEn: 'Prevents orders from getting lost between a clinic and dental lab: a dentist submits a crown from the interactive tooth chart in two clicks, and the administrator gets a readiness update without WhatsApp back-and-forth.',
-    stack: ['Расписание', 'Зубная формула', 'Лаборатория', 'Склад и 152-ФЗ'],
-    stackEn: ['Scheduling', 'Dental chart', 'Lab workflow', 'Inventory & 152-FZ'],
+    description: 'Избавляет клинику от накладок с приёмом пациентов и потерь нарядов: врач отправляет заказ на коронку или протез в лабораторию прямо из зубной формулы в 2 клика. Администратор видит точный срок готовности и не переносит визит пациента в последний момент, а история и склад материалов ведутся по требованиям 152-ФЗ.',
+    descriptionEn: 'Helps clinics avoid appointment conflicts and lost lab orders: a dentist sends a crown or prosthesis order to the lab directly from the dental chart in two clicks. Administrators see the exact ready date, avoid last-minute appointment changes, and track order history and materials under 152-FZ requirements.',
+    stack: ['Без срыва приёмов', 'Заказ в 2 клика', 'Контроль остатков', 'Безопасность 152-ФЗ'],
+    stackEn: ['Fewer appointment disruptions', 'Order in 2 clicks', 'Stock tracking', '152-FZ safeguards'],
+    replaces: 'Заменяет бумажные заказ-наряды, рабочие чаты в WhatsApp и таблицы учёта материалов.',
+    replacesEn: 'Replaces paper lab forms, WhatsApp work chats, and material-tracking spreadsheets.',
     previewLabel: 'Заказы в лабораторию',
     previewLabelEn: 'Lab orders',
     metrics: ['В работе', 'Готово', 'Материалы'],
@@ -319,6 +335,10 @@ export default function B2BConcepts({ language }: { language: Language }) {
                   <div className="b2b-stack" aria-label={isRu ? 'Разделы системы' : 'System features'}>
                     {(isRu ? system.stack : system.stackEn).map((item) => <span key={item}>{item}</span>)}
                   </div>
+                  <p className="b2b-replaces">
+                    <strong>{isRu ? 'Что заменяет:' : 'Replaces:'}</strong>{' '}
+                    {isRu ? system.replaces : system.replacesEn}
+                  </p>
                   <div className="b2b-actions">
                     <a className="b2b-demo-link" href={DEMO_URLS[system.id]} target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'} rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'} data-testid={`link-demo-b2b-${system.id}`}>
                       {system.screenshot

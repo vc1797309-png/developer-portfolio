@@ -783,6 +783,8 @@
 .b2b-description { margin: 0; color: #b5c1d0; font-size: 13px; line-height: 1.58; }
 .b2b-stack { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
 .b2b-stack span { padding: 4px 6px; border-radius: 3px; color: #8ca0b7; background: #1b2a3e; font: 9px var(--mono); }
+.b2b-replaces { margin: 10px 0 0; color: #9eacc0; font-size: 11px; line-height: 1.5; }
+.b2b-replaces strong { color: #a6f0d8; font-weight: 650; }
 .b2b-actions { display: grid; width: 100%; gap: 7px; margin-top: 16px; }
 .b2b-actions a { display: inline-flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 11px; border: 1px solid #287e6d; border-radius: 5px; color: #071b1a; background: var(--b2b-emerald); text-decoration: none; cursor: pointer; font-size: 12px; font-weight: 700; }
 .b2b-actions a { justify-content: center; border-color: #3b4b5f; color: #dbe6ef; background: transparent; }
