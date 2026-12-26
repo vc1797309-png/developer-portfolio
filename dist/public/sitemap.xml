@@ -5,7 +5,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,7 +14,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -23,7 +23,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -32,7 +32,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -41,7 +41,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/remont-kvartir/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -50,7 +50,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/remont-kvartir/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/remont-kvartir/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -59,7 +59,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/auto-detailing/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/auto-detailing/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/auto-detailing/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -68,79 +68,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/auto-detailing/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/auto-detailing/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/auto-detailing/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/calculators/spectehnika-omsk/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/spectehnika-omsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/spectehnika-omsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/spectehnika-omsk/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/en/calculators/spectehnika-omsk/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/spectehnika-omsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/spectehnika-omsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/spectehnika-omsk/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/calculators/mebel-zakaz/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/mebel-zakaz/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/mebel-zakaz/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/mebel-zakaz/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/en/calculators/mebel-zakaz/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/mebel-zakaz/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/mebel-zakaz/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/mebel-zakaz/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/calculators/zabory-vorota/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/zabory-vorota/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/zabory-vorota/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/zabory-vorota/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/en/calculators/zabory-vorota/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/zabory-vorota/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/zabory-vorota/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/zabory-vorota/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/calculators/cleaning-omsk/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/cleaning-omsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/cleaning-omsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/cleaning-omsk/" />
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://developer-omsk.ru/en/calculators/cleaning-omsk/</loc>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://developer-omsk.ru/calculators/cleaning-omsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://developer-omsk.ru/en/calculators/cleaning-omsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://developer-omsk.ru/calculators/cleaning-omsk/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

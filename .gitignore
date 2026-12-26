@@ -11,3 +11,4 @@ node_modules/
 
 # Generated deployment archive.
 /beget-deploy.zip
+public/api/bv-os-config.php
