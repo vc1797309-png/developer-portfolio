@@ -20,6 +20,9 @@ import {
   type ProjectModule,
   type ProjectType,
 } from '../lib/project-cost-estimate';
+import { submitBvOsLead, type BvOsLeadReceipt, type BvOsMessenger } from '../lib/bvOsClient';
+import { LeadConfirmationDialog } from './lead-confirmation-dialog';
+import { TELEGRAM_URL, MAX_URL } from '../lib/contact-links';
 
 export type EstimatorLanguage = 'ru' | 'en';
 
@@ -88,14 +91,14 @@ const copy = {
     phoneAction: 'Обсудить по телефону / оставить контакт',
     phoneLabel: 'Ваш телефон для связи',
     phonePlaceholder: '+7 999 123-45-67',
+    nameLabel: 'Ваше имя',
+    namePlaceholder: 'Как к вам обращаться',
+    messengerLabel: 'Как удобнее связаться',
     phoneConsent: 'Согласен на обработку персональных данных по',
     privacyPolicy: 'Политике конфиденциальности',
-    phoneServiceChecking: 'Проверяю доступность отправки…',
-    phoneUnavailable: 'Отправка заявок по телефону пока не настроена на сервере. Используйте Telegram или WhatsApp.',
     sendPhone: 'Отправить расчёт',
     sending: 'Отправляю…',
-    phoneSuccess: 'Расчёт отправлен. Свяжусь с вами по телефону.',
-    phoneError: 'Не удалось отправить расчёт в Telegram. Настройте уведомления на сервере или отправьте его через мессенджер.',
+    phoneError: 'Не удалось отправить заявку. Попробуйте связаться напрямую:',
     phoneConsentRequired: 'Подтвердите согласие на обработку персональных данных.',
     estimateNote: 'Это расчёт по выбранным параметрам. Объём работ и итоговую цену фиксируем в договоре.',
     messageTitle: 'Здравствуйте! Хочу обсудить расчёт сайта.',
@@ -152,14 +155,14 @@ const copy = {
     phoneAction: 'Discuss by phone / leave contact details',
     phoneLabel: 'Your phone number',
     phonePlaceholder: '+7 999 123-45-67',
+    nameLabel: 'Your name',
+    namePlaceholder: 'How should I address you?',
+    messengerLabel: 'Preferred contact method',
     phoneConsent: 'I consent to personal data processing under the',
     privacyPolicy: 'Privacy Policy',
-    phoneServiceChecking: 'Checking delivery availability…',
-    phoneUnavailable: 'Phone inquiries are not configured on the server yet. Use Telegram or WhatsApp instead.',
     sendPhone: 'Send estimate',
     sending: 'Sending…',
-    phoneSuccess: 'Estimate sent. I will contact you by phone.',
-    phoneError: 'Could not send the estimate to Telegram. Configure server notifications or use a messenger link.',
+    phoneError: 'Could not send your request. Please contact me directly:',
     phoneConsentRequired: 'Please consent to personal data processing.',
     estimateNote: 'This estimate uses your selections. We will confirm the project scope and final price in the contract.',
     messageTitle: 'Hello! I would like to discuss this website estimate.',
@@ -185,35 +188,12 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
   const [content, setContent] = useState<ContentSupport>('ready');
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [phone, setPhone] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [preferredMessenger, setPreferredMessenger] = useState<BvOsMessenger>('phone');
   const [phoneConsent, setPhoneConsent] = useState(false);
-  const [telegramReady, setTelegramReady] = useState(false);
-  const [phoneStatusChecked, setPhoneStatusChecked] = useState(false);
   const [phoneStatus, setPhoneStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [receipt, setReceipt] = useState<BvOsLeadReceipt | null>(null);
   const estimate = useMemo(() => calculateProjectEstimate({ project, modules, content }), [project, modules, content]);
-
-  useEffect(() => {
-    let mounted = true;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
-    const statusUrl = new URL(`${import.meta.env.BASE_URL}api/contact-status.php`, document.baseURI);
-    fetch(statusUrl, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() as Promise<{ telegramConfigured?: boolean }> : null)
-      .then((result) => {
-        if (mounted) setTelegramReady(result?.telegramConfigured === true);
-      })
-      .catch(() => {
-        if (mounted) setTelegramReady(false);
-      })
-      .finally(() => {
-        window.clearTimeout(timeoutId);
-        if (mounted) setPhoneStatusChecked(true);
-      });
-    return () => {
-      mounted = false;
-      window.clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, []);
 
   useEffect(() => {
     const selectProject = (event: Event) => {
@@ -254,32 +234,27 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
 
   const submitPhoneRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!telegramReady || !phoneConsent || phone.trim().length < 7 || phoneStatus === 'sending') return;
+    if (!clientName.trim() || !phoneConsent || phone.trim().length < 3 || phoneStatus === 'sending') return;
     setPhoneStatus('sending');
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
-      const apiUrl = new URL(`${import.meta.env.BASE_URL}api/contact.php`, document.baseURI);
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: language === 'ru' ? 'Заявка из калькулятора' : 'Calculator inquiry',
-          contact: phone.trim(),
-          preferredMethod: 'call',
-          message,
-          privacyConsent: true,
-          botcheck: '',
-        }),
-        signal: controller.signal,
+      const leadReceipt = await submitBvOsLead({
+        clientName,
+        contact: phone,
+        preferredMessenger,
+        message,
+        sourceSection: 'Калькулятор сметы',
+        calculatorData: {
+          projectType: project,
+          modules,
+          materialsOption: content,
+          estimatedPrice: estimate.totalPrice,
+          estimatedDays: estimate.maxDays,
+        },
       });
-      const result = await response.json() as { success?: boolean };
-      if (!response.ok || result.success !== true) throw new Error('Telegram delivery was not confirmed.');
+      setReceipt(leadReceipt);
       setPhoneStatus('success');
     } catch {
       setPhoneStatus('error');
-    } finally {
-      window.clearTimeout(timeoutId);
     }
   };
 
@@ -382,19 +357,33 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
         </div>
         {phoneOpen && (
           <form className="pe-phone-form" id="estimate-phone-form" onSubmit={submitPhoneRequest} data-testid="form-estimate-phone">
+            <label htmlFor="estimate-name">{t.nameLabel}</label>
+            <input id="estimate-name" type="text" value={clientName} required minLength={2} maxLength={80}
+              autoComplete="name" placeholder={t.namePlaceholder}
+              onChange={(event) => { setClientName(event.target.value); setPhoneStatus('idle'); }} data-testid="input-estimate-name" />
             <label htmlFor="estimate-phone">{t.phoneLabel}</label>
             <input
               id="estimate-phone"
-              type="tel"
+              type="text"
               value={phone}
               required
-              minLength={7}
-              maxLength={40}
-              autoComplete="tel"
+              minLength={3}
+              maxLength={120}
+              autoComplete="off"
               placeholder={t.phonePlaceholder}
               onChange={(event) => { setPhone(event.target.value); setPhoneStatus('idle'); }}
               data-testid="input-estimate-phone"
             />
+            <label htmlFor="estimate-messenger">{t.messengerLabel}</label>
+            <select id="estimate-messenger" value={preferredMessenger} onChange={(event) => {
+              setPreferredMessenger(event.target.value as BvOsMessenger);
+              setPhoneStatus('idle');
+            }} data-testid="select-estimate-messenger">
+              <option value="telegram">Telegram</option>
+              <option value="max">MAX</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="phone">{language === 'ru' ? 'Телефон' : 'Phone'}</option>
+            </select>
             <label className="pe-phone-consent">
               <input type="checkbox" required checked={phoneConsent} onChange={(event) => setPhoneConsent(event.target.checked)} data-testid="checkbox-estimate-privacy" />
               <span>{t.phoneConsent} <a href="#contact" onClick={(event) => {
@@ -403,16 +392,24 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
                 window.dispatchEvent(new Event('portfolio:open-privacy-policy'));
               }}>{t.privacyPolicy}</a>.</span>
             </label>
-            {!phoneStatusChecked && <p className="pe-phone-status" role="status">{t.phoneServiceChecking}</p>}
-            {phoneStatusChecked && !telegramReady && <p className="pe-phone-status is-error" role="status" data-testid="status-estimate-phone-unavailable">{t.phoneUnavailable}</p>}
-            <button className="pe-share pe-share-primary" type="submit" disabled={!telegramReady || !phoneConsent || phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
+            <button className="pe-share pe-share-primary" type="submit" disabled={!clientName.trim() || !phoneConsent || phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
               {phoneStatus === 'sending' ? t.sending : t.sendPhone}
             </button>
-            {phoneStatus === 'success' && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneSuccess}</p>}
-            {phoneStatus === 'error' && <p className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">{t.phoneError}</p>}
+            {phoneStatus === 'error' && <div className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">
+              <p>{t.phoneError}</p>
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">Telegram</a>{' · '}
+              <a href={MAX_URL} target="_blank" rel="noopener noreferrer">MAX</a>
+            </div>}
           </form>
         )}
       </aside>
+      {receipt && <LeadConfirmationDialog
+        language={language}
+        leadNumber={receipt.leadNumber}
+        estimatedResponseTime={receipt.estimatedResponseTime}
+        open
+        onOpenChange={(open) => { if (!open) setReceipt(null); }}
+      />}
     </section>
   );
 }

@@ -4,6 +4,8 @@ node_modules/
 .env.*
 !.env.example
 *.tsbuildinfo
+/public/api/config.php
+/public/api/bv-os-config.php
 
 # Keep dist tracked for static shared-hosting deployment.
 

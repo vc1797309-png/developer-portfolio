@@ -195,6 +195,22 @@
   font-weight: 600;
   letter-spacing: .01em;
 }
+.hero-copy-block > .eyebrow { margin-bottom: 10px; }
+.hero-availability {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  margin: 0 0 18px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--label);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.hero-availability.is-available { border-color: #b7dfc3; color: #176b36; background: #f0faf3; }
 .hero h1 {
   max-width: 660px;
   margin: 0;
@@ -1408,6 +1424,8 @@ html[data-theme="dark"] body { background: #0b1220; color: #e2e8f0; }
 .portfolio[data-theme="dark"] .theme-toggle { color: #c3ddff; }
 .portfolio[data-theme="dark"] .theme-toggle[aria-pressed="true"] { border-color: #705f38; color: #ffd778; background: #30291b; }
 .portfolio[data-theme="dark"] .hero h1 > span { color: #cbd8e8; }
+.portfolio[data-theme="dark"] .hero-availability { border-color: var(--line); color: var(--body); background: var(--surface); }
+.portfolio[data-theme="dark"] .hero-availability.is-available { border-color: #315d43; color: #a4e2b5; background: #15291c; }
 .portfolio[data-theme="dark"] .hero-benefits,
 .portfolio[data-theme="dark"] .project-secondary-note,
 .portfolio[data-theme="dark"] .business-concept-note,

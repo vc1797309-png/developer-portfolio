@@ -7,6 +7,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { portfolioCopy } from '@/lib/portfolio-copy';
+import { MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
+import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
+import type { BvOsLeadReceipt, BvOsMessenger, BvOsCalculatorData } from '@/lib/bvOsClient';
 import type { CalculatorSlug } from '@/lib/calculator-routes';
 import {
   additionalCalculatorBasePrices,
@@ -26,7 +29,14 @@ type FilmKind = 'gloss' | 'matte' | 'selfHealing';
 type CarZone = 'hood' | 'bumper' | 'fenders' | 'headlights' | 'roof' | 'doors';
 type PriceOverrides = Record<string, number>;
 
-export type InquiryValues = { name: string; email: string; consent: boolean; summary: string };
+export type InquiryValues = {
+  name: string;
+  contact: string;
+  preferredMessenger: BvOsMessenger;
+  consent: boolean;
+  summary: string;
+  calculatorData: BvOsCalculatorData;
+};
 export type EstimateSnapshot = {
   title: string;
   companyName: string;
@@ -40,7 +50,7 @@ export type CalculatorToolPageProps = {
   language: Language;
   slug: CalculatorSlug;
   hrefFor: (path: string) => string;
-  onInquiry: (values: InquiryValues) => Promise<void>;
+  onInquiry: (values: InquiryValues) => Promise<BvOsLeadReceipt>;
   onDownloadPdf: (snapshot: EstimateSnapshot) => Promise<void>;
 };
 
@@ -51,8 +61,9 @@ const labels = {
     works: 'Работы', materials: 'Материалы', duration: 'Срок', total: 'Итого',
     estimate: 'Предварительная смета', pdf: 'Скачать PDF', inquiryTitle: 'Обсудить проект',
     inquiryCopy: 'Оставьте контакты — текущая конфигурация будет приложена к обращению.',
-    name: 'Имя', email: 'Электронная почта', consent: 'Согласен(на) на обработку персональных данных для ответа на обращение.',
-    privacyLead: 'Перед отправкой вы передаёте имя, электронную почту и параметры расчёта. Подробнее — в',
+    name: 'Имя', contact: 'Телефон или ник в мессенджере', messenger: 'Предпочтительный способ связи',
+    consent: 'Согласен(на) на обработку персональных данных для ответа на обращение.',
+    privacyLead: 'Перед отправкой вы передаёте имя, контакт и параметры расчёта. Подробнее — в',
     privacy: 'политике конфиденциальности', send: 'Отправить обращение', sending: 'Отправка…',
     success: 'Обращение отправлено. Спасибо, я свяжусь с вами.', error: 'Не удалось отправить обращение. Проверьте данные и попробуйте ещё раз.',
     pdfSuccess: 'PDF подготовлен.', pdfError: 'Не удалось подготовить PDF. Попробуйте ещё раз.',
@@ -78,8 +89,9 @@ const labels = {
     works: 'Work', materials: 'Materials', duration: 'Duration', total: 'Total',
     estimate: 'Preliminary estimate', pdf: 'Download PDF', inquiryTitle: 'Discuss your project',
     inquiryCopy: 'Leave your contact details; the current configuration will be included with your inquiry.',
-    name: 'Name', email: 'Email', consent: 'I agree to the processing of my personal data so you can respond to my inquiry.',
-    privacyLead: 'Before sending, you share your name, email, and estimate settings. Details are in the',
+    name: 'Name', contact: 'Phone or messenger username', messenger: 'Preferred contact method',
+    consent: 'I agree to the processing of my personal data so you can respond to my inquiry.',
+    privacyLead: 'Before sending, you share your name, contact details, and estimate settings. Details are in the',
     privacy: 'privacy policy', send: 'Send inquiry', sending: 'Sending…',
     success: 'Inquiry sent. Thank you — I will be in touch.', error: 'The inquiry could not be sent. Check your details and try again.',
     pdfSuccess: 'PDF is ready.', pdfError: 'Could not prepare the PDF. Please try again.',
@@ -228,8 +240,14 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const [addons, setAddons] = useState({ ceramic: false, glass: false, edge: false });
   const additionalSlug: AdditionalCalculatorValue['slug'] = isAdditionalCalculator ? slug as AdditionalCalculatorValue['slug'] : 'spectehnika-omsk';
   const [additionalValue, setAdditionalValue] = useState<AdditionalCalculatorValue>(() => createDefaultAdditionalCalculatorValue(additionalSlug));
-  const [customer, setCustomer] = useState({ name: '', email: '', consent: false });
+  const [customer, setCustomer] = useState({
+    name: '',
+    contact: '',
+    preferredMessenger: 'telegram' as BvOsMessenger,
+    consent: false,
+  });
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [receipt, setReceipt] = useState<BvOsLeadReceipt | null>(null);
   const [pdfState, setPdfState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [formError, setFormError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
@@ -246,7 +264,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
         + (remontExtras.ceilings ? area * priceOverrides.ceilingRate : 0)
         + (remontExtras.electrical ? area * priceOverrides.electricalRate : 0);
       const days = Math.max(10, Math.round(area * (repair === 'designer' ? 0.72 : repair === 'capital' ? 0.54 : 0.32)));
-      return { works: works + extras, materials, duration: formatDuration(days, language), total: works + materials + extras, details: [] };
+      return { works: works + extras, materials, days, duration: formatDuration(days, language), total: works + materials + extras, details: [] };
     }
     if (!isDetailing) return calculateAdditionalCalculatorEstimate(additionalValue, priceOverrides, language);
     const classPrice = priceOverrides[`car${vehicle[0].toUpperCase()}${vehicle.slice(1)}`] ?? basePrices.carCrossover;
@@ -262,7 +280,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
     const extras = (addons.ceramic ? priceOverrides.addonCeramic : 0) + (addons.glass ? priceOverrides.addonGlass : 0) + (addons.edge ? priceOverrides.addonEdge : 0);
     const materialShare = Math.round(zoneAdjusted * 0.62);
     const days = Math.max(1, Math.ceil(zones.size / 2));
-    return { works: zoneAdjusted - materialShare + extras, materials: materialShare, duration: formatDuration(days, language), total: zoneAdjusted + extras, details: [] };
+    return { works: zoneAdjusted - materialShare + extras, materials: materialShare, days, duration: formatDuration(days, language), total: zoneAdjusted + extras, details: [] };
   }, [isRenovation, isDetailing, area, repair, property, bathroom, remontExtras, priceOverrides, vehicle, zones, film, addons, additionalValue, language]);
 
   const configurationSummary = useMemo(() => {
@@ -306,11 +324,40 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
       setSubmitState('error');
       return;
     }
+    if (customer.name.trim().length < 2 || customer.contact.trim().length < 3) {
+      setFormError(copy.error);
+      setSubmitState('error');
+      return;
+    }
     setSubmitState('sending');
     try {
-      await onInquiry({ name: customer.name.trim(), email: customer.email.trim(), consent: customer.consent, summary: configurationSummary });
+      const modules = isAdditionalCalculator
+        ? additionalValue.slug === 'spectehnika-omsk'
+          ? [`${additionalValue.machine}`, `${additionalValue.quantity} ${additionalValue.unit}`, additionalValue.locationMode === 'outside' ? `${additionalValue.distanceKm} км за городом` : additionalValue.district]
+          : additionalValue.slug === 'mebel-zakaz'
+            ? [additionalValue.layout, `${additionalValue.lengthM} м`, additionalValue.facade, additionalValue.hardware, additionalValue.countertop]
+            : additionalValue.slug === 'zabory-vorota'
+              ? [`${additionalValue.lengthM} м`, `${additionalValue.heightM} м`, additionalValue.material, additionalValue.gate, ...(additionalValue.wicket ? ['калитка'] : [])]
+              : [additionalValue.cleaningType, `${additionalValue.areaM2} м²`, `${additionalValue.bathrooms} санузл(а)`, ...(additionalValue.extras.windows ? ['мытьё окон'] : []), ...(additionalValue.extras.furniture ? ['чистка мебели'] : [])]
+        : configurationSummary.split('\n').slice(4);
+      const calculatorData: BvOsCalculatorData = {
+        projectType: slug,
+        modules,
+        materialsOption: showMaterials ? materialsLabel : (language === 'ru' ? 'Не требуется' : 'Not applicable'),
+        estimatedPrice: estimate.total,
+        estimatedDays: estimate.days,
+      };
+      const submittedReceipt = await onInquiry({
+        name: customer.name.trim(),
+        contact: customer.contact.trim(),
+        preferredMessenger: customer.preferredMessenger,
+        consent: customer.consent,
+        summary: configurationSummary,
+        calculatorData,
+      });
+      setReceipt(submittedReceipt);
       setSubmitState('success');
-      setCustomer({ name: '', email: '', consent: false });
+      setCustomer({ name: '', contact: '', preferredMessenger: 'telegram', consent: false });
     } catch {
       setSubmitState('error');
       setFormError(copy.error);
@@ -503,8 +550,12 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
             <div className="calc-form-grid">
               <label><span className="calc-field-label">{copy.name}</span><input className="calc-field" type="text" name="name" autoComplete="name" minLength={2} required value={customer.name}
                 onChange={(event) => setCustomer((current) => ({ ...current, name: event.currentTarget.value }))} data-testid="input-inquiry-name" /></label>
-              <label><span className="calc-field-label">{copy.email}</span><input className="calc-field" type="email" name="email" autoComplete="email" required value={customer.email}
-                onChange={(event) => setCustomer((current) => ({ ...current, email: event.currentTarget.value }))} data-testid="input-inquiry-email" /></label>
+              <label><span className="calc-field-label">{copy.contact}</span><input className="calc-field" type="text" name="contact" autoComplete="tel" minLength={3} maxLength={120} required value={customer.contact}
+                onChange={(event) => setCustomer((current) => ({ ...current, contact: event.currentTarget.value }))} data-testid="input-inquiry-contact" /></label>
+              <label><span className="calc-field-label">{copy.messenger}</span><select className="calc-field" name="preferredMessenger" value={customer.preferredMessenger}
+                onChange={(event) => setCustomer((current) => ({ ...current, preferredMessenger: event.currentTarget.value as BvOsMessenger }))} data-testid="select-inquiry-messenger">
+                <option value="telegram">Telegram</option><option value="max">MAX</option><option value="whatsapp">WhatsApp</option><option value="phone">{language === 'ru' ? 'Телефон' : 'Phone'}</option>
+              </select></label>
               <label className="calc-check-row calc-form-field-full"><input type="checkbox" checked={customer.consent} onChange={(event) => setCustomer((current) => ({ ...current, consent: event.currentTarget.checked }))} data-testid="input-inquiry-consent" />{copy.consent}</label>
             </div>
             <p className="calc-privacy">
@@ -525,6 +576,10 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
             </div>
             {formError && <p className="calc-form-message error" role="alert" data-testid="status-inquiry-error">{formError}</p>}
             {submitState === 'success' && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.success}</p>}
+            {submitState === 'error' && <div className="calc-actions-inline" role="group" aria-label={language === 'ru' ? 'Быстрая связь' : 'Contact directly'}>
+              <a className="calc-button calc-button-primary" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">Telegram</a>
+              <a className="calc-button" href={MAX_URL} target="_blank" rel="noopener noreferrer">MAX</a>
+            </div>}
           </form>
         </>}
 
@@ -598,6 +653,13 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           </div>
         </DialogContent>
       </Dialog>
+      {receipt && <LeadConfirmationDialog
+        language={language}
+        leadNumber={receipt.leadNumber}
+        estimatedResponseTime={receipt.estimatedResponseTime}
+        open
+        onOpenChange={(open) => { if (!open) setReceipt(null); }}
+      />}
     </main>
   );
 }

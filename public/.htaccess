@@ -7,15 +7,19 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 SetEnvIf Request_URI "^/(en/)?calculators/" CALCULATOR_IFRAME
 
-<Files "config.php">
+<FilesMatch "^(config|bv-os-config)(\.example)?\.php$">
   Require all denied
-</Files>
+</FilesMatch>
 
-<FilesMatch "^(contact|contact-status)\.php$">
+<FilesMatch "^(contact|contact-status|bv-os-lead|bv-os-showcase)\.php$">
   <IfModule mod_headers.c>
     Header always set Cache-Control "no-store, max-age=0"
   </IfModule>
 </FilesMatch>
+
+<Files "bv-os-common.php">
+  Require all denied
+</Files>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

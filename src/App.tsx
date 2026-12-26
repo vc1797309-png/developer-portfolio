@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import ContactForm, { WEB3FORMS_ACCESS_KEY } from './components/contact-form';
+import ContactForm from './components/contact-form';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
 import ProjectCostEstimator from './components/project-cost-estimator';
@@ -34,6 +34,7 @@ import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
 import { getCalculatorSeo } from './lib/calculator-seo';
 import { PROJECT_ESTIMATE_SELECT_EVENT, type ProjectType } from './lib/project-cost-estimate';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
+import { getBvOsAvailability, submitBvOsLead, type BvOsAvailability } from './lib/bvOsClient';
 import {
   Dialog,
   DialogContent,
@@ -447,6 +448,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
   const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
+  const [availability, setAvailability] = useState<BvOsAvailability | null>(null);
   const [conceptPreview, setConceptPreview] = useState<{
     title: string;
     description: string;
@@ -564,6 +566,16 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     updateProjectsPerView();
     window.addEventListener('resize', updateProjectsPerView);
     return () => window.removeEventListener('resize', updateProjectsPerView);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getBvOsAvailability(controller.signal)
+      .then(setAvailability)
+      .catch(() => {
+        // Keep the default availability badge when the optional CRM request is unavailable.
+      });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -733,6 +745,17 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           <div className="container hero-grid">
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
+              <p
+                className={`hero-availability${availability?.isAvailable ? ' is-available' : ''}`}
+                aria-live="polite"
+                data-testid="status-availability"
+              >
+                {availability?.isAvailable
+                  ? `${availability.nextWindowText} · ${availability.freeSlots} ${language === 'ru' ? 'свободных слотов' : 'open slots'}`
+                  : availability
+                    ? (language === 'ru' ? 'Запись на следующую неделю' : 'Booking for next week')
+                    : (language === 'ru' ? 'Напишите, чтобы обсудить сроки' : 'Message me to discuss timing')}
+              </p>
               <h1>
                 {t.hero.title.split(/(3–28)/g).map((part, index) =>
                   part === '3–28'
@@ -1355,37 +1378,18 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   );
 }
 
-async function submitCalculatorInquiry(language: Language, values: InquiryValues) {
-  if (!values.name.trim() || !values.email.trim() || !values.consent) {
+async function submitCalculatorInquiry(values: InquiryValues) {
+  if (!values.name.trim() || !values.contact.trim() || !values.consent) {
     throw new Error('The inquiry form is incomplete.');
   }
-  if (!WEB3FORMS_ACCESS_KEY.trim()) throw new Error('Web3Forms access key is missing.');
-
-  const privacyCopy = portfolioCopy[language].contact.form;
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: WEB3FORMS_ACCESS_KEY.trim(),
-        subject: language === 'ru' ? 'Заявка из калькулятора на сайте-портфолио' : 'Portfolio calculator inquiry',
-        name: values.name.trim(),
-        email: values.email.trim(),
-        message: values.summary,
-        botcheck: '',
-        privacy_consent: privacyCopy.consentAccepted,
-        privacy_consent_text: `${privacyCopy.consentLead} ${privacyCopy.privacyPolicyLink}.`,
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`Web3Forms returned ${response.status}.`);
-    const result = (await response.json()) as { success?: boolean };
-    if (!result.success) throw new Error('Web3Forms did not confirm the inquiry.');
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
+  return submitBvOsLead({
+    clientName: values.name,
+    contact: values.contact,
+    preferredMessenger: values.preferredMessenger,
+    message: values.summary,
+    sourceSection: `Калькулятор: ${values.calculatorData.projectType}`,
+    calculatorData: values.calculatorData,
+  });
 }
 
 async function downloadCalculatorPdf(snapshot: EstimateSnapshot) {
@@ -1425,7 +1429,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           language={language}
           slug={route.slug}
           hrefFor={hrefFor}
-          onInquiry={(values) => submitCalculatorInquiry(language, values)}
+          onInquiry={submitCalculatorInquiry}
           onDownloadPdf={downloadCalculatorPdf}
         />
       ) : isUnknownSlug ? (

@@ -4,6 +4,7 @@ export type AdditionalCalculatorEstimate = {
   works: number;
   materials: number;
   total: number;
+  days: number;
   duration: string;
   details: string[];
 };
@@ -219,6 +220,7 @@ export function calculateAdditionalCalculatorEstimate(
       const location = value.locationMode === 'district'
         ? districtName
         : `${value.distanceKm} ${language === 'ru' ? 'км за городом' : 'km outside Omsk'}`;
+      const days = value.unit === 'shifts' ? value.quantity : Math.max(1, Math.ceil(value.quantity / 8));
       const details = [
         `${language === 'ru' ? 'Техника' : 'Equipment'}: ${machineName}`,
         `${language === 'ru' ? 'Аренда' : 'Rental'}: ${value.unit === 'shifts'
@@ -229,13 +231,15 @@ export function calculateAdditionalCalculatorEstimate(
       ];
       return {
         works, materials, total: works + materials,
+        days,
         duration: value.unit === 'shifts'
           ? (language === 'ru' ? formatRussianCount(value.quantity, 'смена', 'смены', 'смен') : `${value.quantity} ${value.quantity === 1 ? 'shift' : 'shifts'}`)
-          : (language === 'ru' ? `${Math.ceil(value.quantity / 8)} раб. дня` : `${Math.ceil(value.quantity / 8)} working days`),
+          : (language === 'ru' ? `${days} раб. дня` : `${days} working days`),
         details,
       };
     }
     case 'mebel-zakaz': {
+      const days = Math.max(7, Math.ceil(value.lengthM * 2 + 5));
       const layoutFactor = { straight: 1, corner: 1.18, uShape: 1.35 }[value.layout];
       const works = round(value.lengthM * rate(prices, 'furnitureWorkPerM') * layoutFactor);
       const materials = round(value.lengthM * (
@@ -248,7 +252,7 @@ export function calculateAdditionalCalculatorEstimate(
         en: { straight: 'straight', corner: 'corner', uShape: 'U-shaped', eggerLdsp: 'EGGER chipboard', mdfFilm: 'foil MDF', mdfEnamel: 'enamel MDF', standard: 'standard hardware', blum: 'BLUM', laminate: 'laminate', compact: 'compact laminate', quartz: 'quartz' },
       }[language];
       return {
-        works, materials, total: works + materials, duration: formatWorkDays(Math.max(7, Math.ceil(value.lengthM * 2 + 5)), language),
+        works, materials, total: works + materials, days, duration: formatWorkDays(days, language),
         details: [
           `${language === 'ru' ? 'Планировка' : 'Layout'}: ${labels[value.layout]}`,
           `${language === 'ru' ? 'Длина' : 'Length'}: ${value.lengthM} ${language === 'ru' ? 'м' : 'm'}`,
@@ -259,6 +263,7 @@ export function calculateAdditionalCalculatorEstimate(
       };
     }
     case 'zabory-vorota': {
+      const days = Math.max(2, Math.ceil(value.lengthM / 18));
       const area = value.lengthM * value.heightM;
       const materials = round(area * rate(prices, `fence${value.material[0].toUpperCase()}${value.material.slice(1)}PerM2`)
         + rate(prices, value.gate === 'swing' ? 'fenceSwingGate' : 'fenceSlidingAutomaticGate')
@@ -272,8 +277,8 @@ export function calculateAdditionalCalculatorEstimate(
         mesh3d: { ru: '3D-сетка', en: '3D mesh' },
       };
       return {
-        works, materials, total: works + materials,
-        duration: formatWorkDays(Math.max(2, Math.ceil(value.lengthM / 18)), language),
+        works, materials, total: works + materials, days,
+        duration: formatWorkDays(days, language),
         details: [
           `${language === 'ru' ? 'Периметр' : 'Perimeter'}: ${value.lengthM} ${language === 'ru' ? 'м' : 'm'}`,
           `${language === 'ru' ? 'Высота' : 'Height'}: ${value.heightM} ${language === 'ru' ? 'м' : 'm'}`,
@@ -293,13 +298,14 @@ export function calculateAdditionalCalculatorEstimate(
       const cleaningFactor = value.cleaningType === 'postRenovation' ? 1.5 : value.cleaningType === 'deep' ? 1.2 : 1;
       const crewHours = value.areaM2 / 100 * rate(prices, 'cleaningCrewHoursPer100M2') * cleaningFactor
         + value.bathrooms * 0.5 + (value.extras.windows ? 0.75 : 0) + (value.extras.furniture ? 1 : 0);
+      const days = Math.max(1, Math.ceil(crewHours / 8));
       const cleaningType = {
         maintenance: { ru: 'поддерживающая', en: 'maintenance' },
         deep: { ru: 'генеральная', en: 'deep clean' },
         postRenovation: { ru: 'после ремонта', en: 'post-renovation' },
       }[value.cleaningType][language];
       return {
-        works, materials: 0, total: works, duration: formatCrewTime(crewHours, language),
+        works, materials: 0, total: works, days, duration: formatCrewTime(crewHours, language),
         details: [
           `${language === 'ru' ? 'Уборка' : 'Cleaning'}: ${cleaningType}`,
           `${language === 'ru' ? 'Площадь' : 'Area'}: ${value.areaM2} ${language === 'ru' ? 'м²' : 'm²'}`,
