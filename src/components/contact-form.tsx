@@ -17,15 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
+import { TELEGRAM_URL, createEmailDraftUrl } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
-import { submitBvOsLead, type BvOsLeadReceipt } from '@/lib/bvOsClient';
+import MaxDraftLink from '@/components/max-draft-link';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
+import { submitLead, type LeadReceipt } from '@/lib/lead-client';
 
 type ContactValues = {
   name: string;
   contact: string;
-  preferredMethod: 'telegram' | 'whatsapp' | 'call';
+  preferredMethod: 'max' | 'email' | 'telegram' | 'whatsapp' | 'call';
   message: string;
   botcheck: string;
   privacyConsent: boolean;
@@ -35,12 +36,12 @@ export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
   const policyCopy = portfolioCopy[language].contact.privacyPolicy;
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
-  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'partial' | 'error'>('idle');
+  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
-  const [receipt, setReceipt] = useState<BvOsLeadReceipt | null>(null);
+  const [leadReceipt, setLeadReceipt] = useState<LeadReceipt | null>(null);
   const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
-    defaultValues: { name: '', contact: '', preferredMethod: 'telegram', message: '', botcheck: '', privacyConsent: false },
+    defaultValues: { name: '', contact: '', preferredMethod: 'max', message: '', botcheck: '', privacyConsent: false },
   });
   const privacyConsent = form.watch('privacyConsent');
 
@@ -54,19 +55,33 @@ export default function ContactForm({ language }: { language: Language }) {
     if (!values.privacyConsent || values.botcheck.trim() || submissionLock.current) return;
 
     submissionLock.current = true;
+    setLeadReceipt(null);
     setSubmissionState('sending');
 
     try {
-      const receipt = await submitBvOsLead({
-        clientName: values.name,
-        contact: values.contact,
-        preferredMessenger: values.preferredMethod === 'call' ? 'phone' : values.preferredMethod,
-        message: values.message,
+      const messageWithContact = [
+        values.message.trim(),
+        '',
+        `${copy.contactLabel}: ${values.contact.trim()}`,
+        `${copy.preferredContactLabel}: ${copy.preferredContactOptions[values.preferredMethod]}`,
+      ].join('\n');
+      const emailAddress = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact.trim())
+        ? values.contact.trim()
+        : undefined;
+      const result = await submitLead({
+        source: 'contact-form',
         sourceSection: 'Форма обратной связи',
+        name: values.name.trim(),
+        email: emailAddress,
+        contact: values.contact.trim(),
+        preferredMethod: values.preferredMethod,
+        message: messageWithContact,
+        botcheck: values.botcheck,
+        privacyConsent: values.privacyConsent,
       });
-      setReceipt(receipt);
       form.reset();
-      setSubmissionState('success');
+      setLeadReceipt(result.receipt ?? null);
+      setSubmissionState(result.delivery === 'logged' ? 'logged' : 'success');
     } catch {
       setSubmissionState('error');
     } finally {
@@ -128,7 +143,14 @@ export default function ContactForm({ language }: { language: Language }) {
           rules={{
             required: copy.contactRequired,
             maxLength: { value: 120, message: copy.contactTooLong },
-            validate: (value) => value.trim().length >= 3 || copy.contactTooShort,
+            validate: (value) => {
+              const trimmed = value.trim();
+              if (trimmed.length < 3) return copy.contactTooShort;
+              if (form.getValues('preferredMethod') === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmed)) {
+                return copy.emailContactRequired;
+              }
+              return true;
+            },
           }}
           render={({ field }) => (
             <FormItem className="contact-field">
@@ -170,6 +192,8 @@ export default function ContactForm({ language }: { language: Language }) {
                     setSubmissionState('idle');
                   }}
                 >
+                  <option value="max">{copy.preferredContactOptions.max}</option>
+                  <option value="email">{copy.preferredContactOptions.email}</option>
                   <option value="telegram">{copy.preferredContactOptions.telegram}</option>
                   <option value="whatsapp">{copy.preferredContactOptions.whatsapp}</option>
                   <option value="call">{copy.preferredContactOptions.call}</option>
@@ -267,14 +291,46 @@ export default function ContactForm({ language }: { language: Language }) {
         </button>
         {submissionState === 'success' && (
           <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
-            {language === 'ru' ? 'Заявка принята в работу.' : 'Your request has been received.'}
+            {copy.success}
+          </p>
+        )}
+        {submissionState === 'logged' && (
+          <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
+            {copy.logged}
           </p>
         )}
         {submissionState === 'error' && (
           <div className="contact-form-error" role="alert" data-testid="status-contact-form">
             <p className="contact-form-status is-error">{copy.error}</p>
             <div className="contact-form-error-actions">
-              <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MaxDraftLink
+                className="button button-primary"
+                message={[
+                  language === 'ru' ? 'Здравствуйте! Не удалось отправить заявку с сайта.' : 'Hello! I could not submit the website form.',
+                  `${copy.nameLabel}: ${form.getValues('name')}`,
+                  `${copy.contactLabel}: ${form.getValues('contact')}`,
+                  form.getValues('message'),
+                ].join('\n')}
+                language={language}
+                testId="link-contact-error-max"
+              >
+                {copy.errorMax} <ArrowUpRight size={14} />
+              </MaxDraftLink>
+              <a
+                className="button button-secondary"
+                href={createEmailDraftUrl(
+                  language === 'ru' ? 'Заявка с сайта developer-omsk.ru' : 'Inquiry from developer-omsk.ru',
+                  [
+                    `${copy.nameLabel}: ${form.getValues('name')}`,
+                    `${copy.contactLabel}: ${form.getValues('contact')}`,
+                    form.getValues('message'),
+                  ].join('\n'),
+                )}
+                data-testid="link-contact-error-email"
+              >
+                {copy.errorEmail} <ArrowUpRight size={14} />
+              </a>
+              <a className="button button-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 {copy.errorWhatsapp} <ArrowUpRight size={14} />
               </a>
               {TELEGRAM_URL.trim() ? (
@@ -286,9 +342,6 @@ export default function ContactForm({ language }: { language: Language }) {
                   {copy.errorTelegram} <ArrowUpRight size={14} />
                 </button>
               )}
-              <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer">
-                {copy.errorMax} <ArrowUpRight size={14} />
-              </a>
             </div>
           </div>
         )}
@@ -304,6 +357,7 @@ export default function ContactForm({ language }: { language: Language }) {
             <DialogTitle className="privacy-policy-title">{policyCopy.title}</DialogTitle>
             <DialogDescription className="privacy-policy-intro">{policyCopy.intro}</DialogDescription>
           </DialogHeader>
+          <p className="privacy-policy-disclaimer">{policyCopy.disclaimer}</p>
           <div className="privacy-policy-sections">
             {policyCopy.sections.map((section) => (
               <section key={section.title}>
@@ -314,13 +368,13 @@ export default function ContactForm({ language }: { language: Language }) {
           </div>
         </DialogContent>
       </Dialog>
-      {receipt && (
+      {leadReceipt && (
         <LeadConfirmationDialog
           language={language}
-          leadNumber={receipt.leadNumber}
-          estimatedResponseTime={receipt.estimatedResponseTime}
-          open={Boolean(receipt)}
-          onOpenChange={(open) => { if (!open) setReceipt(null); }}
+          leadNumber={leadReceipt.leadNumber}
+          estimatedResponseTime={leadReceipt.estimatedResponseTime}
+          open={Boolean(leadReceipt)}
+          onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />
       )}
     </>

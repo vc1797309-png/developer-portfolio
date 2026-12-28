@@ -2,22 +2,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paymentFaqAnswers, portfolioCopy } from './portfolio-copy.ts';
 
-test('Russian pricing shows the five requested packages, prices, and timelines', () => {
+test('Russian pricing shows the five packages, prices, and timelines', () => {
   const plans = portfolioCopy.ru.pricing.plans;
 
   assert.deepEqual(plans.map(({ title, price, term }) => ({ title, price, term })), [
-    { title: 'Сайт-визитка / Лендинг', price: 'от 9 000 ₽', term: 'Срок: 3–5 рабочих дней' },
-    { title: 'Сайт компании (3–5 страниц)', price: 'от 16 000 ₽', term: 'Срок: 5–7 рабочих дней' },
-    { title: 'Многостраничный сайт / Каталог', price: 'от 24 000 ₽', term: 'Срок: 9–11 рабочих дней' },
-    { title: 'Портал / База знаний', price: 'от 30 000 ₽', term: 'Срок: 14–16 рабочих дней' },
-    { title: 'B2B и CRM-системы', price: 'от 38 000 ₽', term: 'Срок: 12–14 рабочих дней' },
+    { title: 'Сайт-визитка / Лендинг', price: 'от 12 000 ₽', term: 'Срок: 3–5 рабочих дней' },
+    { title: 'Сайт компании (3–5 страниц)', price: 'от 20 000 ₽', term: 'Срок: 5–8 рабочих дней' },
+    { title: 'Многостраничный сайт / Каталог', price: 'от 28 000 ₽', term: 'Срок: 8–12 рабочих дней' },
+    { title: 'Базовая CRM / Учёт заявок', price: 'от 39 000 ₽', term: 'Срок: 10–14 рабочих дней' },
+    { title: 'Отраслевая B2B-система под ключ', price: 'от 65 000 ₽', term: 'Срок: 15–25 рабочих дней' },
+  ]);
+  assert.deepEqual(plans[3].features, [
+    'База клиентов, статусы и роли сотрудников',
+    'Telegram-бот и админ-панель',
+    'Замена Excel без ежемесячной платы за пользователей',
   ]);
   assert.deepEqual(plans[4].features, [
-    'Личные кабинеты и роли сотрудников',
-    'База данных, калькуляторы и генерация PDF',
-    'Уведомления в Telegram и интеграция с картами',
-    'Без ежемесячной платы за систему (сервер отдельно, исходники передаю)',
-    'Оплата по договору: 30% после утверждения ТЗ и прототипа, 70% после сдачи',
+    'Калькуляторы смет и складской учёт',
+    'RBAC, PDF и счета по ИНН',
+    'API-интеграции (DaData, Telegram) и кабинеты клиентов',
+    'Окупается за 4–6 месяцев по сравнению с арендой облачных CRM на команду от 5 человек',
   ]);
   assert.equal(portfolioCopy.ru.pricing.configure, 'Настроить в калькуляторе');
   assert.equal(portfolioCopy.en.pricing.configure, 'Configure in calculator');
@@ -27,6 +31,7 @@ test('both languages group optional features into the three requested categories
   for (const language of ['ru', 'en'] as const) {
     const pricing = portfolioCopy[language].pricing;
     assert.equal(pricing.plans.length, 5);
+    assert.ok(pricing.plans.every(({ title }) => !/портал|knowledge base/i.test(title)));
     assert.deepEqual(pricing.extras.map(({ title }) => title), language === 'ru'
       ? ['Маркетинг и локальное SEO', 'Конверсия и автоматизация', 'Инфраструктура и код']
       : ['Marketing & local SEO', 'Conversion & automation', 'Infrastructure & code']);
@@ -50,7 +55,7 @@ test('both languages group optional features into the three requested categories
       title: 'Конверсия и автоматизация',
       items: [
         'Квиз или калькулятор для клиентов',
-        'Отправка заявок с сайта в Telegram или на почту',
+        'Приём заявок на Email и связь через MAX',
         'Мгновенный поиск, фильтры по тегам и словарь',
       ],
     },
@@ -75,7 +80,7 @@ test('section numbers, technology groups, and compact Russian form placeholders 
   assert.equal(portfolioCopy.ru.projects.kicker.split(' ')[0], '06');
   assert.equal(portfolioCopy.ru.about.kicker.split(' ')[0], '07');
   assert.equal(portfolioCopy.ru.contact.kicker.split(' ')[0], '09');
-  assert.equal(portfolioCopy.ru.hero.title, 'Сайт или CRM для бизнеса в Омске за 3–28 дней —');
+  assert.equal(portfolioCopy.ru.hero.title, 'Сайт или CRM для бизнеса в Омске за 3–25 дней —');
   assert.equal(portfolioCopy.ru.hero.titleAccentLead + portfolioCopy.ru.hero.titleAccent, 'с прозрачной оплатой по договору');
   assert.equal(portfolioCopy.ru.hero.directNote, 'Общаетесь напрямую с разработчиком, без менеджеров и навязанных допуслуг');
   assert.deepEqual(portfolioCopy.ru.about.techGroups.map(({ label }) => label), [
@@ -87,22 +92,30 @@ test('section numbers, technology groups, and compact Russian form placeholders 
   assert.deepEqual(portfolioCopy.ru.about.techGroups[2].items, ['Docker', 'S3', 'REST API', 'SEO']);
   assert.match(portfolioCopy.ru.about.localPresence, /Работаю в Омске/);
   assert.equal(portfolioCopy.ru.contact.form.namePlaceholder, 'Ваше имя');
-  assert.equal(portfolioCopy.ru.contact.form.contactPlaceholder, '+7 999 123-45-67 или @username');
-  assert.equal(portfolioCopy.ru.contact.form.preferredContactOptions.telegram, 'Telegram');
-  assert.equal(portfolioCopy.ru.contact.form.responseNote, 'Заявка придёт напрямую в мой рабочий Telegram — отвечу в течение 2 часов.');
+  assert.equal(portfolioCopy.ru.contact.form.contactPlaceholder, '+7 999 123-45-67, email или @username');
+  assert.equal(portfolioCopy.ru.contact.form.preferredContactOptions.max, 'MAX');
+  assert.equal(portfolioCopy.ru.contact.form.preferredContactOptions.email, 'Email');
+  assert.equal(portfolioCopy.ru.contact.form.responseNote, 'Заявка сразу уходит мне на рабочую почту — отвечу в течение 2 часов или свяжусь в MAX по вашему номеру.');
+  assert.deepEqual(portfolioCopy.ru.benefits.items.length, 6);
+  assert.equal(portfolioCopy.ru.benefits.summary, '5 готовых B2B-систем и CRM с живым демо.');
+  assert.equal(portfolioCopy.ru.nav.crm, 'B2B и CRM');
+  assert.equal(portfolioCopy.ru.nav.calculator, 'Калькулятор');
+  assert.equal(portfolioCopy.ru.nav.projects, 'Примеры сайтов');
+  assert.equal(portfolioCopy.ru.hero.calculateCta, 'Рассчитать стоимость за 30 сек');
 });
 
-test('payment terms distinguish small websites from B2B/CRM in both languages', () => {
-  assert.match(portfolioCopy.ru.pricing.guarantee, /до 25 000 ₽/);
-  assert.match(portfolioCopy.en.pricing.guarantee, /up to RUB 25,000/);
-  assert.match(portfolioCopy.ru.hero.trustBadges[0], /Сайты до 25 000 ₽.*CRM.*30\/70/);
-  assert.match(portfolioCopy.en.hero.trustBadges[0], /Websites up to RUB 25,000.*CRM 30\/70/);
-  assert.match(portfolioCopy.ru.benefits.items[3], /до 25 000 ₽.*30%.*70%/);
-  assert.match(portfolioCopy.en.benefits.items[3], /RUB 25,000.*30%.*70%/);
+test('payment terms use one 25,000 RUB threshold in both languages', () => {
+  assert.match(portfolioCopy.ru.pricing.guarantee, /25 000 ₽.*30%.*70%/);
+  assert.match(portfolioCopy.en.pricing.guarantee, /RUB 25,000.*30%.*70%/);
+  assert.match(portfolioCopy.ru.hero.trustBadges[0], /До 25 000 ₽.*выше.*30\/70/);
+  assert.match(portfolioCopy.en.hero.trustBadges[0], /Up to RUB 25,000.*above that.*30\/70/);
   assert.match(portfolioCopy.ru.process.steps[3].text, /до 25 000 ₽.*30%.*70%/);
   assert.match(portfolioCopy.en.process.steps[3].text, /RUB 25,000.*30%.*70%/);
-  assert.match(paymentFaqAnswers.ru, /до 25 000 ₽.*30%.*70%/);
+  assert.match(paymentFaqAnswers.ru, /25 000 ₽.*30%.*70%/);
   assert.match(paymentFaqAnswers.en, /RUB 25,000.*30%.*70%/);
+  assert.match(portfolioCopy.ru.benefits.items[3], /по СБП.*официального чека самозанятого/);
+  assert.match(portfolioCopy.ru.benefits.items[4], /исходный код.*инструкцию/);
+  assert.match(portfolioCopy.ru.benefits.items[5], /14 дней/);
 
   const paymentCopy = JSON.stringify([
     portfolioCopy.ru.pricing,
@@ -113,7 +126,8 @@ test('payment terms distinguish small websites from B2B/CRM in both languages', 
     portfolioCopy.en.process,
     paymentFaqAnswers,
   ]);
-  assert.doesNotMatch(paymentCopy, /4–6 месяцев|pays back in 4–6 months/i);
+  assert.match(paymentCopy, /4–6 месяцев/);
+  assert.match(paymentCopy, /4–6 months/);
 });
 
 test('the Siberian Master renovation project has Russian and English copy', () => {

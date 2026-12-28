@@ -76,21 +76,39 @@ def php_string_literal(value: str) -> str:
     return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
-def write_telegram_config() -> str:
+def write_contact_config() -> str:
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_port = os.environ.get("SMTP_PORT", "587").strip()
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "")
+    recipient = os.environ.get("LEAD_EMAIL_TO", "tsf@chvladisl.ru").strip()
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        raise ValueError("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID before uploading Telegram configuration.")
 
-    contents = (
-        "<?php\n"
-        "declare(strict_types=1);\n\n"
-        "return [\n"
-        f"    'telegram_bot_token' => {php_string_literal(token)},\n"
-        f"    'telegram_chat_id' => {php_string_literal(chat_id)},\n"
-        "];\n"
+    smtp_values = [smtp_host, smtp_user, smtp_pass]
+    smtp_ready = all(smtp_values) and smtp_port in {"465", "587"} and "@" in recipient
+    telegram_ready = bool(token and chat_id)
+    if any(smtp_values) and not smtp_ready:
+        raise ValueError("SMTP settings are incomplete. Provide SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT, and LEAD_EMAIL_TO.")
+    if not smtp_ready and not telegram_ready:
+        raise ValueError("Set complete SMTP settings or both Telegram variables before uploading the contact configuration.")
+
+    values = {
+        "smtp_host": smtp_host if smtp_ready else "",
+        "smtp_port": smtp_port if smtp_ready else "587",
+        "smtp_user": smtp_user if smtp_ready else "",
+        "smtp_pass": smtp_pass if smtp_ready else "",
+        "lead_email_to": recipient,
+        "telegram_bot_token": token if telegram_ready else "",
+        "telegram_chat_id": chat_id if telegram_ready else "",
+    }
+    contents = "<?php\n" "declare(strict_types=1);\n\n" "return [\n"
+    contents += "".join(
+        f"    '{key}' => {php_string_literal(value)},\n"
+        for key, value in values.items()
     )
-    descriptor, path = tempfile.mkstemp(prefix="beget-telegram-config-", suffix=".php")
+    contents += "];\n"
+    descriptor, path = tempfile.mkstemp(prefix="beget-contact-config-", suffix=".php")
     os.fchmod(descriptor, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as config_file:
         config_file.write(contents)
@@ -138,17 +156,19 @@ def main() -> int:
     mode.add_argument("--dry-run", action="store_true", help="validate settings without connecting")
     mode.add_argument("--check-connection", action="store_true", help="verify FTPS and the target directory without uploading")
     mode.add_argument(
+        "--contact-config-only",
         "--telegram-config-only",
         action="store_true",
-        help="securely upload Telegram settings to api/config.php without rebuilding or uploading the site",
+        dest="contact_config_only",
+        help="securely upload contact delivery settings to api/config.php without rebuilding or uploading the site",
     )
     args = parser.parse_args()
 
     netrc_path: str | None = None
-    telegram_config_path: str | None = None
+    contact_config_path: str | None = None
     try:
         host, user, remote_path, port, password = get_config(require_password=not args.dry_run)
-        files = [] if args.telegram_config_only else check_build_output()
+        files = [] if args.contact_config_only else check_build_output()
         print(f"Target: {user}@{host}:{remote_path} (explicit FTPS port {port})")
 
         if args.dry_run:
@@ -156,14 +176,14 @@ def main() -> int:
             return 0
 
         netrc_path = write_netrc(host, user, password or "")
-        if args.telegram_config_only:
-            telegram_config_path = write_telegram_config()
+        if args.contact_config_only:
+            contact_config_path = write_contact_config()
             run_curl(
                 netrc_path,
                 ftp_url(host, port, remote_path, "api/config.php"),
-                ["--ftp-create-dirs", "--upload-file", telegram_config_path],
+                ["--ftp-create-dirs", "--upload-file", contact_config_path],
             )
-            print("Telegram settings uploaded over explicit FTPS to the protected api/config.php.")
+            print("Contact delivery settings uploaded over explicit FTPS to the protected api/config.php.")
             return 0
 
         if args.check_connection:
@@ -193,9 +213,9 @@ def main() -> int:
                 os.unlink(netrc_path)
             except OSError:
                 pass
-        if telegram_config_path:
+        if contact_config_path:
             try:
-                os.unlink(telegram_config_path)
+                os.unlink(contact_config_path)
             except OSError:
                 pass
 

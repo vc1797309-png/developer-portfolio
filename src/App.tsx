@@ -9,22 +9,29 @@ import {
   ChevronLeft,
   ChevronRight,
   Leaf,
+  Mail,
+  MessageCircle,
   Menu,
   Moon,
   Monitor,
   PackageCheck,
+  Phone,
   Ruler,
   Route,
   ScanLine,
+  Send,
   Server,
   Smartphone,
   Sun,
   Workflow,
   X,
 } from 'lucide-react';
-import { MAX_URL, TELEGRAM_URL } from './lib/contact-links';
+import { EMAIL_ADDRESS, MAX_URL, TELEGRAM_URL, createEmailDraftUrl } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
+import { getBvOsAvailability, submitLead, type LeadSubmissionResult } from './lib/lead-client';
+import { Toaster, toast } from 'sonner';
 import ContactForm from './components/contact-form';
+import MaxDraftLink from './components/max-draft-link';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
 import ProjectCostEstimator from './components/project-cost-estimator';
@@ -34,7 +41,6 @@ import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
 import { getCalculatorSeo } from './lib/calculator-seo';
 import { PROJECT_ESTIMATE_SELECT_EVENT, type ProjectType } from './lib/project-cost-estimate';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
-import { getBvOsAvailability, submitBvOsLead, type BvOsAvailability } from './lib/bvOsClient';
 import {
   Dialog,
   DialogContent,
@@ -80,12 +86,12 @@ const deliveryDemoUrl = 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/';
 
 const contactPhone = '+7 995 515 2981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
-const pricingEstimatorProjects: Record<'businessCard' | 'company' | 'catalog' | 'portal' | 'crm', ProjectType> = {
+const pricingEstimatorProjects: Record<'businessCard' | 'company' | 'catalog' | 'crm-basic' | 'crm-erp', ProjectType> = {
   businessCard: 'landing',
   company: 'company',
   catalog: 'catalog',
-  portal: 'portal',
-  crm: 'crm',
+  'crm-basic': 'crm',
+  'crm-erp': 'erp',
 };
 
 function TelegramAction({
@@ -315,11 +321,14 @@ function detectLanguageFromPath(): Language {
   return route === 'en' ? 'en' : 'ru';
 }
 
-function pricingWhatsAppUrl(planTitle: string, language: Language) {
-  const message = language === 'ru'
-    ? `Здравствуйте! Хочу обсудить тариф «${planTitle}».`
-    : `Hello! I’d like to discuss the ${planTitle} package.`;
-  return `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
+function pricingMessage(plan: { title: string; price: string; term: string; features: string[] }, language: Language) {
+  return [
+    language === 'ru' ? 'Здравствуйте! Хочу обсудить тариф.' : 'Hello! I would like to discuss this package.',
+    `${language === 'ru' ? 'Тариф' : 'Package'}: ${plan.title}`,
+    `${language === 'ru' ? 'Стоимость' : 'Price'}: ${plan.price}`,
+    `${language === 'ru' ? 'Срок' : 'Timeline'}: ${plan.term}`,
+    `${language === 'ru' ? 'Включено' : 'Includes'}:\n${plan.features.map((feature) => `• ${feature}`).join('\n')}`,
+  ].join('\n\n');
 }
 
 function ProjectVisual({ project, language }: { project: Project; language: Language }) {
@@ -448,7 +457,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
   const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
-  const [availability, setAvailability] = useState<BvOsAvailability | null>(null);
+  const [availability, setAvailability] = useState<{ isAvailable: boolean; nextWindowText: string; freeSlots: number } | null>(null);
   const [conceptPreview, setConceptPreview] = useState<{
     title: string;
     description: string;
@@ -551,6 +560,16 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   };
 
   useEffect(() => {
+    let active = true;
+    getBvOsAvailability()
+      .then((result) => { if (active) setAvailability(result); })
+      .catch(() => {
+        // The availability badge keeps a neutral fallback if BV OS is not configured.
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     const updateCardsPerView = () => {
       setConceptsPerView(window.innerWidth <= 680 ? 1 : window.innerWidth <= 900 ? 2 : 3);
     };
@@ -566,16 +585,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     updateProjectsPerView();
     window.addEventListener('resize', updateProjectsPerView);
     return () => window.removeEventListener('resize', updateProjectsPerView);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getBvOsAvailability(controller.signal)
-      .then(setAvailability)
-      .catch(() => {
-        // Keep the default availability badge when the optional CRM request is unavailable.
-      });
-    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -691,12 +700,28 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           </a>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-links">
             <a href="#business-concepts" onClick={closeMenu}>{t.nav.projects}</a>
-            <a href="#process" onClick={closeMenu}>{t.nav.process}</a>
+            <a href="#b2b-concepts" onClick={closeMenu}>{t.nav.crm}</a>
+            <a href="#cost-estimator" onClick={closeMenu}>{t.nav.calculator}</a>
             <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
-            <a href="#benefits" onClick={closeMenu}>{t.nav.benefits}</a>
-            <a href="#about" onClick={closeMenu}>{t.nav.about}</a>
-            <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} onClick={closeMenu} data-testid="link-nav-calculators">{t.nav.calculators}</a>
-            <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.contact} <ArrowUpRight size={14} /></a>
+            <a href="#contact" onClick={closeMenu}>{t.nav.contact}</a>
+            <div className="nav-contact-actions">
+              <a className="button button-primary nav-max" href={MAX_URL} target="_blank" rel="noopener noreferrer" onClick={closeMenu} data-testid="link-header-max">
+                {t.nav.max} <ArrowUpRight size={15} />
+              </a>
+              <a className="button button-secondary nav-email" href={`mailto:${EMAIL_ADDRESS}`} onClick={closeMenu} data-testid="link-header-email">
+                {t.contact.email} <ArrowUpRight size={15} />
+              </a>
+              <TelegramAction
+                label={t.contact.telegram}
+                unavailableLabel={t.contact.telegramUnavailable}
+                testId="link-header-telegram"
+                className="nav-telegram nav-secondary-channel"
+              />
+              <a className="nav-secondary-channel nav-whatsapp" href="https://wa.me/79955152981" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>{t.nav.whatsapp}</a>
+              <a className="nav-phone" href="tel:+79955152981" onClick={closeMenu} aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`} data-testid="link-header-phone">
+                {contactPhone}
+              </a>
+            </div>
           </div>
           <div className="header-actions">
             <a className="language-toggle" href={languageHref} lang={language === 'ru' ? 'en' : 'ru'} aria-label={t.language.linkLabel} data-testid="link-language-toggle">{t.language.switchLabel}</a>
@@ -711,6 +736,12 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             >
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
+            <a className="header-quick-contact header-quick-priority" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.nav.max} data-testid="link-header-max-quick"><MessageCircle size={17} aria-hidden="true" /></a>
+            <a className="header-quick-contact header-quick-priority" href={`mailto:${EMAIL_ADDRESS}`} aria-label={t.contact.email} data-testid="link-header-email-quick"><Mail size={17} aria-hidden="true" /></a>
+            {TELEGRAM_URL.trim()
+              ? <a className="header-quick-contact header-quick-secondary" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.telegram} data-testid="link-header-telegram-quick"><Send size={17} aria-hidden="true" /></a>
+              : <button className="header-quick-contact header-quick-secondary" type="button" disabled aria-label={t.contact.telegramUnavailable}><Send size={17} aria-hidden="true" /></button>}
+            <a className="header-quick-contact header-quick-secondary" href="tel:+79955152981" aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`} data-testid="link-header-phone-quick"><Phone size={17} aria-hidden="true" /></a>
             <button
               className="menu-toggle"
               type="button"
@@ -722,20 +753,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-          </div>
-          <div className="nav-contact-actions">
-            <a className="button button-primary nav-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-header-whatsapp">
-              {t.nav.whatsapp} <ArrowUpRight size={15} />
-            </a>
-            <TelegramAction
-              label={t.contact.telegram}
-              unavailableLabel={t.contact.telegramUnavailable}
-              testId="link-header-telegram"
-              className="nav-telegram"
-            />
-            <a className="button button-secondary nav-max" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-header-max">
-              {t.nav.max} <ArrowUpRight size={15} />
-            </a>
           </div>
         </nav>
       </header>
@@ -757,8 +774,8 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     : (language === 'ru' ? 'Напишите, чтобы обсудить сроки' : 'Message me to discuss timing')}
               </p>
               <h1>
-                {t.hero.title.split(/(3–28)/g).map((part, index) =>
-                  part === '3–28'
+                {t.hero.title.split(/(3–25)/g).map((part, index) =>
+                  part === '3–25'
                     ? <span className="hero-duration-range" key={index}>{part}</span>
                     : part
                 )}{' '}
@@ -766,13 +783,16 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               </h1>
               <p className="hero-copy">{t.hero.description}</p>
               <div className="hero-actions">
-                <a className="button button-primary hero-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={16} /></a>
-                <TelegramAction
-                  label={t.contact.telegram}
-                  unavailableLabel={t.contact.telegramUnavailable}
-                  testId="link-hero-telegram"
-                />
-                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={16} /></a>
+                <a className="button button-primary hero-primary" href="#cost-estimator" data-testid="link-hero-calculator">{t.hero.calculateCta} <ArrowUpRight size={16} /></a>
+                <a className="button button-secondary" href="#b2b-concepts" data-testid="link-hero-crm-demo">{t.hero.crmDemoCta} <ArrowUpRight size={16} /></a>
+              </div>
+              <div className="hero-contact-actions" aria-label={language === 'ru' ? 'Связаться' : 'Contact'}>
+                <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={15} /></a>
+                <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-hero-email">{t.contact.email} <ArrowUpRight size={15} /></a>
+              </div>
+              <div className="hero-secondary-channels">
+                <TelegramAction label={t.contact.telegram} unavailableLabel={t.contact.telegramUnavailable} testId="link-hero-telegram" />
+                <a href="https://wa.me/79955152981" target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp}</a>
               </div>
               <p className="hero-direct-note" data-testid="text-hero-direct-note">{t.hero.directNote}</p>
               <ul className="hero-benefits" aria-label={language === 'ru' ? 'Преимущества работы' : 'Project benefits'}>
@@ -780,7 +800,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                   <li key={badge}><Check size={15} aria-hidden="true" /><span>{badge}</span></li>
                 ))}
               </ul>
-              <p className="hero-phone">{contactPhone}</p>
             </div>
             <div className="hero-showcase reveal">
               <div
@@ -847,6 +866,9 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                           href={deliveryDemoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => toast.info(language === 'ru'
+                            ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
+                            : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...')}
                           data-testid="link-hero-preview-live-demo"
                         >
                           {language === 'ru' ? 'Открыть живое демо →' : 'Open live demo →'}
@@ -926,15 +948,14 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                           {t.concepts.previewConcept} <ArrowUpRight size={15} aria-hidden="true" />
                         </button>
                       )}
-                      <a
+                      <MaxDraftLink
                         className="button button-primary concept-cta"
-                        href={`https://wa.me/79955152981?text=${encodeURIComponent(contactMessage ?? t.concepts.whatsappMessage(title))}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        message={contactMessage ?? t.concepts.whatsappMessage(title)}
+                        language={language}
                         data-testid={`link-business-concept-${id}`}
                       >
-                        {t.concepts.cta} <ArrowUpRight size={15} />
-                      </a>
+                        {language === 'ru' ? t.nav.max : t.nav.max} <ArrowUpRight size={15} />
+                      </MaxDraftLink>
                     </div>
                   </div>
                 </article>
@@ -981,7 +1002,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
 
         <section className="section estimator-section" id="cost-estimator" aria-labelledby="estimator-heading">
           <div className="container">
-            <p className="section-kicker">{language === 'ru' ? '03.5 — КАЛЬКУЛЯТОР СТОИМОСТИ' : '03.5 — PROJECT COST CALCULATOR'}</p>
+            <p className="section-kicker">{language === 'ru' ? 'КАЛЬКУЛЯТОР СТОИМОСТИ' : 'PROJECT COST CALCULATOR'}</p>
             <ProjectCostEstimator language={language} />
           </div>
         </section>
@@ -994,7 +1015,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             </div>
             <div className="pricing-grid">
               {t.pricing.plans.map((plan) => (
-                <article className={`price-card${plan.id === 'company' || plan.id === 'crm' ? ' price-featured' : ''}${plan.id === 'crm' ? ' price-crm' : ''} reveal${plan.id === 'company' || plan.id === 'crm' ? ' reveal-late' : ''}`} key={plan.id}>
+                <article className={`price-card${plan.id === 'company' || plan.id === 'crm-basic' ? ' price-featured' : ''}${plan.id.startsWith('crm-') ? ' price-crm' : ''} reveal${plan.id === 'company' || plan.id === 'crm-basic' ? ' reveal-late' : ''}`} key={plan.id}>
                   <span className="price-number">{plan.kicker}</span>
                   <h3>{plan.title}</h3>
                   <p className="price-amount">{plan.price}</p>
@@ -1007,14 +1028,23 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     ))}
                   </ul>
                   <p className="price-term">{plan.term}</p>
-                  <a
-                    className="button button-secondary price-select"
-                    href={pricingWhatsAppUrl(plan.title, language)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={`link-price-select-${plan.id}`}
+                  <MaxDraftLink
+                    className="button button-primary price-select"
+                    message={pricingMessage(plan, language)}
+                    language={language}
+                    testId={`link-price-select-${plan.id}`}
                   >
-                    {t.pricing.select}
+                    {t.nav.max} <ArrowUpRight size={15} />
+                  </MaxDraftLink>
+                  <a
+                    className="button button-secondary price-select price-email-select"
+                    href={createEmailDraftUrl(
+                      language === 'ru' ? `Обсуждение тарифа: ${plan.title}` : `Package inquiry: ${plan.title}`,
+                      pricingMessage(plan, language),
+                    )}
+                    data-testid={`link-price-email-${plan.id}`}
+                  >
+                    {t.contact.email} <ArrowUpRight size={15} />
                   </a>
                   <button
                     className="button button-secondary price-select price-estimator-select"
@@ -1052,15 +1082,14 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                 {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
               </div>
               <div className="pricing-contact">
-                <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp} <ArrowUpRight size={15} /></a>
+                <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-max">{t.nav.max} <ArrowUpRight size={15} /></a>
+                <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-pricing-email">{t.contact.email} <ArrowUpRight size={15} /></a>
+                <a className="pricing-secondary-channel" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp}</a>
                 <TelegramAction
                   label={t.contact.telegram}
                   unavailableLabel={t.contact.telegramUnavailable}
                   testId="link-pricing-telegram"
                 />
-                <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-pricing-max">
-                  {t.nav.max} <ArrowUpRight size={15} />
-                </a>
                 <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
               </div>
             </div>
@@ -1075,9 +1104,10 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             </div>
             <div className="benefit-list reveal">
               {t.benefits.items.map((benefit, index) => (
-                <div className="benefit-item" key={benefit} data-testid={`text-benefit-${index + 1}`}><span className="benefit-check"><Check size={16} /></span><span className="benefit-index">0{index + 1}</span><p>{benefit}</p></div>
+                <div className="benefit-item" key={benefit} data-testid={`text-benefit-${index + 1}`}><span className="benefit-check"><Check size={16} /></span><p>{benefit}</p></div>
               ))}
             </div>
+            <p className="benefit-summary" data-testid="text-benefit-summary">{t.benefits.summary}</p>
           </div>
         </section>
 
@@ -1297,20 +1327,20 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               </div>
               <div className="contact-side">
                 <div className="contact-actions">
-                    <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-contact-whatsapp">
-                      {t.nav.whatsapp} <ArrowUpRight size={15} />
+                  <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-contact-max">
+                    {t.nav.max} <ArrowUpRight size={15} />
                   </a>
-                    <TelegramAction
-                      label={t.contact.telegram}
-                      unavailableLabel={t.contact.telegramUnavailable}
-                      testId="link-contact-telegram"
-                    />
-                    <a className="button button-secondary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-contact-max">
-                      {t.nav.max} <ArrowUpRight size={15} />
+                  <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-contact-email-primary">
+                    {t.contact.email} <ArrowUpRight size={15} />
                   </a>
+                  <div className="contact-secondary-actions">
+                    {TELEGRAM_URL.trim()
+                      ? <a className="contact-secondary-link" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-telegram">{t.contact.telegram}</a>
+                      : <span className="contact-secondary-link" aria-disabled="true">{t.contact.telegramUnavailable}</span>}
+                    <a className="contact-secondary-link" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-contact-whatsapp">{t.nav.whatsapp}</a>
+                  </div>
                 </div>
-                <p className="contact-number">{language === 'en' ? 'WhatsApp / Telegram / Max / phone:' : 'WhatsApp / Telegram / Max / телефон:'} {contactPhone}</p>
-                <a className="contact-email" href="mailto:tsf@chvladisl.ru" data-testid="link-contact-email">{t.contact.email} <ArrowUpRight size={13} /></a>
+                <p className="contact-number">{language === 'en' ? 'Phone:' : 'Телефон:'} <a href="tel:+79955152981">{contactPhone}</a></p>
                 <p className="contact-honesty">{t.contact.honesty}</p>
               </div>
               <div className="contact-form-wrap is-open" data-testid="contact-form-wrap">
@@ -1349,6 +1379,15 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           <a className="footer-brand" href="#top"><span className="brand-mark"><Braces size={15} /></span><span>{t.footer.brand}</span></a>
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a className="footer-calculators" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} data-testid="link-footer-calculators">{t.nav.calculators}</a>
+          <div className="footer-contact-links" aria-label={language === 'ru' ? 'Контакты' : 'Contact links'}>
+            <a className="footer-primary-contact" href={MAX_URL} target="_blank" rel="noopener noreferrer">{t.nav.max}</a>
+            <a className="footer-primary-contact" href={`mailto:${EMAIL_ADDRESS}`}>{t.contact.email}</a>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{t.nav.whatsapp}</a>
+            {TELEGRAM_URL.trim()
+              ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{t.contact.telegram}</a>
+              : <span aria-disabled="true">{t.contact.telegramUnavailable}</span>}
+            <a href="tel:+79955152981">{contactPhone}</a>
+          </div>
           <a
             className="footer-metrika"
             href="https://metrika.yandex.ru/stat/?id=115118161&amp;from=informer"
@@ -1372,22 +1411,26 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
         tabIndex={showMobileCta ? 0 : -1}
         data-testid="link-mobile-contact-cta"
       >
-        {t.nav.whatsapp} <ArrowUpRight size={16} aria-hidden="true" />
+        {t.contact.title} <ArrowUpRight size={16} aria-hidden="true" />
       </a>
+      <Toaster position="top-center" theme={theme} />
     </div>
   );
 }
 
-async function submitCalculatorInquiry(values: InquiryValues) {
-  if (!values.name.trim() || !values.contact.trim() || !values.consent) {
+async function submitCalculatorInquiry(values: InquiryValues): Promise<LeadSubmissionResult> {
+  if (!values.name.trim() || !values.email.trim() || !values.consent) {
     throw new Error('The inquiry form is incomplete.');
   }
-  return submitBvOsLead({
-    clientName: values.name,
-    contact: values.contact,
-    preferredMessenger: values.preferredMessenger,
+  return submitLead({
+    source: 'calculator',
+    sourceSection: 'Калькулятор стоимости',
+    name: values.name.trim(),
+    email: values.email.trim(),
+    contact: values.email.trim(),
+    preferredMethod: 'email',
     message: values.summary,
-    sourceSection: `Калькулятор: ${values.calculatorData.projectType}`,
+    privacyConsent: values.consent,
     calculatorData: values.calculatorData,
   });
 }

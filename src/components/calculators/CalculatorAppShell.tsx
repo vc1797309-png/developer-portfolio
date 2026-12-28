@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Braces, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Braces, Mail, Menu, MessageCircle, Moon, Phone, Send, Sun, X } from 'lucide-react';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 import { hrefFor, localizedCalculatorPath } from '@/lib/calculator-routes';
+import { EMAIL_ADDRESS, MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
+import { Toaster } from 'sonner';
+
+const contactPhone = '+7 995 515 2981';
+const whatsappUrl = 'https://wa.me/79955152981';
 
 type CalculatorAppShellProps = {
   language: Language;
@@ -49,16 +54,19 @@ export function CalculatorAppShell({ language, routePath, children }: Calculator
           </a>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-links">
             <a href={hrefFor('/#business-concepts')} onClick={() => setMenuOpen(false)}>{copy.nav.projects}</a>
-            <a href={hrefFor('/#process')} onClick={() => setMenuOpen(false)}>{copy.nav.process}</a>
+            <a href={hrefFor('/#b2b-concepts')} onClick={() => setMenuOpen(false)}>{copy.nav.crm}</a>
+            <a href={hrefFor('/#cost-estimator')} onClick={() => setMenuOpen(false)}>{copy.nav.calculator}</a>
             <a href={hrefFor('/#pricing')} onClick={() => setMenuOpen(false)}>{copy.nav.pricing}</a>
-            <a href={hrefFor('/#benefits')} onClick={() => setMenuOpen(false)}>{copy.nav.benefits}</a>
-            <a href={hrefFor('/#about')} onClick={() => setMenuOpen(false)}>{copy.nav.about}</a>
-            <a className="is-active" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} aria-current="page">
-              {copy.nav.calculators}
-            </a>
-            <a className="nav-contact" href={hrefFor('/#contact')} onClick={() => setMenuOpen(false)}>
-              {copy.nav.contact} <ArrowUpRight size={14} />
-            </a>
+            <a href={hrefFor('/#contact')} onClick={() => setMenuOpen(false)}>{copy.nav.contact}</a>
+            <div className="nav-contact-actions">
+              <a className="button button-primary nav-max" href={MAX_URL} target="_blank" rel="noopener noreferrer">{copy.nav.max} <ArrowUpRight size={15} /></a>
+              <a className="button button-secondary nav-email" href={`mailto:${EMAIL_ADDRESS}`}>{copy.contact.email} <ArrowUpRight size={15} /></a>
+              {TELEGRAM_URL.trim()
+                ? <a className="button button-secondary telegram-action nav-telegram nav-secondary-channel" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{copy.contact.telegram} <ArrowUpRight size={15} /></a>
+                : <button className="button button-secondary telegram-action nav-telegram nav-secondary-channel" type="button" disabled title={copy.contact.telegramUnavailable}>{copy.contact.telegram} <ArrowUpRight size={15} /></button>}
+              <a className="nav-secondary-channel nav-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">{copy.nav.whatsapp}</a>
+              <a className="nav-phone" href="tel:+79955152981" aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`}>{contactPhone}</a>
+            </div>
           </div>
           <div className="header-actions">
             <a className="language-toggle" href={hrefFor(languagePath)} lang={language === 'ru' ? 'en' : 'ru'} aria-label={copy.language.linkLabel}>
@@ -75,6 +83,12 @@ export function CalculatorAppShell({ language, routePath, children }: Calculator
             >
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
+            <a className="header-quick-contact header-quick-priority" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={copy.nav.max}><MessageCircle size={17} aria-hidden="true" /></a>
+            <a className="header-quick-contact header-quick-priority" href={`mailto:${EMAIL_ADDRESS}`} aria-label={copy.contact.email}><Mail size={17} aria-hidden="true" /></a>
+            {TELEGRAM_URL.trim()
+              ? <a className="header-quick-contact header-quick-secondary" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={copy.contact.telegram}><Send size={17} aria-hidden="true" /></a>
+              : <button className="header-quick-contact header-quick-secondary" type="button" disabled aria-label={copy.contact.telegramUnavailable}><Send size={17} aria-hidden="true" /></button>}
+            <a className="header-quick-contact header-quick-secondary" href="tel:+79955152981" aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`}><Phone size={17} aria-hidden="true" /></a>
             <button
               className="menu-toggle"
               type="button"
@@ -100,6 +114,15 @@ export function CalculatorAppShell({ language, routePath, children }: Calculator
           <a href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} aria-current="page">
             {copy.nav.calculators}
           </a>
+          <div className="footer-contact-links" aria-label={language === 'ru' ? 'Контакты' : 'Contact links'}>
+            <a className="footer-primary-contact" href={MAX_URL} target="_blank" rel="noopener noreferrer">{copy.nav.max}</a>
+            <a className="footer-primary-contact" href={`mailto:${EMAIL_ADDRESS}`}>{copy.contact.email}</a>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{copy.nav.whatsapp}</a>
+            {TELEGRAM_URL.trim()
+              ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{copy.contact.telegram}</a>
+              : <span aria-disabled="true">{copy.contact.telegramUnavailable}</span>}
+            <a href="tel:+79955152981">{contactPhone}</a>
+          </div>
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a
             className="footer-metrika"
@@ -116,6 +139,7 @@ export function CalculatorAppShell({ language, routePath, children }: Calculator
           <a className="back-top" href="#top" aria-label={copy.footer.backTopAria}>
             {copy.footer.backTop} <ArrowUpRight size={14} />
           </a>
+      <Toaster position="top-center" theme={theme} />
         </div>
       </footer>
     </div>

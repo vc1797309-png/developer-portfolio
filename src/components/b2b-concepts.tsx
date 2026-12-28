@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { toast } from 'sonner';
 import type { Language } from '../lib/portfolio-copy';
+import MaxDraftLink from './max-draft-link';
 
 type System = {
   id: string;
@@ -41,8 +43,8 @@ const systems: System[] = [
     title: 'ИртышДевелопмент CRM',
     industry: 'Недвижимость',
     industryEn: 'Real estate',
-    description: 'Исключает споры между менеджерами и защищает комиссию агентства: система автоматически закрепляет клиента за риелтором на 30 дней, исключает двойные брони квартир и собирает презентацию с расчётом ипотеки в PDF за 10 секунд вместо часа ручной вёрстки.',
-    descriptionEn: 'Prevents disputes between agents and protects agency commissions: it assigns each client to an agent for 30 days, prevents duplicate apartment bookings, and creates a mortgage presentation PDF in 10 seconds instead of an hour of manual layout.',
+    description: 'Убирает путаницу в бронях и защищает комиссию: система фиксирует клиента за риелтором на 30 дней и формирует PDF-оффер за 10 секунд.',
+    descriptionEn: 'Prevents booking confusion and protects commissions: the system assigns each client to an agent for 30 days and creates a PDF offer in 10 seconds.',
     stack: ['Защита комиссии', 'Без двойных броней', 'PDF-презентация за 10 сек', 'Ипотечный расчёт'],
     stackEn: ['Commission protection', 'No duplicate bookings', 'PDF in 10 sec', 'Mortgage estimate'],
     replaces: 'Заменяет Excel-шахматки, ручную верстку КП и споры в общих чатах.',
@@ -58,8 +60,8 @@ const systems: System[] = [
     title: 'AutoCraft 55',
     industry: 'Автосервис',
     industryEn: 'Auto service',
-    description: 'Защищает автосервис от необоснованных претензий при выдаче авто и повышает средний чек: приёмщик отмечает царапины на схеме кузова за 1 минуту, а клиент получает фото скрытых дефектов в смартфон и подтверждает допработы в один клик без долгих созвонов.',
-    descriptionEn: 'Protects the shop from unfounded handoff claims and helps raise the average invoice: the service advisor marks scratches on a body diagram in one minute, while customers review hidden-damage photos and approve extra work on their phone in one tap.',
+    description: 'Снижает споры при выдаче авто: мастер фиксирует сколы на схеме кузова при приёмке, а клиент видит фото «до/после» и согласует допработы со смартфона.',
+    descriptionEn: 'Reduces handoff disputes: a technician marks damage on the body diagram at intake, and the customer reviews before-and-after photos and approves extra work on a phone.',
     stack: ['Защита от претензий', 'Рост среднего чека', 'Согласование со смартфона', 'Загрузка постов'],
     stackEn: ['Fewer disputes', 'Higher average invoice', 'Mobile approvals', 'Bay utilization'],
     replaces: 'Заменяет бумажные акты осмотра, звонки для согласования и доски на стене.',
@@ -75,8 +77,8 @@ const systems: System[] = [
     title: 'ОмскСервис Про',
     industry: 'Выездные услуги',
     industryEn: 'Field services',
-    description: 'Снижает затраты на бензин и увеличивает повторные продажи: система группирует заявки по районам Омска без холостых пробегов, контролирует возврат оборотной тары и автоматически напоминает клиентам, когда пора сделать следующий заказ.',
-    descriptionEn: 'Cuts fuel costs and supports repeat sales: the system groups requests by Omsk district to reduce empty trips, tracks returnable containers, and automatically reminds customers when it is time to reorder.',
+    description: 'Помогает распределять заказы по округам Омска без холостых пробегов, учитывает оборотную тару и напоминает клиентам о повторном заказе.',
+    descriptionEn: 'Groups orders by Omsk district to reduce empty trips, tracks returnable containers, and reminds customers when it is time to reorder.',
     stack: ['Экономия на ГСМ', 'Автоповтор заказов', 'Контроль тары', 'Маршруты по округам'],
     stackEn: ['Fuel savings', 'Repeat-order reminders', 'Container tracking', 'District routing'],
     replaces: 'Заменяет ручную логистику на карте, тетради учёта тары и потери постоянных клиентов.',
@@ -92,8 +94,8 @@ const systems: System[] = [
     title: 'ОмскДоставка 55',
     industry: 'Логистика и доставка',
     industryEn: 'Logistics & delivery',
-    description: 'Исключает недостачи в кассе в конце смены и опоздания курьеров: водитель подтверждает вручение фотографией, а логист в реальном времени контролирует окна доставки и видит точную сумму наличных и переводов на руках у каждого сотрудника.',
-    descriptionEn: 'Prevents end-of-shift cash shortfalls and late deliveries: drivers confirm handoffs with a photo, while dispatchers track delivery windows in real time and see the exact cash and transfer totals held by each employee.',
+    description: 'Закрывает кассовые разрывы в конце смены: курьер отмечает вручение с фото, а логист видит сверку наличных и соблюдение окон доставки в реальном времени.',
+    descriptionEn: 'Helps reconcile cash at the end of a shift: couriers confirm deliveries with a photo while dispatchers track cash reconciliation and delivery windows in real time.',
     stack: ['Без кассовых разрывов', 'Контроль опозданий', 'Фото вручения', 'Сверка наличных'],
     stackEn: ['Fewer cash shortfalls', 'On-time delivery', 'Delivery photos', 'Cash reconciliation'],
     replaces: 'Заменяет вечерний пересчёт чеков вручную, звонки курьерам и таблицы маршрутов.',
@@ -109,8 +111,8 @@ const systems: System[] = [
     title: 'ОмскСпецТех',
     industry: 'Спецтехника и перевозки',
     industryEn: 'Equipment & freight',
-    description: 'Помогает забирать срочные заказы быстрее конкурентов: диспетчер вводит ИНН заказчика, система за 5 секунд подтягивает реквизиты, рассчитывает стоимость подачи техники по карте Омска и формирует готовый счёт на оплату в PDF пока клиент ещё на линии.',
-    descriptionEn: 'Helps win urgent jobs before competitors: the dispatcher enters the customer’s tax ID, the system retrieves company details in five seconds, estimates equipment delivery on an Omsk map, and prepares a PDF invoice while the customer is still on the phone.',
+    description: 'Сокращает время выставления счёта до 1 минуты: реквизиты ЮЛ/ИП подтягиваются по ИНН, а карта Омска сразу рассчитывает стоимость подачи.',
+    descriptionEn: 'Cuts invoice preparation to one minute: company details are retrieved by tax ID, and the Omsk map calculates the equipment delivery cost.',
     stack: ['Счёт за 1 минуту', 'Реквизиты по ИНН', 'Расчёт подачи по Омску', 'Контроль занятости'],
     stackEn: ['Invoice in 1 minute', 'Company details by tax ID', 'Omsk delivery estimate', 'Availability tracking'],
     replaces: 'Заменяет ручное заполнение договоров в Word и долгий просчёт километража.',
@@ -170,15 +172,67 @@ const tabs = [
   { id: 'dentalflow', ru: 'Медицина и стоматология', en: 'Healthcare & dentistry', index: 6 },
 ];
 
-function makeWhatsappUrl(system: System, language: Language) {
-  const message = language === 'ru'
+function makeContactMessage(system: System, language: Language) {
+  return language === 'ru'
     ? system.orderMessageRu ?? `Здравствуйте! Хочу обсудить систему «${system.title}» для моего бизнеса.`
     : system.orderMessageEn ?? `Hello! I’d like to discuss adapting “${system.title}” for my business.`;
-  return `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
+}
+
+function EquipmentDashboardPreview({ language }: { language: Language }) {
+  const isRu = language === 'ru';
+  return (
+    <div className="b2b-dashboard b2b-dashboard-omsk-spectech" aria-hidden="true" data-testid="preview-b2b-omsk-spectech">
+      <div className="b2b-browser-bar">
+        <span className="browser-dots"><i /><i /><i /></span>
+        <span className="browser-address">{isRu ? 'Макет интерфейса · демо-данные' : 'Interface mockup · sample data'}</span>
+        <span className="browser-lock"><Check size={10} /></span>
+      </div>
+      <div className="spectech-app">
+        <aside className="spectech-sidebar">
+          <b>ST</b>
+          <i className="is-active" /><i /><i /><i />
+          <small>Омск<br />СпецТех</small>
+        </aside>
+        <div className="spectech-main">
+          <header className="spectech-toolbar">
+            <div><small>{isRu ? 'ПАНЕЛЬ ДИСПЕТЧЕРА' : 'DISPATCH PANEL'}</small><strong>{isRu ? 'Заявки и техника' : 'Requests & equipment'}</strong></div>
+            <span className="spectech-toolbar-action">{isRu ? '+ Новая заявка' : '+ New request'}</span>
+          </header>
+          <div className="spectech-metrics">
+            <div><small>{isRu ? 'Активные заявки' : 'Active requests'}</small><b>12</b><i>+2</i></div>
+            <div><small>{isRu ? 'Свободная техника' : 'Available equipment'}</small><b>08</b><i>62%</i></div>
+            <div><small>{isRu ? 'На сегодня' : 'Scheduled today'}</small><b>₽84к</b><i>↗</i></div>
+          </div>
+          <div className="spectech-workarea">
+            <section className="spectech-quote">
+              <div className="spectech-section-heading"><strong>{isRu ? 'Быстрый расчёт подачи' : 'Quick delivery estimate'}</strong><span>{isRu ? '1 мин' : '1 min'}</span></div>
+              <div className="spectech-field"><small>{isRu ? 'ИНН клиента' : 'Customer tax ID'}</small><b>••••••••••</b><i>{isRu ? 'Найти' : 'Find'}</i></div>
+              <div className="spectech-field"><small>{isRu ? 'Тип техники' : 'Equipment type'}</small><b>{isRu ? 'Автокран · 25 т' : 'Mobile crane · 25 t'}</b><i>⌄</i></div>
+              <div className="spectech-quote-footer"><span>{isRu ? 'Стоимость подачи' : 'Delivery cost'}</span><b>{isRu ? 'Рассчитывается по маршруту' : 'Calculated by route'}</b></div>
+            </section>
+            <section className="spectech-route">
+              <div className="spectech-section-heading"><strong>{isRu ? 'Маршрут по Омску' : 'Omsk route'}</strong><span>{isRu ? 'Карта' : 'Map'}</span></div>
+              <div className="spectech-map">
+                <i className="map-road road-one" /><i className="map-road road-two" /><i className="map-road road-three" />
+                <b className="map-pin pin-start" /><b className="map-pin pin-end" />
+                <span>{isRu ? 'Подача техники' : 'Equipment delivery'}</span>
+              </div>
+            </section>
+          </div>
+          <div className="spectech-equipment">
+            <strong>{isRu ? 'Техника в работе' : 'Equipment status'}</strong>
+            <span><i /> {isRu ? 'Автокран · 25 т' : 'Mobile crane · 25 t'} <b>{isRu ? 'Свободен' : 'Available'}</b></span>
+            <span><i /> {isRu ? 'Экскаватор · 1,2 м³' : 'Excavator · 1.2 m³'} <b>{isRu ? 'На объекте' : 'On site'}</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DashboardPreview({ system, language }: { system: System; language: Language }) {
   const isRu = language === 'ru';
+  if (system.id === 'omsk-spectech') return <EquipmentDashboardPreview language={language} />;
   const rows = system.rows;
   return (
       <div className={`b2b-dashboard b2b-dashboard-${system.id}`} aria-hidden="true">
@@ -278,9 +332,21 @@ export default function B2BConcepts({ language }: { language: Language }) {
             <h2 id="b2b-heading">{isRu ? 'Рабочие системы для бизнеса — уже в деле' : 'Business systems that are already at work'}</h2>
           </div>
           <p>{isRu
-            ? 'Откройте любую систему в один клик — без регистрации и ввода телефона. Протестируйте интерфейс от лица владельца, менеджера или мастера и оцените, как это заменит таблицы Excel и дорогие подписки. Для «ОмскСпецТех» пока доступен визуальный макет, не живое демо.'
-            : 'Open the published systems in one click—no registration or phone number needed. Test demo workflows as an owner, manager, or technician and see how they can replace spreadsheets and costly subscriptions. The OmskSpetsTech card is a mockup, not a public demo.'}</p>
+            ? 'Откройте живые демо в один клик — без регистрации и ввода телефона. Протестируйте интерфейс от лица владельца, менеджера или мастера и оцените, как это заменит таблицы Excel и дорогие подписки.'
+            : 'Open live demos in one click—no registration or phone number needed. Test demo workflows as an owner, manager, or technician and see how they can replace spreadsheets and costly subscriptions.'}</p>
         </div>
+
+        <aside className="b2b-architecture-badge" data-testid="text-b2b-architecture-offer">
+          <span className="b2b-architecture-marker" aria-hidden="true"><Check size={15} /></span>
+          <div>
+            <strong>{isRu
+              ? 'Базовая архитектура уже готова: адаптирую любую систему под процессы вашей компании за 7–14 дней вместо 2 месяцев разработки с нуля'
+              : 'The base architecture is ready: I can adapt a system to your company processes in 7–14 days instead of building from scratch for two months'}</strong>
+            <small>{isRu
+              ? 'Срок и состав работ уточняются после разбора процессов и фиксируются в договоре.'
+              : 'Scope and timing are confirmed after reviewing your workflows and written into the agreement.'}</small>
+          </div>
+        </aside>
 
         <div className="b2b-tabs" role="group" aria-label={isRu ? 'Отрасли систем' : 'System industries'}>
           {tabs.map((tab) => (
@@ -340,14 +406,23 @@ export default function B2BConcepts({ language }: { language: Language }) {
                     {isRu ? system.replaces : system.replacesEn}
                   </p>
                   <div className="b2b-actions">
-                    <a className="b2b-demo-link" href={DEMO_URLS[system.id]} target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'} rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'} data-testid={`link-demo-b2b-${system.id}`}>
+                    <a
+                      className="b2b-demo-link"
+                      href={DEMO_URLS[system.id]}
+                      target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'}
+                      rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'}
+                      onClick={() => system.screenshot && toast.info(isRu
+                        ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
+                        : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...')}
+                      data-testid={`link-demo-b2b-${system.id}`}
+                    >
                       {system.screenshot
                         ? (isRu ? 'Открыть живое демо' : 'Open live demo')
                         : (isRu ? 'Смотреть макет' : 'View mockup')} <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
-                    <a className="b2b-order-link" href={makeWhatsappUrl(system, language)} target="_blank" rel="noopener noreferrer" data-testid={`link-order-b2b-${system.id}`}>
-                      {isRu ? 'Заказать под мой бизнес' : 'Adapt for my business'}
-                    </a>
+                    <MaxDraftLink className="b2b-order-link" message={makeContactMessage(system, language)} language={language} testId={`link-order-b2b-${system.id}`}>
+                      {isRu ? 'Написать в MAX' : 'Message on MAX'}
+                    </MaxDraftLink>
                   </div>
                 </div>
               </article>
