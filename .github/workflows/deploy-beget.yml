@@ -42,7 +42,7 @@ jobs:
         run: npm ci
 
       - name: Check TypeScript
-        run: npm run typecheck
+        run: npx --yes --package=typescript@5.9.3 tsc -p tsconfig.json --noEmit
 
       - name: Run tests
         run: npm test
