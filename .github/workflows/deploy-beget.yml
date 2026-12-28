@@ -1,0 +1,87 @@
+name: Build and deploy portfolio to Beget
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/deploy-beget.yml"
+      - "src/**"
+      - "public/**"
+      - "dist/public/**"
+      - "scripts/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "vite.config.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beget-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build and validate static pages
+        run: npm run build
+
+      - name: Check Beget settings
+        id: beget
+        env:
+          BEGET_FTP_HOST: ${{ vars.BEGET_FTP_HOST }}
+          BEGET_FTP_USER: ${{ vars.BEGET_FTP_USER }}
+          BEGET_FTP_REMOTE_PATH: ${{ vars.BEGET_FTP_REMOTE_PATH }}
+          BEGET_FTP_PASSWORD: ${{ secrets.BEGET_FTP_PASSWORD || secrets.BEGET_SFTP_PASSWORD }}
+        run: |
+          if [ -z "$BEGET_FTP_HOST" ] || [ -z "$BEGET_FTP_USER" ] || \
+             [ -z "$BEGET_FTP_REMOTE_PATH" ] || [ -z "$BEGET_FTP_PASSWORD" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Beget deployment is skipped. Configure the repository variables and BEGET_FTP_PASSWORD or BEGET_SFTP_PASSWORD secret."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify the FTPS account and destination
+        if: steps.beget.outputs.configured == 'true'
+        env:
+          BEGET_FTP_HOST: ${{ vars.BEGET_FTP_HOST }}
+          BEGET_FTP_USER: ${{ vars.BEGET_FTP_USER }}
+          BEGET_FTP_REMOTE_PATH: ${{ vars.BEGET_FTP_REMOTE_PATH }}
+          BEGET_FTP_PORT: ${{ vars.BEGET_FTP_PORT || '21' }}
+          BEGET_FTP_PASSWORD: ${{ secrets.BEGET_FTP_PASSWORD || secrets.BEGET_SFTP_PASSWORD }}
+        run: python3 scripts/deploy-beget-ftps.py --check-connection
+
+      - name: Upload the validated site
+        if: steps.beget.outputs.configured == 'true'
+        env:
+          BEGET_FTP_HOST: ${{ vars.BEGET_FTP_HOST }}
+          BEGET_FTP_USER: ${{ vars.BEGET_FTP_USER }}
+          BEGET_FTP_REMOTE_PATH: ${{ vars.BEGET_FTP_REMOTE_PATH }}
+          BEGET_FTP_PORT: ${{ vars.BEGET_FTP_PORT || '21' }}
+          BEGET_FTP_PASSWORD: ${{ secrets.BEGET_FTP_PASSWORD || secrets.BEGET_SFTP_PASSWORD }}
+        run: python3 scripts/deploy-beget-ftps.py
