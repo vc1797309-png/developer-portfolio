@@ -55,6 +55,7 @@ if (
     bvOsRespond(422, ['ok' => false, 'error' => 'invalid_form']);
 }
 
+$utmInput = is_array($input['utm'] ?? null) ? $input['utm'] : [];
 $payload = [
     'clientName' => $clientName,
     'contact' => $contact,
@@ -63,7 +64,11 @@ $payload = [
     'sourceSection' => $sourceSection,
     'selectedProjectName' => $selectedProjectName,
     'calculatorData' => $calculatorData,
-    'utm' => is_array($input['utm'] ?? null) ? $input['utm'] : [],
+    'utm' => [
+        'source' => trim((string) ($utmInput['source'] ?? $utmInput['utm_source'] ?? '')),
+        'medium' => trim((string) ($utmInput['medium'] ?? $utmInput['utm_medium'] ?? '')),
+        'campaign' => trim((string) ($utmInput['campaign'] ?? $utmInput['utm_campaign'] ?? '')),
+    ],
     'pageUrl' => (string) ($input['pageUrl'] ?? ''),
     'website_url' => '',
 ];

@@ -60,6 +60,17 @@ function bvOsRateLimit(string $ip): bool
     return true;
 }
 
+function bvOsConfig(): array
+{
+    $configPath = __DIR__ . '/bv-os-config.php';
+    if (!is_file($configPath)) {
+        return [];
+    }
+
+    $config = require $configPath;
+    return is_array($config) ? $config : [];
+}
+
 function bvOsApiKey(): string
 {
     $key = trim((string) getenv('BV_OS_API_KEY'));
@@ -67,13 +78,39 @@ function bvOsApiKey(): string
         return $key;
     }
 
-    $configPath = __DIR__ . '/bv-os-config.php';
-    if (!is_file($configPath)) {
+    return trim((string) (bvOsConfig()['api_key'] ?? ''));
+}
+
+function bvOsApiBaseUrl(): string
+{
+    $baseUrl = trim((string) getenv('BV_OS_API_BASE_URL'));
+    if ($baseUrl === '') {
+        $baseUrl = trim((string) (bvOsConfig()['api_base_url'] ?? ''));
+    }
+    if ($baseUrl === '') {
+        $baseUrl = 'https://212-233-79-211.sslip.io/bv-os/api';
+    }
+
+    $parts = parse_url($baseUrl);
+    if (
+        !filter_var($baseUrl, FILTER_VALIDATE_URL) ||
+        !is_array($parts) ||
+        strtolower((string) ($parts['scheme'] ?? '')) !== 'https' ||
+        empty($parts['host']) ||
+        isset($parts['user']) ||
+        isset($parts['pass']) ||
+        isset($parts['query']) ||
+        isset($parts['fragment'])
+    ) {
         return '';
     }
 
-    $config = require $configPath;
-    return is_array($config) ? trim((string) ($config['api_key'] ?? '')) : '';
+    return rtrim($baseUrl, '/');
+}
+
+function bvOsReplitAccessToken(): string
+{
+    return trim((string) getenv('BV_OS_REPLIT_ACCESS_TOKEN'));
 }
 
 function bvOsProxy(string $method, ?array $payload = null): array
@@ -82,7 +119,11 @@ function bvOsProxy(string $method, ?array $payload = null): array
         bvOsRespond(503, ['ok' => false, 'error' => 'delivery_unavailable']);
     }
 
-    $url = 'https://212-233-79-211.sslip.io/bv-os/api' . ($method === 'GET'
+    $baseUrl = bvOsApiBaseUrl();
+    if ($baseUrl === '' || bvOsApiKey() === '') {
+        bvOsRespond(503, ['ok' => false, 'error' => 'crm_not_configured']);
+    }
+    $url = $baseUrl . ($method === 'GET'
         ? '/public/showcase'
         : '/integrations/website-lead');
     $curl = curl_init($url);
@@ -91,6 +132,10 @@ function bvOsProxy(string $method, ?array $payload = null): array
     }
 
     $headers = ['Accept: application/json', 'x-api-key: ' . bvOsApiKey()];
+    $externalAccessToken = bvOsReplitAccessToken();
+    if ($externalAccessToken !== '') {
+        $headers[] = 'Authorization: Bearer ' . $externalAccessToken;
+    }
     $options = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 5,
