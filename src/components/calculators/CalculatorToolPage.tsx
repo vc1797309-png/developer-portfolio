@@ -530,10 +530,19 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
             <p className="calc-section-copy">{copy.inquiryCopy}</p>
             <div className="calc-form-grid">
               <label><span className="calc-field-label">{copy.name}</span><input className="calc-field" type="text" name="name" autoComplete="name" minLength={2} required value={customer.name}
-                onChange={(event) => setCustomer((current) => ({ ...current, name: event.currentTarget.value }))} data-testid="input-inquiry-name" /></label>
+                onChange={(event) => {
+                  const name = event.currentTarget.value;
+                  setCustomer((current) => ({ ...current, name }));
+                }} data-testid="input-inquiry-name" /></label>
               <label><span className="calc-field-label">{copy.email}</span><input className="calc-field" type="email" name="email" autoComplete="email" required value={customer.email}
-                onChange={(event) => setCustomer((current) => ({ ...current, email: event.currentTarget.value }))} data-testid="input-inquiry-email" /></label>
-              <label className="calc-check-row calc-form-field-full"><input type="checkbox" checked={customer.consent} onChange={(event) => setCustomer((current) => ({ ...current, consent: event.currentTarget.checked }))} data-testid="input-inquiry-consent" />{copy.consent}</label>
+                onChange={(event) => {
+                  const email = event.currentTarget.value;
+                  setCustomer((current) => ({ ...current, email }));
+                }} data-testid="input-inquiry-email" /></label>
+              <label className="calc-check-row calc-form-field-full"><input type="checkbox" checked={customer.consent} onChange={(event) => {
+                const consent = event.currentTarget.checked;
+                setCustomer((current) => ({ ...current, consent }));
+              }} data-testid="input-inquiry-consent" />{copy.consent}</label>
             </div>
             <p className="calc-privacy">
               {copy.privacyLead}{' '}
