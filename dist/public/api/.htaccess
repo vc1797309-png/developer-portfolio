@@ -1,0 +1,9 @@
+<FilesMatch "^(config|router|bv-os-config|bv-os-common)\.php$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "^(contact|contact-status|send-lead|bv-os-showcase|bv-os-lead)\.php$">
+  <IfModule mod_headers.c>
+    Header always set Cache-Control "no-store, max-age=0"
+  </IfModule>
+</FilesMatch>

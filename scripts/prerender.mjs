@@ -76,11 +76,12 @@ try {
           '@id': `${pageUrl}#professional-service`,
           name: isEnglish ? 'Website development for small businesses' : 'Разработка сайтов для малого бизнеса',
           url: pageUrl,
+          telephone: '+7 995 515 2981',
           provider: { '@id': `${pageUrl}#person` },
           areaServed: { '@type': 'City', name: isEnglish ? 'Omsk' : 'Омск' },
           serviceType: isEnglish
-            ? ['Landing pages', 'Business websites', 'Reference guides and catalogs']
-            : ['Лендинги', 'Сайты-визитки', 'Справочники и каталоги'],
+            ? ['Landing pages', 'Business websites', 'Product and service catalogs', 'Basic CRM and lead tracking', 'Industry B2B systems / ERP']
+            : ['Лендинги', 'Сайты компаний', 'Каталоги товаров и услуг', 'Базовая CRM и учёт заявок', 'Отраслевые B2B-системы и ERP'],
         },
         {
           '@type': 'WebSite',

@@ -3,7 +3,7 @@ import './business-savings.css';
 export type BusinessSavingsLanguage = 'ru' | 'en';
 const TEAM_SIZES = [5, 7, 10] as const;
 const CLOUD_PER_USER_MONTH = 1200;
-const CUSTOM_DEVELOPMENT = 38000;
+const CUSTOM_DEVELOPMENT = 39000;
 const CUSTOM_HOSTING_MONTH = 400;
 const annualCloud = (users: number) => users * CLOUD_PER_USER_MONTH * 12;
 const firstYearCustom = CUSTOM_DEVELOPMENT + CUSTOM_HOSTING_MONTH * 12;
@@ -14,13 +14,13 @@ const translations = {
     title: 'Как это экономит деньги бизнеса', intro: 'Пример сравнения облачной подписки и собственной CRM для команды из 5, 7 или 10 пользователей. Это оценка затрат, а не обещание экономии.', users: 'Пользователей', annualCloud: 'Облако за год', customFirstYear: 'Своя CRM, первый год', difference: 'Разница за первый год',
     assumptions: 'Допущения', perUser: 'примерно / пользователь / месяц', development: 'разработка CRM, от', hosting: 'хостинг / месяц',
     team: 'Команда',
-    noteLead: 'Важно:', note: 'это иллюстративный расчёт. Цены облачных провайдеров и объём услуг различаются; собственная разработка, хостинг и поддержка не взаимозаменяемы с каждой подпиской. Расчёт использует тариф CRM от 38 000 ₽ и не гарантирует конкретную экономию.',
+    noteLead: 'Важно:', note: 'это иллюстративный расчёт. Цены облачных провайдеров и объём услуг различаются; собственная разработка, хостинг и поддержка не взаимозаменяемы с каждой подпиской. Расчёт использует стартовую цену CRM 39 000 ₽ и не гарантирует конкретную экономию.',
   },
   en: {
     title: 'How this can affect business costs', intro: 'An example comparing a cloud subscription with a custom CRM for teams of 5, 7, or 10 users. It is an estimate of costs, not a promise of savings.', users: 'Users', annualCloud: 'Cloud, per year', customFirstYear: 'Custom CRM, first year', difference: 'First-year difference',
     assumptions: 'Assumptions', perUser: 'approx. / user / month', development: 'CRM development, from', hosting: 'hosting / month',
     team: 'Team',
-    noteLead: 'Note:', note: 'this is an illustrative calculation. Cloud provider prices and scope vary; custom development, hosting, and support are not interchangeable with every subscription. It uses a starting CRM development price of RUB 38,000 and does not guarantee a specific saving.',
+    noteLead: 'Note:', note: 'this is an illustrative calculation. Cloud provider prices and scope vary; custom development, hosting, and support are not interchangeable with every subscription. It uses a starting CRM development price of RUB 39,000 and does not guarantee a specific saving.',
   },
 } as const;
 

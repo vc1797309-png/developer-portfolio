@@ -5,21 +5,20 @@ RewriteRule ^(.*)$ https://developer-omsk.ru/$1 [R=301,L]
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+RewriteRule ^api/send-lead/?$ api/send-lead.php [L,QSA]
+RewriteRule ^api/bv-os-showcase/?$ api/bv-os-showcase.php [L,QSA]
+
 SetEnvIf Request_URI "^/(en/)?calculators/" CALCULATOR_IFRAME
 
-<FilesMatch "^(config|bv-os-config)(\.example)?\.php$">
+<FilesMatch "^(config|bv-os-config)\.php$">
   Require all denied
 </FilesMatch>
 
-<FilesMatch "^(contact|contact-status|bv-os-lead|bv-os-showcase)\.php$">
+<FilesMatch "^(contact|contact-status|send-lead|bv-os-showcase|bv-os-lead)\.php$">
   <IfModule mod_headers.c>
     Header always set Cache-Control "no-store, max-age=0"
   </IfModule>
 </FilesMatch>
-
-<Files "bv-os-common.php">
-  Require all denied
-</Files>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

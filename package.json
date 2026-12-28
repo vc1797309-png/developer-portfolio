@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts && node scripts/prerender.mjs && node ../../scripts/validate-site-seo.mjs developer-portfolio",
+    "build": "vite build --config vite.config.ts && node scripts/prerender.mjs && node scripts/validate-site-seo.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/pricing.test.ts src/lib/project-cost-estimate.test.ts src/lib/calculator-routes.test.ts src/lib/calculator-additional-estimates.test.ts src/lib/calculator-seo.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/pricing.test.ts src/lib/project-cost-estimate.test.ts src/lib/contact-links.test.ts src/lib/calculator-routes.test.ts src/lib/calculator-additional-estimates.test.ts src/lib/calculator-seo.test.ts",
     "deploy:beget": "npm run build && python3 scripts/deploy-beget-ftps.py"
   },
   "devDependencies": {

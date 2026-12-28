@@ -2,29 +2,6 @@ import { useState, type KeyboardEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { paymentFaqAnswers } from '../lib/portfolio-copy';
 
-const guarantees = [
-  {
-    title: 'Договор',
-    text: 'Фиксируем объём, сроки и цену письменно до старта.',
-  },
-  {
-    title: 'Чек и законность',
-    text: 'Безопасная сделка по договору: оплата на счёт или по СБП с выдачей официального чека самозанятого для бухгалтерии.',
-  },
-  {
-    title: 'Оплата по договору',
-    text: 'Для сайтов до 25 000 ₽ — после приёмки; для B2B/CRM — 30% после утверждения ТЗ и прототипа, 70% после сдачи.',
-  },
-  {
-    title: '14 дней поддержки',
-    text: 'После сдачи бесплатно исправляю ошибки и вношу мелкие правки.',
-  },
-  {
-    title: 'Полная автономность',
-    text: 'После сдачи вы получаете исходный код, все доступы и понятную пошаговую инструкцию, как самостоятельно менять цены и фото.',
-  },
-];
-
 const russianQuestions = [
   {
     question: 'Чем вы лучше конструктора Tilda за 900 ₽ в месяц?',
@@ -32,7 +9,7 @@ const russianQuestions = [
   },
   {
     question: 'Сколько времени занимает разработка?',
-    answer: 'Лендинг — 3–5 рабочих дней, сайт компании — 5–7, каталог — 9–11, портал — 14–16, B2B/CRM — 12–14 рабочих дней. Итоговый срок с выбранными модулями фиксируется в договоре.',
+    answer: 'Лендинг — 3–5 рабочих дней, сайт компании — 5–8, каталог — 8–12, базовая CRM — 10–14, отраслевая ERP — 15–25 рабочих дней. Это базовые сроки; дополнительные модули увеличивают смету и срок. Итоговые условия фиксируем в договоре.',
   },
   {
     question: 'У меня нет фото и текстов. Это проблема?',
@@ -64,7 +41,7 @@ const russianQuestions = [
   },
   {
     question: 'Встречаемся ли лично?',
-    answer: 'В Омске — да, могу встретиться в центре города. Также весь процесс спокойно ведётся в WhatsApp, Telegram или Max — так даже быстрее.',
+    answer: 'В Омске — да, могу встретиться в центре города. Основные каналы связи — Email и MAX; Telegram и WhatsApp остаются дополнительными.',
   },
   {
     question: 'Первая консультация — правда бесплатно?',
@@ -83,7 +60,7 @@ const englishQuestions = [
   },
   {
     question: 'How long does development take?',
-    answer: 'A landing page takes 3–5 business days, a company website 5–7, a catalog 9–11, a portal 14–16, and a B2B/CRM system 12–14 business days. The final timeline, including selected modules, is written into the agreement.',
+    answer: 'A landing page takes 3–5 business days, a company website 5–8, a catalog 8–12, a basic CRM 10–14, and an industry ERP 15–25 business days. These are base timelines; add-on modules increase the estimate. The final terms go into the agreement.',
   },
   {
     question: 'I don’t have photos or copy. Is that a problem?',
@@ -115,7 +92,7 @@ const englishQuestions = [
   },
   {
     question: 'Can we meet in person?',
-    answer: 'Yes, in Omsk I can meet in the city center. We can also handle the whole project through WhatsApp, Telegram, or Max.',
+    answer: 'Yes, in Omsk I can meet in the city center. Email and MAX are my primary contact channels; Telegram and WhatsApp are alternatives.',
   },
   {
     question: 'Is the first consultation really free?',
@@ -131,7 +108,6 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
   const questions = language === 'ru' ? russianQuestions : englishQuestions;
   const [activeCategory, setActiveCategory] = useState(0);
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
-  const [guaranteesOpen, setGuaranteesOpen] = useState(false);
   const categories = language === 'ru'
     ? ['Цены и оплата', 'Сроки и процесс', 'Права и поддержка']
     : ['Pricing and payment', 'Timeline and process', 'Rights and support'];
@@ -152,55 +128,11 @@ export default function RussianTrustSections({ language }: { language: 'ru' | 'e
 
   return (
     <>
-      {language === 'ru' && (
-        <section className="section trust-section" aria-labelledby="guarantees-heading" data-testid="section-guarantees">
-          <div className="container">
-            <div className="trust-disclosure reveal">
-              <div className="section-head">
-                <div>
-                  <p className="section-kicker">УСЛОВИЯ РАБОТЫ</p>
-                  <h2 id="guarantees-heading">Гарантии и порядок работы</h2>
-                </div>
-                <button
-                  className={`disclosure-toggle${guaranteesOpen ? ' is-open' : ''}`}
-                  type="button"
-                  aria-expanded={guaranteesOpen}
-                  aria-controls="guarantees-content"
-                  aria-label={guaranteesOpen ? 'Свернуть гарантии' : 'Показать гарантии'}
-                  onClick={() => setGuaranteesOpen((open) => !open)}
-                  data-testid="button-guarantees-disclosure"
-                >
-                  <ChevronRight size={20} aria-hidden="true" />
-                </button>
-              </div>
-              <div className={`disclosure-panel${guaranteesOpen ? ' is-open' : ''}`} id="guarantees-content" aria-hidden={!guaranteesOpen}>
-                <div className="disclosure-panel-inner">
-                  <div className="trust-grid">
-                    {guarantees.map(({ title, text }, index) => (
-                      <article className="trust-card reveal" key={title} data-testid={`card-guarantee-${index + 1}`}>
-                        <span className="trust-card-index">0{index + 1}</span>
-                        <h3>{title}</h3>
-                        <p>{text}</p>
-                      </article>
-                    ))}
-                  </div>
-                  <p className="trust-note">
-                    {language === 'ru'
-                      ? 'Портфолио — 5 опубликованных справочников, 7 B2B-систем, 6 из них с живым демо, и 9 дизайн-концепций.'
-                      : 'Portfolio: 5 published guides, 7 B2B systems, 6 with live demos, and 9 design concepts.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="section faq-section" id="faq" aria-labelledby="faq-heading" data-testid="section-faq">
         <div className="container">
           <div className="section-head reveal">
             <div>
-              <p className="section-kicker">08 — FAQ</p>
+              <p className="section-kicker">{language === 'ru' ? '08 — ЧАСТЫЕ ВОПРОСЫ' : '08 — FAQ'}</p>
               <h2 id="faq-heading">{language === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2>
             </div>
           </div>
