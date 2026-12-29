@@ -8,6 +8,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { portfolioCopy } from '@/lib/portfolio-copy';
+import { AntiSpamField } from '@/components/anti-spam-field';
+import { LeadSubmissionError } from '@/lib/lead-client';
+import { useAntiSpam } from '@/lib/use-anti-spam';
 import type { CalculatorSlug } from '@/lib/calculator-routes';
 import {
   additionalCalculatorBasePrices,
@@ -34,6 +37,7 @@ export type InquiryValues = {
   name: string;
   email: string;
   consent: boolean;
+  company_site: string;
   summary: string;
   calculatorData: CalculatorLeadData;
 };
@@ -206,6 +210,7 @@ function CarMap({ selected, onToggle, language }: { selected: Set<CarZone>; onTo
 
 export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownloadPdf }: CalculatorToolPageProps) {
   const copy = labels[language];
+  const antiSpam = useAntiSpam(language);
   const privacyCopy = portfolioCopy[language].contact.privacyPolicy;
   const isRenovation = slug === 'remont-kvartir';
   const isDetailing = slug === 'auto-detailing';
@@ -332,8 +337,24 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
     setFormError('');
     setInquiryAttempted(true);
     setInquiryTouched({ name: true, email: true, consent: true });
+    if (antiSpam.getHoneypotValue()) {
+      setSubmitState('success');
+      antiSpam.startCooldown();
+      return;
+    }
     if (customer.name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(customer.email.trim()) || !customer.consent) {
       setSubmitState('idle');
+      return;
+    }
+    const antiSpamCheck = antiSpam.checkBeforeSubmit();
+    if (!antiSpamCheck.allowed) {
+      if (antiSpamCheck.reason === 'honeypot') {
+        setSubmitState('success');
+        antiSpam.startCooldown();
+        return;
+      }
+      setFormError(antiSpam.getBlockMessage(antiSpamCheck.reason));
+      setSubmitState('error');
       return;
     }
     setSubmitState('sending');
@@ -345,6 +366,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
         name: customer.name.trim(),
         email: customer.email.trim(),
         consent: customer.consent,
+        company_site: antiSpam.getHoneypotValue(),
         summary: configurationSummary,
         calculatorData: {
           projectType: slug,
@@ -356,12 +378,13 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
       });
       setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setSubmitState(result.delivery === 'logged' ? 'logged' : 'success');
+      antiSpam.startCooldown();
       setCustomer({ name: '', email: '', consent: false });
       setInquiryAttempted(false);
       setInquiryTouched({ name: false, email: false, consent: false });
-    } catch {
+    } catch (error) {
       setSubmitState('error');
-      setFormError(copy.error);
+      setFormError(error instanceof LeadSubmissionError && error.status === 429 ? error.message : copy.error);
     }
   };
   const downloadPdf = async () => {
@@ -577,7 +600,8 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
             </aside>
           </div>
 
-          <form className="calc-panel calc-form-panel" onSubmit={submitInquiry} noValidate>
+          <form className="calc-panel calc-form-panel" {...antiSpam.formInteractionProps} onSubmit={submitInquiry} noValidate>
+            <AntiSpamField inputRef={antiSpam.honeypotRef} testId={`honeypot-calculator-${slug}`} />
             <h2 className="calc-section-title">{copy.inquiryTitle}</h2>
             <p className="calc-section-copy">{copy.inquiryCopy}</p>
             <div className="calc-form-grid">
@@ -627,8 +651,9 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               </a>.
             </p>
             <div className="calc-actions-inline">
-              <button className="calc-button calc-button-primary" type="submit" disabled={submitState === 'sending'} aria-busy={submitState === 'sending'} data-testid="button-submit-inquiry">{submitState === 'sending' ? <><LoaderCircle size={15} className="calc-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.send}</button>
+              <button className="calc-button calc-button-primary" type="submit" disabled={submitState === 'sending' || antiSpam.cooldownSeconds > 0} aria-busy={submitState === 'sending'} data-testid="button-submit-inquiry">{submitState === 'sending' ? <><LoaderCircle size={15} className="calc-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.send}</button>
             </div>
+            {antiSpam.cooldownSeconds > 0 && <p className="calc-form-message anti-spam-cooldown" role="status" data-testid="status-inquiry-cooldown">{antiSpam.cooldownMessage}</p>}
             {formError && <p className="calc-form-message error" role="alert" data-testid="status-inquiry-error">{formError}</p>}
             {submitState === 'success' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.success}</p>}
             {submitState === 'logged' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.logged}</p>}

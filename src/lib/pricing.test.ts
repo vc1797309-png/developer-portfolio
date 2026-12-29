@@ -6,6 +6,34 @@ import { getSolutionFinderSelection } from './solution-finder.ts';
 test('Russian pricing shows the five packages, prices, and timelines', () => {
   const plans = portfolioCopy.ru.pricing.plans;
 
+  assert.equal(plans[0].subtitle, 'Для быстрого запуска рекламы в поиске и проверки спроса');
+  assert.deepEqual(plans[0].features, [
+    'Продуманная структура продающей страницы под ваши услуги.',
+    'Адаптация под смартфоны и высокая скорость загрузки (Lighthouse 95+).',
+    'Форма приёма заявок с уведомлениями в мессенджеры и на почту.',
+    'Интерактивная карта проезда с меткой и построением маршрута.',
+    'Базовая поисковая оптимизация, мета-теги и подключение аналитики.',
+    'Перенос на ваш домен и передача всех исходников.',
+  ]);
+  assert.equal(plans[1].subtitle, 'Для полноценной упаковки бизнеса, услуг, прайса и портфолио');
+  assert.deepEqual(plans[1].features, [
+    'До 5 проработанных страниц: главная, услуги, прайс-лист, примеры работ и контакты.',
+    'Удобная навигация, быстрая загрузка и адаптивная мобильная версия.',
+    'Формы захвата обращений с антиспам-защитой и соглашением по 152-ФЗ.',
+    'Интеграция карт, виджета мессенджеров и целей аналитики на кнопки.',
+    'Региональная SEO-разметка под Омск или ваш город России.',
+    'Настройка корпоративной почты на домене и передача репозитория с инструкцией.',
+  ]);
+  assert.equal(plans[2].subtitle, 'Для компаний с широким ассортиментом товаров, техники или услуг');
+  assert.deepEqual(plans[2].features, [
+    'Умный каталог с мгновенным поиском, фильтрами по параметрам и сортировкой.',
+    'Детальные карточки позиций с характеристиками, фотогалереей и кнопкой заказа.',
+    'Удобная корзина (список заказа) с пересчётом итоговой суммы и количества позиций.',
+    'Мгновенная отправка сформированного заказа в бот мессенджера (Telegram / MAX) и на Email.',
+    'Визуальная панель управления: меняйте цены, фото и наличие самостоятельно без кода.',
+    'SEO-оптимизация категорий и автоматическая генерация карты сайта для поисковиков.',
+    'Базовая защита от парсинга и передача полного комплекта исходников.',
+  ]);
   assert.deepEqual(plans.map(({ title, price, term }) => ({ title, price, term })), [
     { title: 'Сайт-визитка / Лендинг', price: 'от 12 000 ₽', term: 'Срок: 3–5 рабочих дней' },
     { title: 'Сайт компании (3–5 страниц)', price: 'от 20 000 ₽', term: 'Срок: 5–8 рабочих дней' },
@@ -14,63 +42,111 @@ test('Russian pricing shows the five packages, prices, and timelines', () => {
     { title: 'Отраслевая B2B-система под ключ', price: 'от 65 000 ₽', term: 'Срок: 15–25 рабочих дней' },
   ]);
   assert.deepEqual(plans[3].features, [
-    'База клиентов, статусы и роли сотрудников',
-    'Telegram-бот и админ-панель',
-    'Замена Excel без ежемесячной платы за пользователей',
+    'Единая база клиентов с историей обращений, комментариями и карточками сделок.',
+    'Настраиваемые этапы воронки продаж и контроль сроков выполнения задач.',
+    'Разграничение прав доступа: отдельные экраны для руководителя и менеджеров.',
+    'Мгновенные уведомления о новых заявках и смене статусов через Telegram-бота.',
+    'Поиск, фильтры по менеджерам и выгрузка отчётов в удобном формате.',
+    'Размещение на вашем сервере в РФ без ежемесячной платы за каждого сотрудника.',
   ]);
+  assert.equal(plans[3].subtitle, 'Для отказа от хаоса в таблицах Excel и общих рабочих чатах');
   assert.deepEqual(plans[4].features, [
-    'Калькуляторы смет и складской учёт',
-    'RBAC, PDF и счета по ИНН',
-    'API-интеграции (DaData, Telegram) и кабинеты клиентов',
-    'Окупается за 4–6 месяцев по сравнению с арендой облачных CRM на команду от 5 человек',
+    'Инженерные калькуляторы смет, расчёт маршрутов или складской учёт остатков.',
+    'Автозаполнение реквизитов юрлиц по ИНН и генерация счетов/договоров в PDF.',
+    'Личные кабинеты для ваших клиентов или выездных специалистов (с мобильным доступом).',
+    'Гибкая ролевая модель доступа (RBAC) и журнал действий всех сотрудников в системе.',
+    'Интеграция с внешними сервисами по API и настройка регулярного резервного копирования.',
+    'Обучение команды, документация по архитектуре и расширенная гарантийная поддержка.',
   ]);
+  assert.equal(
+    plans[4].subtitle,
+    'Для производственных, сервисных и логистических компаний со сложными процессами',
+  );
+  assert.equal(portfolioCopy.en.pricing.plans[0].subtitle, 'For a quick search-ad launch and demand testing');
+  assert.deepEqual(portfolioCopy.en.pricing.plans[0].features, [
+    'A sales-page structure tailored to your services and offer.',
+    'Mobile-ready layout and fast loading (Lighthouse 95+).',
+    'Inquiry form with messenger and email notifications.',
+    'Interactive directions map with a location pin and route.',
+    'Basic SEO, meta tags, and analytics setup.',
+    'Custom-domain setup and complete source handoff.',
+  ]);
+  assert.equal(
+    portfolioCopy.en.pricing.plans[1].subtitle,
+    'For a complete presentation of your business, services, pricing, and portfolio',
+  );
+  assert.deepEqual(portfolioCopy.en.pricing.plans[1].features, [
+    'Up to five tailored pages: home, services, pricing, work examples, and contacts.',
+    'Clear navigation, fast loading, and a responsive mobile layout.',
+    'Lead forms with anti-spam protection and a 152-FZ consent notice.',
+    'Maps, a messenger widget, and analytics goals on buttons.',
+    'Regional SEO markup for Omsk or your city in Russia.',
+    'Business email on your domain and repository handoff with instructions.',
+  ]);
+  assert.equal(
+    portfolioCopy.en.pricing.plans[2].subtitle,
+    'For businesses with a wide range of products, equipment, or services',
+  );
+  assert.deepEqual(portfolioCopy.en.pricing.plans[2].features, [
+    'Smart catalog with instant search, attribute filters, and sorting.',
+    'Detailed item pages with specifications, photo galleries, and an order button.',
+    'Convenient cart (order list) with recalculated totals and item counts.',
+    'Send the completed order instantly to a Telegram or MAX bot and by email.',
+    'Visual admin panel to update prices, photos, and availability without code.',
+    'Category SEO and automatic sitemap generation for search engines.',
+    'Basic scraping protection and complete source handoff.',
+  ]);
+  assert.equal(
+    portfolioCopy.en.pricing.plans[3].subtitle,
+    'For replacing chaos across Excel sheets and shared work chats',
+  );
+  assert.deepEqual(portfolioCopy.en.pricing.plans[3].features, [
+    'A shared customer database with inquiry history, comments, and deal records.',
+    'Configurable sales pipeline stages and task deadline tracking.',
+    'Role-based access with separate screens for managers and staff.',
+    'Instant Telegram bot alerts for new inquiries and status changes.',
+    'Search, manager filters, and reports in a convenient format.',
+    'Hosted on your server in Russia, with no monthly per-employee fee.',
+  ]);
+  assert.deepEqual(portfolioCopy.en.pricing.groups, {
+    websites: 'Websites for customer acquisition',
+    systems: 'Automation systems and CRM',
+  });
+  assert.equal(
+    portfolioCopy.en.pricing.plans[4].subtitle,
+    'For manufacturing, service, and logistics companies with complex workflows',
+  );
+  assert.deepEqual(portfolioCopy.en.pricing.plans[4].features, [
+    'Engineering quote calculators, route calculations, or stock control.',
+    'Auto-fill company details by tax ID and generate PDF invoices or contracts.',
+    'Client or field-specialist portals with mobile access.',
+    'Flexible role-based access (RBAC) and a log of employee actions.',
+    'External API integrations and scheduled backups.',
+    'Team onboarding, architecture documentation, and extended warranty support.',
+  ]);
+  assert.deepEqual(portfolioCopy.ru.pricing.groups, {
+    websites: 'Сайты для привлечения клиентов',
+    systems: 'Системы автоматизации и CRM',
+  });
   assert.equal(portfolioCopy.ru.pricing.configure, 'Настроить в калькуляторе');
   assert.equal(portfolioCopy.en.pricing.configure, 'Configure in calculator');
 });
 
-test('both languages group optional features into the three requested categories', () => {
+test('both languages use the compact calculator CTA instead of a static add-on list', () => {
   for (const language of ['ru', 'en'] as const) {
     const pricing = portfolioCopy[language].pricing;
     assert.equal(pricing.plans.length, 5);
     assert.ok(pricing.plans.every(({ title }) => !/портал|knowledge base/i.test(title)));
-    assert.deepEqual(pricing.extras.map(({ title }) => title), language === 'ru'
-      ? ['Маркетинг и локальное SEO', 'Конверсия и автоматизация', 'Инфраструктура и код']
-      : ['Marketing & local SEO', 'Conversion & automation', 'Infrastructure & code']);
-    const features = pricing.extras.flatMap(({ items }) => items);
-    assert.equal(features.length, 12);
-    assert.ok(features.every((feature) => !/₽|\bRUB\b|\$/.test(feature)));
-    assert.ok(pricing.extrasNote.length > 30);
+    assert.ok(pricing.extrasTitle.length > 20);
+    assert.ok(pricing.extrasBody.length > 30);
+    assert.ok(pricing.extrasAction.length > 5);
   }
 
-  assert.deepEqual(portfolioCopy.ru.pricing.extras, [
-    {
-      title: 'Маркетинг и локальное SEO',
-      items: [
-        'Базовое и региональное SEO для поиска',
-        'Подключение Яндекс.Метрики',
-        'Карта Яндекс или 2ГИС с меткой и маршрутом',
-        'Структура и тексты с нуля под ваш бизнес',
-      ],
-    },
-    {
-      title: 'Конверсия и автоматизация',
-      items: [
-        'Квиз или калькулятор для клиентов',
-        'Приём заявок на Email и связь через MAX',
-        'Мгновенный поиск, фильтры по тегам и словарь',
-      ],
-    },
-    {
-      title: 'Инфраструктура и код',
-      items: [
-        'Перенос на ваш домен и настройка корпоративной почты',
-        'Установка сайта как мобильного приложения (PWA)',
-        'Переключатель светлой и тёмной темы',
-        'Ускорение загрузки действующего сайта',
-        'Русская и английская версии сайта',
-      ],
-    },
-  ]);
+  assert.equal(
+    `${portfolioCopy.ru.pricing.extrasTitle} ${portfolioCopy.ru.pricing.extrasBody}`,
+    'Нужны нестандартные модули (обмен с 1С, МойСклад, онлайн-оплата, парсинг прайсов)? Соберите точную конфигурацию в калькуляторе выше или опишите задачу при обращении.',
+  );
+  assert.equal(portfolioCopy.ru.pricing.extrasAction, 'Перейти к калькулятору');
 });
 
 test('section numbers, technology groups, and compact Russian form placeholders stay consistent', () => {
@@ -141,17 +217,6 @@ test('payment terms use one 25,000 RUB threshold in both languages', () => {
   assert.match(portfolioCopy.ru.benefits.cards[1].body, /исходн.*код.*README.*инструкц/);
   assert.match(portfolioCopy.ru.benefits.cards[3].body, /14 дней/);
 
-  const paymentCopy = JSON.stringify([
-    portfolioCopy.ru.pricing,
-    portfolioCopy.en.pricing,
-    portfolioCopy.ru.benefits,
-    portfolioCopy.en.benefits,
-    portfolioCopy.ru.process,
-    portfolioCopy.en.process,
-    paymentFaqAnswers,
-  ]);
-  assert.match(paymentCopy, /4–6 месяцев/);
-  assert.match(paymentCopy, /4–6 months/);
 });
 
 test('solution finder applies the chosen materials to the matching estimate without add-on modules', () => {

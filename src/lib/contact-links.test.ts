@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createApiEndpointUrl, createEmailDraftUrl, createLeadEndpointUrl, EMAIL_ADDRESS } from './contact-links.ts';
+import {
+  createApiEndpointUrl,
+  createContactUrl,
+  createEmailDraftUrl,
+  createLeadEndpointUrl,
+  EMAIL_ADDRESS,
+} from './contact-links.ts';
 
 test('email drafts target the configured work inbox and encode the estimate', () => {
   const url = createEmailDraftUrl('Смета CRM', 'Итого: 39 000 ₽\nСрок: 10–14 дней');
@@ -29,4 +35,15 @@ test('BV OS availability endpoint stays inside the artifact base path', () => {
     createApiEndpointUrl('./', 'https://developer-omsk.ru', 'bv-os-showcase.php'),
     'https://developer-omsk.ru/api/bv-os-showcase.php',
   );
+});
+
+test('contact URLs are created for clicks instead of being embedded as direct link targets', () => {
+  assert.equal(createContactUrl('max'), 'https://max.ru/se1000009996_biz');
+  assert.equal(createContactUrl('telegram'), 'https://t.me/Vladislav_web_dev');
+  assert.equal(createContactUrl('phone'), 'tel:+79955152981');
+  assert.equal(createContactUrl('whatsapp', { message: 'Здравствуйте! Хочу сайт' }), `https://wa.me/79955152981?text=${encodeURIComponent('Здравствуйте! Хочу сайт')}`);
+  const telegramShareUrl = new URL(createContactUrl('telegram-share', { message: 'Смета: 12 000 ₽' }));
+  assert.equal(telegramShareUrl.origin, 'https://t.me');
+  assert.equal(telegramShareUrl.pathname, '/share/url');
+  assert.equal(telegramShareUrl.searchParams.get('text'), 'Смета: 12 000 ₽');
 });

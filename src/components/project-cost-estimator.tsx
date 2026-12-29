@@ -1,32 +1,45 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Building2,
+  Bell,
+  CalendarDays,
   Calculator,
   Check,
   Copy,
   LoaderCircle,
   FileText,
   Grid2X2,
+  Languages,
   Layers,
   MapPin,
   MessageCircle,
   Search,
+  Server,
   Settings,
+  ShoppingCart,
+  Smartphone,
   Users,
   Workflow,
 } from 'lucide-react';
 import './project-cost-estimator.css';
 import {
   calculateProjectEstimate,
+  getProjectModuleStatus,
   getProjectModuleEstimate,
+  isProjectModuleNotApplicable,
   isProjectModuleIncluded,
+  projectModuleIds,
+  projectModules,
   PROJECT_ESTIMATE_SELECT_EVENT,
   type ContentSupport,
   type ProjectModule,
   type ProjectType,
 } from '../lib/project-cost-estimate';
-import { createEmailDraftUrl, TELEGRAM_URL } from '../lib/contact-links';
-import { submitLead, type LeadConfirmation } from '../lib/lead-client';
+import { createEmailDraftUrl, TELEGRAM_ENABLED } from '../lib/contact-links';
+import { LeadSubmissionError, submitLead, type LeadConfirmation } from '../lib/lead-client';
+import { useAntiSpam } from '../lib/use-anti-spam';
+import DynamicContactLink from './dynamic-contact-link';
+import { AntiSpamField } from './anti-spam-field';
 import { LeadConfirmationDialog } from './lead-confirmation-dialog';
 import MaxDraftLink from './max-draft-link';
 
@@ -45,10 +58,17 @@ const moduleIcons = {
   requests: MessageCircle,
   calculator: Calculator,
   maps: MapPin,
+  cart: ShoppingCart,
+  booking: CalendarDays,
   admin: Settings,
   seo: Search,
+  search: Search,
   documents: FileText,
   accounts: Users,
+  notifications: Bell,
+  pwa: Smartphone,
+  launch: Server,
+  bilingual: Languages,
 } as const;
 
 const copy = {
@@ -64,26 +84,36 @@ const copy = {
       erp: ['Отраслевая B2B-система / ERP', 'Сметы, склад, счета по ИНН, роли и кабинеты'],
     },
     modules: {
-      requests: 'Заявки на Email и MAX, а также Telegram и WhatsApp',
+      requests: 'Заявки в мессенджеры, Email + защита от спама',
       maps: 'Интерактивная карта Яндекс / 2ГИС',
-      calculator: 'Калькулятор расчёта цены или квиз для клиентов',
+      calculator: 'Калькулятор сметы или квиз для клиентов',
+      cart: 'Корзина с отправкой заказа в Telegram / MAX',
+      booking: 'Онлайн-запись на визит или замер со слотами',
       admin: 'Визуальная админ-панель: редактирование цен и фото без кода',
       seo: 'Локальное SEO под Омск или ваш город РФ, Яндекс.Метрика и цели',
-      documents: 'PDF-счета, договоры и заполнение по ИНН (DaData)',
+      search: 'Умный поиск, фильтры по тегам и словарь',
+      documents: 'Реквизиты по ИНН (DaData), PDF-счета и коммерческие предложения',
       accounts: 'Личный кабинет или трекер статуса заказа',
+      notifications: 'Telegram-бот уведомлений и смены статусов',
+      pwa: 'Режим мобильного приложения (PWA + офлайн-доступ)',
+      launch: 'Запуск под ключ: домен, сервер в РФ, SSL и документы 152-ФЗ',
+      bilingual: 'Двуязычная версия сайта (RU / EN) с переключателем',
     },
-    moduleDetails: {
-      requests: 'Включено в базу',
-      maps: 'Без дополнительного срока',
-      calculator: '+1 рабочий день',
-      admin: '+1 рабочий день',
-      seo: '+1 рабочий день',
-      documents: '+2 рабочих дня',
-      accounts: '+3 рабочих дня',
+    moduleFilterLabel: 'Категории модулей',
+    moduleFilters: {
+      all: 'Все опции',
+      conversion: 'Заявки и конверсия',
+      automation: 'Автоматизация и B2B',
+      infrastructure: 'SEO и инфраструктура',
     },
+    included: 'Включено в тариф',
+    notApplicable: 'Не требуется для этого типа',
+    noExtraDays: 'без дополнительного срока',
+    includedGroup: 'Включённые базовые модули',
+    paidGroup: 'Выбранные платные доработки',
+    contentGroup: 'Материалы для сайта',
+    emptyPaidGroup: 'Платные модули не выбраны.',
     contentTiming: { ready: '0 рабочих дней', help: '+1 рабочий день' },
-    included: 'Включено в базу',
-    includedAdmin: '0 ₽ · Включено',
     base: 'Базовая ставка',
     ready: 'У меня есть фото и описание услуг',
     help: 'Нужно написать тексты и подобрать фото с нуля',
@@ -119,6 +149,10 @@ const copy = {
     messageTitle: 'Здравствуйте! Хочу обсудить расчёт сайта.',
     messageProject: 'Проект',
     messageSelected: 'Выбрано',
+    messageIncluded: 'Включено в тариф',
+    messageAddons: 'Платные доработки',
+    messageContent: 'Материалы',
+    messageNoAddons: 'Платные доработки не выбраны',
     messageTotal: 'Итого',
     messageTimeline: 'Срок',
     messagePayment: 'Условия оплаты',
@@ -135,26 +169,36 @@ const copy = {
       erp: ['Industry B2B system / ERP', 'Estimates, inventory, tax-ID invoices, roles, and accounts'],
     },
     modules: {
-      requests: 'Requests by email and MAX, with Telegram and WhatsApp as alternatives',
+      requests: 'Messenger and email requests with spam protection',
       maps: 'Interactive Yandex / 2GIS map',
-      calculator: 'Price calculator or customer quiz',
+      calculator: 'Quote calculator or customer quiz',
+      cart: 'Shopping cart with Telegram / MAX order sharing',
+      booking: 'Appointment or site-measure booking with time slots',
       admin: 'Visual admin panel: edit prices and photos without code',
       seo: 'Local SEO for Omsk or your city in Russia, Yandex Metrica, and goals',
-      documents: 'PDF invoices, contracts, and DaData lookup by tax ID',
+      search: 'Smart search, tag filters, and glossary',
+      documents: 'Tax ID lookup (DaData), PDF invoices, and offers',
       accounts: 'Customer account or order status tracker',
+      notifications: 'Telegram bot for updates and status changes',
+      pwa: 'Mobile app mode (PWA with offline access)',
+      launch: 'Turnkey launch: domain, Russian server, SSL, and 152-FZ documents',
+      bilingual: 'Russian and English website with a language switch',
     },
-    moduleDetails: {
-      requests: 'Included in the base',
-      maps: 'No extra time',
-      calculator: '+1 business day',
-      admin: '+1 business day',
-      seo: '+1 business day',
-      documents: '+2 business days',
-      accounts: '+3 business days',
+    moduleFilterLabel: 'Module categories',
+    moduleFilters: {
+      all: 'All options',
+      conversion: 'Requests and conversion',
+      automation: 'Automation and B2B',
+      infrastructure: 'SEO and infrastructure',
     },
+    included: 'Included in this package',
+    notApplicable: 'Not needed for this project type',
+    noExtraDays: 'no extra time',
+    includedGroup: 'Included base modules',
+    paidGroup: 'Selected paid add-ons',
+    contentGroup: 'Website materials',
+    emptyPaidGroup: 'No paid modules selected.',
     contentTiming: { ready: '0 business days', help: '+1 business day' },
-    included: 'Included in the base',
-    includedAdmin: 'RUB 0 · Included',
     base: 'Base rate',
     ready: 'I have photos and service descriptions',
     help: 'Write the copy and source photos from scratch',
@@ -190,6 +234,10 @@ const copy = {
     messageTitle: 'Hello! I would like to discuss this website estimate.',
     messageProject: 'Project',
     messageSelected: 'Selected options',
+    messageIncluded: 'Included in the package',
+    messageAddons: 'Paid add-ons',
+    messageContent: 'Website materials',
+    messageNoAddons: 'No paid add-ons selected',
     messageTotal: 'Total',
     messageTimeline: 'Timeline',
     messagePayment: 'Payment terms',
@@ -197,22 +245,30 @@ const copy = {
 } as const;
 
 const projectIds: ProjectType[] = ['landing', 'company', 'catalog', 'crm', 'erp'];
-const moduleIds: ProjectModule[] = ['requests', 'maps', 'calculator', 'admin', 'seo', 'documents', 'accounts'];
+const moduleTabs = ['all', 'conversion', 'automation', 'infrastructure'] as const;
+type ModuleTab = (typeof moduleTabs)[number];
 const formatMoney = (amount: number, language: EstimatorLanguage) => new Intl.NumberFormat(
   language === 'ru' ? 'ru-RU' : 'en-US',
   { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 },
 ).format(amount);
+const formatModuleDays = (days: number, language: EstimatorLanguage) => {
+  if (language === 'ru') return `+${days} ${days === 1 ? 'рабочий день' : 'рабочих дня'}`;
+  return `+${days} ${days === 1 ? 'business day' : 'business days'}`;
+};
 
 export default function ProjectCostEstimator({ language = 'ru' }: { language?: EstimatorLanguage }) {
   const t = copy[language];
+  const antiSpam = useAntiSpam(language);
   const [project, setProject] = useState<ProjectType>('landing');
-  const [modules, setModules] = useState<ProjectModule[]>(['requests', 'maps']);
+  const [modules, setModules] = useState<ProjectModule[]>([]);
+  const [activeModuleTab, setActiveModuleTab] = useState<ModuleTab>('all');
   const [content, setContent] = useState<ContentSupport>('ready');
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [clientName, setClientName] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneConsent, setPhoneConsent] = useState(false);
   const [phoneStatus, setPhoneStatus] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
+  const [phoneStatusMessage, setPhoneStatusMessage] = useState('');
   const [phoneAttempted, setPhoneAttempted] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState({ name: false, phone: false, consent: false });
   const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
@@ -228,11 +284,12 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
       const detail = (event as CustomEvent<{ project?: ProjectType; content?: ContentSupport }>).detail;
       if (!detail?.project || !projectIds.includes(detail.project)) return;
       setProject(detail.project);
-      setModules(['requests', 'maps']);
+      setModules([]);
       setContent(detail.content === 'help' ? 'help' : 'ready');
       setPhoneOpen(false);
       setClientName('');
       setPhoneStatus('idle');
+      setPhoneStatusMessage('');
     };
     window.addEventListener(PROJECT_ESTIMATE_SELECT_EVENT, selectProject);
     return () => window.removeEventListener(PROJECT_ESTIMATE_SELECT_EVENT, selectProject);
@@ -244,12 +301,20 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
     return t.modules[id];
   };
   const selectedLines = estimate.items.map((item) => `${labelForItem(item.id)} — ${formatMoney(item.price, language)}`);
+  const includedItems = estimate.items.filter((item) => item.id === 'project'
+    || (item.id !== 'content' && isProjectModuleIncluded(project, item.id)));
+  const paidItems = estimate.items.filter((item) => item.id === 'content'
+    ? item.price > 0
+    : item.id !== 'project' && !isProjectModuleIncluded(project, item.id));
+  const readyContentItem = estimate.items.find((item) => item.id === 'content' && item.price === 0);
+  const includedLines = includedItems.map((item) => `${labelForItem(item.id)} — ${formatMoney(item.price, language)}`);
+  const paidLines = paidItems.map((item) => `${labelForItem(item.id)} — ${formatMoney(item.price, language)}${item.days ? ` · ${formatModuleDays(item.days, language)}` : ''}`);
   const paymentLabel = estimate.payment === 'after-acceptance' ? t.paymentAfter : t.paymentStaged;
   const timeline = `${estimate.minDays}–${estimate.maxDays} ${t.workingDays}`;
   const message = [
     t.messageTitle,
-    `${t.messageProject}: ${t.projects[project][0]}`,
-    `${t.messageSelected}:\n${selectedLines.join('\n')}`,
+    `${t.messageProject}: ${t.projects[project][0]} — ${formatMoney(estimate.basePrice, language)}`,
+    `${t.messageSelected}:\n${t.messageIncluded}:\n${includedLines.join('\n')}\n\n${t.messageAddons}:\n${paidLines.length ? paidLines.join('\n') : t.messageNoAddons}\n\n${t.messageContent}: ${readyContentItem ? `${labelForItem('content')} — ${formatMoney(0, language)}` : labelForItem('content')}`,
     `${t.messageTotal}: ${t.from} ${formatMoney(estimate.totalPrice, language)}`,
     `${t.messageTimeline}: ${timeline}`,
     `${t.messagePayment}: ${paymentLabel}`,
@@ -266,7 +331,6 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
       },
     }));
   }, [project, modules, content, estimate.totalPrice, estimate.minDays, estimate.maxDays, message]);
-  const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
   const emailUrl = createEmailDraftUrl(
     language === 'ru' ? 'Расчёт проекта с developer-omsk.ru' : 'Project estimate from developer-omsk.ru',
     message,
@@ -313,16 +377,40 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
     }
   };
   const toggleModule = (id: ProjectModule) => {
-    if (isProjectModuleIncluded(project, id)) return;
+    if (getProjectModuleStatus(project, id) !== 'optional') return;
     setModules((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   };
+  const selectProjectType = (nextProject: ProjectType) => {
+    setProject(nextProject);
+    setModules((current) => current.filter((moduleId) => !isProjectModuleNotApplicable(nextProject, moduleId)));
+  };
+  const visibleModuleIds = activeModuleTab === 'all'
+    ? projectModuleIds
+    : projectModuleIds.filter((moduleId) => projectModules[moduleId].category === activeModuleTab);
 
   const submitPhoneRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPhoneAttempted(true);
     setPhoneTouched({ name: true, phone: true, consent: true });
+    if (antiSpam.getHoneypotValue()) {
+      setPhoneStatus('success');
+      antiSpam.startCooldown();
+      return;
+    }
     if (!phoneConsent || clientName.trim().length < 2 || phone.trim().length < 7 || phoneStatus === 'sending') return;
+    const antiSpamCheck = antiSpam.checkBeforeSubmit();
+    if (!antiSpamCheck.allowed) {
+      if (antiSpamCheck.reason === 'honeypot') {
+        setPhoneStatus('success');
+        antiSpam.startCooldown();
+        return;
+      }
+      setPhoneStatusMessage(antiSpam.getBlockMessage(antiSpamCheck.reason));
+      setPhoneStatus('error');
+      return;
+    }
     setPhoneStatus('sending');
+    setPhoneStatusMessage('');
     try {
       setLeadReceipt(null);
       const result = await submitLead({
@@ -334,6 +422,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
         preferredMethod: 'call',
         message,
         privacyConsent: true,
+        company_site: antiSpam.getHoneypotValue(),
         calculatorData: {
           projectType: project,
           modules: selectedLines,
@@ -344,7 +433,13 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
       });
       setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setPhoneStatus(result.delivery === 'logged' ? 'logged' : 'success');
-    } catch {
+      antiSpam.startCooldown();
+    } catch (error) {
+      if (error instanceof LeadSubmissionError && error.status === 429) {
+        setPhoneStatusMessage(error.message);
+      } else {
+        setPhoneStatusMessage('');
+      }
       setPhoneStatus('error');
     }
   };
@@ -363,7 +458,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               const basePrice = calculateProjectEstimate({ project: id, modules: [], content: 'ready' }).basePrice;
               return (
                 <label className={`pe-option pe-project-option${project === id ? ' is-selected' : ''}`} key={id}>
-                  <input type="radio" name="project-type" value={id} checked={project === id} onChange={() => setProject(id)} data-testid={`input-project-${id}`} />
+                  <input type="radio" name="project-type" value={id} checked={project === id} onChange={() => selectProjectType(id)} data-testid={`input-project-${id}`} />
                   <Icon size={18} aria-hidden="true" />
                   <span>{t.projects[id][0]}<small>{t.projects[id][1]} · {t.from} {formatMoney(basePrice, language)}</small></span>
                 </label>
@@ -374,30 +469,44 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
 
         <fieldset className="pe-step">
           <legend><span className="pe-step-number">02</span>{t.steps[1]}</legend>
+          <div className="pe-module-tabs" role="group" aria-label={t.moduleFilterLabel} data-testid="module-filter-tabs">
+            {moduleTabs.map((tab) => (
+              <button
+                key={tab}
+                className="pe-module-tab"
+                type="button"
+                aria-pressed={activeModuleTab === tab}
+                onClick={() => setActiveModuleTab(tab)}
+                data-testid={`button-module-filter-${tab}`}
+              >
+                {t.moduleFilters[tab]}
+              </button>
+            ))}
+          </div>
           <div className="pe-options pe-module-options">
-            {moduleIds.map((id) => {
+            {visibleModuleIds.map((id) => {
               const Icon = moduleIcons[id];
-              const isIncludedInBase = isProjectModuleIncluded(project, id);
-              const isAutomaticAdmin = id === 'admin' && isIncludedInBase;
-              const checked = isIncludedInBase || modules.includes(id);
-              const price = getProjectModuleEstimate(project, id).price;
-              const detail = isAutomaticAdmin
-                ? t.includedAdmin
-                : isIncludedInBase
-                  ? ''
-                  : `${formatMoney(price, language)} · ${t.moduleDetails[id]}`;
+              const status = getProjectModuleStatus(project, id);
+              const isIncludedInBase = status === 'included';
+              const isNotApplicable = status === 'not-applicable';
+              const checked = isIncludedInBase || (!isNotApplicable && modules.includes(id));
+              const moduleEstimate = getProjectModuleEstimate(project, id);
+              const detail = status === 'optional'
+                ? `${formatMoney(moduleEstimate.price, language)} · ${moduleEstimate.days ? formatModuleDays(moduleEstimate.days, language) : t.noExtraDays}`
+                : '';
               return (
-                <label className={`pe-option pe-module-option${checked ? ' is-selected' : ''}${isIncludedInBase ? ' is-included' : ''}`} key={id}>
+                <label className={`pe-option pe-module-option${checked ? ' is-selected' : ''}${isIncludedInBase ? ' is-included' : ''}${isNotApplicable ? ' is-unavailable' : ''}`} key={id}>
                   <input
                     type="checkbox"
                     checked={checked}
-                    disabled={isIncludedInBase}
+                    disabled={status !== 'optional'}
                     onChange={() => toggleModule(id)}
                     data-testid={`input-module-${id}`}
                   />
                   <Icon size={17} aria-hidden="true" />
                   <span>{t.modules[id]}{detail && <small>{detail}</small>}</span>
                   {isIncludedInBase && <span className="pe-free-badge">{t.included}</span>}
+                  {isNotApplicable && <span className="pe-disabled-badge">{t.notApplicable}</span>}
                 </label>
               );
             })}
@@ -420,12 +529,29 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
       <aside className="pe-result" aria-live="polite" data-testid="estimate-results">
         <p className="pe-result-kicker">{t.result}</p>
         <ul className="pe-line-items" data-testid="estimate-line-items">
-          {estimate.items.map((item) => (
+          <li className="pe-line-group-title">{t.includedGroup}</li>
+          {includedItems.map((item) => (
             <li key={item.id} data-testid={`estimate-line-${item.id}`}>
               <span>{labelForItem(item.id)}{item.id === 'project' && <small>{t.base}</small>}</span>
-              <strong>{item.price === 0 ? formatMoney(0, language) : formatMoney(item.price, language)}</strong>
+              <strong>{formatMoney(item.price, language)}</strong>
             </li>
           ))}
+          {paidItems.length > 0 && <li className="pe-line-group-title">{t.paidGroup}</li>}
+          {paidItems.map((item) => (
+            <li key={item.id} data-testid={`estimate-line-${item.id}`}>
+              <span>{labelForItem(item.id)}{item.days > 0 && <small>{formatModuleDays(item.days, language)}</small>}</span>
+              <strong>{formatMoney(item.price, language)}</strong>
+            </li>
+          ))}
+          {readyContentItem && (
+            <>
+              <li className="pe-line-group-title">{t.contentGroup}</li>
+              <li key={readyContentItem.id} data-testid={`estimate-line-${readyContentItem.id}`}>
+                <span>{labelForItem(readyContentItem.id)}</span>
+                <strong>{formatMoney(readyContentItem.price, language)}</strong>
+              </li>
+            </>
+          )}
         </ul>
         <p className="pe-total-label">{t.total}</p>
         <p className="pe-total" data-testid="estimate-price">{t.from} {formatMoney(estimate.totalPrice, language)}</p>
@@ -447,15 +573,16 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           <MaxDraftLink className="pe-share pe-share-primary" message={message} language={language} testId="link-estimate-max">{t.max}</MaxDraftLink>
           <a className="pe-share" href={emailUrl} data-testid="link-estimate-email">{t.email}</a>
           <div className="pe-secondary-channels">
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-estimate-whatsapp">{t.whatsapp}</a>
-            {TELEGRAM_URL.trim() && <a href={`https://t.me/share/url?url=${encodeURIComponent('https://developer-omsk.ru')}&text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" data-testid="link-estimate-telegram">{language === 'ru' ? 'Отправить расчёт в Telegram' : 'Send estimate to Telegram'}</a>}
+            <DynamicContactLink channel="whatsapp" message={message} testId="link-estimate-whatsapp">{t.whatsapp}</DynamicContactLink>
+            {TELEGRAM_ENABLED && <DynamicContactLink channel="telegram-share" message={message} testId="link-estimate-telegram">{language === 'ru' ? 'Отправить расчёт в Telegram' : 'Send estimate to Telegram'}</DynamicContactLink>}
           </div>
           <button className="pe-share" type="button" aria-expanded={phoneOpen} aria-controls="estimate-phone-form" onClick={() => setPhoneOpen((open) => !open)} data-testid="button-estimate-phone">
             {t.phoneAction}
           </button>
         </div>
         {phoneOpen && (
-          <form className="pe-phone-form" id="estimate-phone-form" onSubmit={submitPhoneRequest} noValidate data-testid="form-estimate-phone">
+          <form className="pe-phone-form" id="estimate-phone-form" {...antiSpam.formInteractionProps} onSubmit={submitPhoneRequest} noValidate data-testid="form-estimate-phone">
+            <AntiSpamField inputRef={antiSpam.honeypotRef} testId="honeypot-estimate-phone" />
             <label htmlFor="estimate-name">{t.clientNameLabel}</label>
             <input
               id="estimate-name"
@@ -468,7 +595,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               aria-describedby={clientNameError ? 'estimate-name-error' : undefined}
               autoComplete="name"
               placeholder={t.clientNamePlaceholder}
-              onChange={(event) => { setClientName(event.target.value); setPhoneStatus('idle'); }}
+              onChange={(event) => { setClientName(event.target.value); setPhoneStatus('idle'); setPhoneStatusMessage(''); }}
               onBlur={() => setPhoneTouched((current) => ({ ...current, name: true }))}
               data-testid="input-estimate-name"
             />
@@ -485,7 +612,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               aria-describedby={phoneFieldError ? 'estimate-phone-error' : undefined}
               autoComplete="tel"
               placeholder={t.phonePlaceholder}
-              onChange={(event) => { setPhone(event.target.value); setPhoneStatus('idle'); }}
+              onChange={(event) => { setPhone(event.target.value); setPhoneStatus('idle'); setPhoneStatusMessage(''); }}
               onBlur={() => setPhoneTouched((current) => ({ ...current, phone: true }))}
               data-testid="input-estimate-phone"
             />
@@ -507,12 +634,13 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               }}>{t.privacyPolicy}</a>.</span>
             </label>
             {phoneConsentError && <p className="pe-field-error" id="estimate-consent-error" role="alert" data-testid="error-estimate-consent">{phoneConsentError}</p>}
-            <button className="pe-share pe-share-primary" type="submit" disabled={!phoneConsent || phoneStatus === 'sending'} aria-busy={phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
+            <button className="pe-share pe-share-primary" type="submit" disabled={!phoneConsent || phoneStatus === 'sending' || antiSpam.cooldownSeconds > 0} aria-busy={phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
               {phoneStatus === 'sending' ? <><LoaderCircle size={15} className="pe-submit-spinner" aria-hidden="true" />{t.sending}</> : t.sendPhone}
             </button>
+            {antiSpam.cooldownSeconds > 0 && <p className="pe-phone-status anti-spam-cooldown" role="status" data-testid="status-estimate-cooldown">{antiSpam.cooldownMessage}</p>}
             {phoneStatus === 'success' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneSuccess}</p>}
             {phoneStatus === 'logged' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneLogged}</p>}
-            {phoneStatus === 'error' && <p className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">{t.phoneError}</p>}
+            {phoneStatus === 'error' && <p className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">{phoneStatusMessage || t.phoneError}</p>}
           </form>
         )}
       </aside>

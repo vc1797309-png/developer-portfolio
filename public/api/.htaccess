@@ -1,4 +1,4 @@
-<FilesMatch "^(config|router|bv-os-config|bv-os-common)\.php$">
+<FilesMatch "^(config|router|bv-os-config|bv-os-common|lead-rate-limit)\.php$">
   Require all denied
 </FilesMatch>
 

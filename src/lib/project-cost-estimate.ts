@@ -1,6 +1,22 @@
 export type ProjectType = 'landing' | 'company' | 'catalog' | 'crm' | 'erp';
-export type ProjectModule = 'requests' | 'maps' | 'calculator' | 'admin' | 'seo' | 'documents' | 'accounts';
+export type ProjectModule =
+  | 'requests'
+  | 'maps'
+  | 'calculator'
+  | 'cart'
+  | 'booking'
+  | 'admin'
+  | 'seo'
+  | 'search'
+  | 'documents'
+  | 'accounts'
+  | 'notifications'
+  | 'pwa'
+  | 'launch'
+  | 'bilingual';
 export type ContentSupport = 'ready' | 'help';
+export type ProjectModuleCategory = 'conversion' | 'automation' | 'infrastructure';
+export type ProjectModuleStatus = 'included' | 'optional' | 'not-applicable';
 
 export type EstimateSelection = {
   project: ProjectType;
@@ -25,6 +41,14 @@ export type ProjectEstimate = {
   items: EstimateLineItem[];
 };
 
+export type ProjectModuleDefinition = {
+  price: number;
+  days: number;
+  category: ProjectModuleCategory;
+  includedIn?: ProjectType[];
+  notApplicableFor?: ProjectType[];
+};
+
 export const PROJECT_ESTIMATE_SELECT_EVENT = 'developer-portfolio:select-estimator-project';
 
 const baseEstimates: Record<ProjectType, { price: number; minDays: number; maxDays: number }> = {
@@ -35,26 +59,44 @@ const baseEstimates: Record<ProjectType, { price: number; minDays: number; maxDa
   erp: { price: 65000, minDays: 15, maxDays: 25 },
 };
 
-const moduleEstimates: Record<ProjectModule, { price: number; days: number }> = {
-  requests: { price: 0, days: 0 },
-  maps: { price: 0, days: 0 },
-  calculator: { price: 4000, days: 1 },
-  admin: { price: 5000, days: 1 },
-  seo: { price: 3000, days: 1 },
-  documents: { price: 7000, days: 2 },
-  accounts: { price: 9000, days: 3 },
+export const projectModules: Record<ProjectModule, ProjectModuleDefinition> = {
+  requests: { price: 0, days: 0, category: 'conversion', includedIn: ['landing', 'company', 'catalog', 'crm', 'erp'] },
+  maps: { price: 2000, days: 0, category: 'conversion', includedIn: ['landing', 'company', 'catalog'], notApplicableFor: ['crm'] },
+  calculator: { price: 4000, days: 1, category: 'conversion', includedIn: ['erp'] },
+  cart: { price: 5000, days: 1, category: 'conversion', includedIn: ['catalog', 'erp'], notApplicableFor: ['crm'] },
+  booking: { price: 4500, days: 1, category: 'conversion' },
+  admin: { price: 5000, days: 1, category: 'automation', includedIn: ['catalog', 'crm', 'erp'] },
+  seo: { price: 3000, days: 1, category: 'infrastructure', includedIn: ['company', 'catalog'], notApplicableFor: ['crm', 'erp'] },
+  search: { price: 4000, days: 1, category: 'automation', includedIn: ['catalog', 'crm', 'erp'], notApplicableFor: ['landing'] },
+  documents: { price: 7000, days: 2, category: 'automation', includedIn: ['erp'] },
+  accounts: { price: 9000, days: 3, category: 'automation', includedIn: ['erp'] },
+  notifications: { price: 5000, days: 1, category: 'automation', includedIn: ['crm', 'erp'] },
+  pwa: { price: 4500, days: 1, category: 'infrastructure' },
+  launch: { price: 2500, days: 1, category: 'infrastructure', includedIn: ['erp'] },
+  bilingual: { price: 6000, days: 2, category: 'infrastructure' },
 };
 
-const projectsWithIncludedAdmin: ProjectType[] = ['catalog', 'crm', 'erp'];
+export const projectModuleIds = Object.keys(projectModules) as ProjectModule[];
+
+export function getProjectModuleStatus(project: ProjectType, moduleId: ProjectModule): ProjectModuleStatus {
+  const definition = projectModules[moduleId];
+  if (definition.includedIn?.includes(project)) return 'included';
+  if (definition.notApplicableFor?.includes(project)) return 'not-applicable';
+  return 'optional';
+}
 
 export function isProjectModuleIncluded(project: ProjectType, moduleId: ProjectModule) {
-  return moduleId === 'requests'
-    || moduleId === 'maps'
-    || (moduleId === 'admin' && projectsWithIncludedAdmin.includes(project));
+  return getProjectModuleStatus(project, moduleId) === 'included';
+}
+
+export function isProjectModuleNotApplicable(project: ProjectType, moduleId: ProjectModule) {
+  return getProjectModuleStatus(project, moduleId) === 'not-applicable';
 }
 
 export function getProjectModuleEstimate(project: ProjectType, moduleId: ProjectModule) {
-  return isProjectModuleIncluded(project, moduleId) ? { price: 0, days: 0 } : moduleEstimates[moduleId];
+  return getProjectModuleStatus(project, moduleId) === 'optional'
+    ? { price: projectModules[moduleId].price, days: projectModules[moduleId].days }
+    : { price: 0, days: 0 };
 }
 
 export function getProjectPaymentType(totalPrice: number): ProjectEstimate['payment'] {
@@ -63,16 +105,14 @@ export function getProjectPaymentType(totalPrice: number): ProjectEstimate['paym
 
 export function calculateProjectEstimate(selection: EstimateSelection): ProjectEstimate {
   const base = baseEstimates[selection.project];
+  const selected = new Set(selection.modules.filter((moduleId) => !isProjectModuleNotApplicable(selection.project, moduleId)));
   const items: EstimateLineItem[] = [{ id: 'project', price: base.price, days: 0 }];
-  const selected = new Set(selection.modules);
-  selected.add('requests');
-  selected.add('maps');
-  if (projectsWithIncludedAdmin.includes(selection.project)) selected.add('admin');
 
-  const moduleOrder: ProjectModule[] = ['requests', 'maps', 'calculator', 'admin', 'seo', 'documents', 'accounts'];
-  for (const moduleId of moduleOrder) {
-    if (!selected.has(moduleId)) continue;
-    items.push({ id: moduleId, ...getProjectModuleEstimate(selection.project, moduleId) });
+  for (const moduleId of projectModuleIds) {
+    const status = getProjectModuleStatus(selection.project, moduleId);
+    if (status === 'included' || (status === 'optional' && selected.has(moduleId))) {
+      items.push({ id: moduleId, ...getProjectModuleEstimate(selection.project, moduleId) });
+    }
   }
 
   items.push(selection.content === 'help'

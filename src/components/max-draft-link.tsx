@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
-import { MAX_URL, copyMessageToClipboard } from '@/lib/contact-links';
+import { copyMessageToClipboard } from '@/lib/contact-links';
+import DynamicContactLink from '@/components/dynamic-contact-link';
 
 type MaxDraftLinkProps = {
   message: string;
@@ -22,15 +23,13 @@ export default function MaxDraftLink({ message, language, className, children, t
   };
 
   return (
-    <a
+    <DynamicContactLink
       className={className}
-      href={MAX_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+      channel="max"
       onClick={handleClick}
-      data-testid={testId}
+      testId={testId}
     >
       {children}
-    </a>
+    </DynamicContactLink>
   );
 }

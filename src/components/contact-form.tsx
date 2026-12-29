@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import {
@@ -17,11 +17,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { TELEGRAM_URL, createEmailDraftUrl } from '@/lib/contact-links';
+import { TELEGRAM_ENABLED, createEmailDraftUrl } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 import MaxDraftLink from '@/components/max-draft-link';
+import DynamicContactLink from '@/components/dynamic-contact-link';
+import { AntiSpamField } from '@/components/anti-spam-field';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
-import { submitLead, type LeadConfirmation } from '@/lib/lead-client';
+import { LeadSubmissionError, submitLead, type LeadConfirmation } from '@/lib/lead-client';
+import { useAntiSpam } from '@/lib/use-anti-spam';
 
 type ContactValues = {
   name: string;
@@ -35,8 +38,9 @@ type ContactValues = {
 export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
   const policyCopy = portfolioCopy[language].contact.privacyPolicy;
-  const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
+  const antiSpam = useAntiSpam(language);
   const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
+  const [submissionErrorMessage, setSubmissionErrorMessage] = useState('');
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
   const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
   const submissionLock = useRef(false);
@@ -76,7 +80,26 @@ export default function ContactForm({ language }: { language: Language }) {
   }, []);
 
   const submitRequest = async (values: ContactValues) => {
-    if (!values.privacyConsent || values.botcheck.trim() || submissionLock.current) return;
+    if (!values.privacyConsent || submissionLock.current) return;
+    if (values.botcheck.trim()) {
+      form.reset();
+      setSubmissionState('success');
+      antiSpam.startCooldown();
+      return;
+    }
+    setSubmissionErrorMessage('');
+    const antiSpamCheck = antiSpam.checkBeforeSubmit();
+    if (!antiSpamCheck.allowed) {
+      if (antiSpamCheck.reason === 'honeypot') {
+        form.reset();
+        setSubmissionState('success');
+        antiSpam.startCooldown();
+        return;
+      }
+      setSubmissionErrorMessage(antiSpam.getBlockMessage(antiSpamCheck.reason));
+      setSubmissionState('error');
+      return;
+    }
 
     submissionLock.current = true;
     setLeadReceipt(null);
@@ -101,17 +124,34 @@ export default function ContactForm({ language }: { language: Language }) {
         contact: values.contact.trim(),
         preferredMethod: values.preferredMethod,
         message: messageWithContact,
+        company_site: antiSpam.getHoneypotValue(),
         botcheck: values.botcheck,
         privacyConsent: values.privacyConsent,
       });
       form.reset();
       setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setSubmissionState(result.delivery === 'logged' ? 'logged' : 'success');
-    } catch {
+      antiSpam.startCooldown();
+    } catch (error) {
+      if (error instanceof LeadSubmissionError && error.status === 429) {
+        setSubmissionErrorMessage(error.message);
+      }
       setSubmissionState('error');
     } finally {
       submissionLock.current = false;
     }
+  };
+
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (antiSpam.getHoneypotValue() || form.getValues('botcheck').trim()) {
+      event.preventDefault();
+      form.reset();
+      setLeadReceipt(null);
+      setSubmissionState('success');
+      antiSpam.startCooldown();
+      return;
+    }
+    void form.handleSubmit(submitRequest)(event);
   };
 
   return (
@@ -121,10 +161,12 @@ export default function ContactForm({ language }: { language: Language }) {
           className="contact-form ym-hide-content"
           id="contact-form"
           method="POST"
-          onSubmit={form.handleSubmit(submitRequest)}
+          {...antiSpam.formInteractionProps}
+          onSubmit={handleFormSubmit}
           noValidate
           data-testid="form-contact"
         >
+        <AntiSpamField inputRef={antiSpam.honeypotRef} testId="honeypot-contact" />
         <input
           type="text"
           {...form.register('botcheck')}
@@ -310,13 +352,18 @@ export default function ContactForm({ language }: { language: Language }) {
         <button
           type="submit"
           className="button button-primary contact-submit"
-          disabled={!privacyConsent || submissionState === 'sending' || form.formState.isSubmitting}
+          disabled={!privacyConsent || submissionState === 'sending' || form.formState.isSubmitting || antiSpam.cooldownSeconds > 0}
           aria-busy={submissionState === 'sending'}
           data-testid="button-contact-submit"
         >
           {submissionState === 'sending' ? <><LoaderCircle size={15} className="contact-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.submit}
           {submissionState !== 'sending' && <ArrowUpRight size={15} />}
         </button>
+        {antiSpam.cooldownSeconds > 0 && (
+          <p className="anti-spam-cooldown" role="status" data-testid="status-contact-cooldown">
+            {antiSpam.cooldownMessage}
+          </p>
+        )}
         {submissionState === 'success' && !leadReceipt && (
           <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
             {copy.success}
@@ -329,7 +376,7 @@ export default function ContactForm({ language }: { language: Language }) {
         )}
         {submissionState === 'error' && (
           <div className="contact-form-error" role="alert" data-testid="status-contact-form">
-            <p className="contact-form-status is-error">{copy.error}</p>
+            <p className="contact-form-status is-error">{submissionErrorMessage || copy.error}</p>
             <div className="contact-form-error-actions">
               <MaxDraftLink
                 className="button button-primary"
@@ -358,13 +405,17 @@ export default function ContactForm({ language }: { language: Language }) {
               >
                 {copy.errorEmail} <ArrowUpRight size={14} />
               </a>
-              <a className="button button-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <DynamicContactLink
+                className="button button-secondary"
+                channel="whatsapp"
+                message={language === 'ru' ? 'Здравствуйте! Не удалось отправить заявку с сайта.' : 'Hello! I could not submit the website form.'}
+              >
                 {copy.errorWhatsapp} <ArrowUpRight size={14} />
-              </a>
-              {TELEGRAM_URL.trim() ? (
-                <a className="button button-secondary" href={TELEGRAM_URL.trim()} target="_blank" rel="noopener noreferrer">
+              </DynamicContactLink>
+              {TELEGRAM_ENABLED ? (
+                <DynamicContactLink className="button button-secondary" channel="telegram">
                   {copy.errorTelegram} <ArrowUpRight size={14} />
-                </a>
+                </DynamicContactLink>
               ) : (
                 <button className="button button-secondary" type="button" disabled title={portfolioCopy[language].contact.telegramUnavailable}>
                   {copy.errorTelegram} <ArrowUpRight size={14} />

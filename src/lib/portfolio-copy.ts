@@ -10,6 +10,7 @@ export type PricingPlan = {
   id: PricingPlanId;
   kicker: string;
   title: string;
+  subtitle?: string;
   price: string;
   features: string[];
   term: string;
@@ -136,14 +137,15 @@ export type PortfolioCopy = {
     kicker: string;
     title: string;
     intro: string;
+    groups: { websites: string; systems: string };
     select: string;
     configure: string;
     guarantee: string;
     notes: string[];
     plans: PricingPlan[];
     extrasTitle: string;
-    extras: { title: string; items: string[] }[];
-    extrasNote: string;
+    extrasBody: string;
+    extrasAction: string;
   };
   benefits: {
     kicker: string;
@@ -543,6 +545,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '04 — ЦЕНЫ',
       title: 'Тарифы на разработку сайтов и систем',
       intro: 'Понятные стартовые цены и согласованные объём и сроки. Работаю удалённо по всей России как самозанятый, выдаю чек.',
+      groups: {
+        websites: 'Сайты для привлечения клиентов',
+        systems: 'Системы автоматизации и CRM',
+      },
       select: 'Обсудить тариф',
       configure: 'Настроить в калькуляторе',
       guarantee: 'Если итоговая смета не превышает 25 000 ₽ — предоплаты нет. Для суммы выше 25 000 ₽ — 30% после прототипа и 70% после сдачи по договору.',
@@ -557,74 +563,87 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           id: 'businessCard',
           kicker: '01 / СТАРТ',
           title: 'Сайт-визитка / Лендинг',
+          subtitle: 'Для быстрого запуска рекламы в поиске и проверки спроса',
           price: 'от 12 000 ₽',
-          features: ['1 страница для рекламы в Яндексе и 2ГИС', 'Адаптация под телефоны', 'Базовое SEO', 'Заявки в мессенджеры'],
+          features: [
+            'Продуманная структура продающей страницы под ваши услуги.',
+            'Адаптация под смартфоны и высокая скорость загрузки (Lighthouse 95+).',
+            'Форма приёма заявок с уведомлениями в мессенджеры и на почту.',
+            'Интерактивная карта проезда с меткой и построением маршрута.',
+            'Базовая поисковая оптимизация, мета-теги и подключение аналитики.',
+            'Перенос на ваш домен и передача всех исходников.',
+          ],
           term: 'Срок: 3–5 рабочих дней',
         },
         {
           id: 'company',
           kicker: '02 / КОМПАНИЯ',
           title: 'Сайт компании (3–5 страниц)',
+          subtitle: 'Для полноценной упаковки бизнеса, услуг, прайса и портфолио',
           price: 'от 20 000 ₽',
-          features: ['3–5 страниц: услуги, прайс, портфолио и контакты', 'Мобильная версия', 'Форма заявок и карта включены'],
+          features: [
+            'До 5 проработанных страниц: главная, услуги, прайс-лист, примеры работ и контакты.',
+            'Удобная навигация, быстрая загрузка и адаптивная мобильная версия.',
+            'Формы захвата обращений с антиспам-защитой и соглашением по 152-ФЗ.',
+            'Интеграция карт, виджета мессенджеров и целей аналитики на кнопки.',
+            'Региональная SEO-разметка под Омск или ваш город России.',
+            'Настройка корпоративной почты на домене и передача репозитория с инструкцией.',
+          ],
           term: 'Срок: 5–8 рабочих дней',
         },
         {
           id: 'catalog',
           kicker: '03 / КАТАЛОГ',
           title: 'Многостраничный сайт / Каталог',
+          subtitle: 'Для компаний с широким ассортиментом товаров, техники или услуг',
           price: 'от 28 000 ₽',
-          features: ['Фильтры, поиск и карточки товаров или услуг', 'Админ-панель включена', 'Заявки, карта и региональное SEO'],
+          features: [
+            'Умный каталог с мгновенным поиском, фильтрами по параметрам и сортировкой.',
+            'Детальные карточки позиций с характеристиками, фотогалереей и кнопкой заказа.',
+            'Удобная корзина (список заказа) с пересчётом итоговой суммы и количества позиций.',
+            'Мгновенная отправка сформированного заказа в бот мессенджера (Telegram / MAX) и на Email.',
+            'Визуальная панель управления: меняйте цены, фото и наличие самостоятельно без кода.',
+            'SEO-оптимизация категорий и автоматическая генерация карты сайта для поисковиков.',
+            'Базовая защита от парсинга и передача полного комплекта исходников.',
+          ],
           term: 'Срок: 8–12 рабочих дней',
         },
         {
           id: 'crm-basic',
           kicker: '04 / CRM СТАРТ',
           title: 'Базовая CRM / Учёт заявок',
+          subtitle: 'Для отказа от хаоса в таблицах Excel и общих рабочих чатах',
           price: 'от 39 000 ₽',
-          features: ['База клиентов, статусы и роли сотрудников', 'Telegram-бот и админ-панель', 'Замена Excel без ежемесячной платы за пользователей'],
+          features: [
+            'Единая база клиентов с историей обращений, комментариями и карточками сделок.',
+            'Настраиваемые этапы воронки продаж и контроль сроков выполнения задач.',
+            'Разграничение прав доступа: отдельные экраны для руководителя и менеджеров.',
+            'Мгновенные уведомления о новых заявках и смене статусов через Telegram-бота.',
+            'Поиск, фильтры по менеджерам и выгрузка отчётов в удобном формате.',
+            'Размещение на вашем сервере в РФ без ежемесячной платы за каждого сотрудника.',
+          ],
           term: 'Срок: 10–14 рабочих дней',
         },
         {
           id: 'crm-erp',
           kicker: '05 / B2B И ERP',
           title: 'Отраслевая B2B-система под ключ',
+          subtitle: 'Для производственных, сервисных и логистических компаний со сложными процессами',
           price: 'от 65 000 ₽',
-          features: ['Калькуляторы смет и складской учёт', 'RBAC, PDF и счета по ИНН', 'API-интеграции (DaData, Telegram) и кабинеты клиентов', 'Окупается за 4–6 месяцев по сравнению с арендой облачных CRM на команду от 5 человек'],
+          features: [
+            'Инженерные калькуляторы смет, расчёт маршрутов или складской учёт остатков.',
+            'Автозаполнение реквизитов юрлиц по ИНН и генерация счетов/договоров в PDF.',
+            'Личные кабинеты для ваших клиентов или выездных специалистов (с мобильным доступом).',
+            'Гибкая ролевая модель доступа (RBAC) и журнал действий всех сотрудников в системе.',
+            'Интеграция с внешними сервисами по API и настройка регулярного резервного копирования.',
+            'Обучение команды, документация по архитектуре и расширенная гарантийная поддержка.',
+          ],
           term: 'Срок: 15–25 рабочих дней',
         },
       ],
-      extrasTitle: 'Что ещё можно добавить на сайт по вашему запросу',
-      extras: [
-        {
-          title: 'Маркетинг и локальное SEO',
-          items: [
-            'Базовое и региональное SEO для поиска',
-            'Подключение Яндекс.Метрики',
-            'Карта Яндекс или 2ГИС с меткой и маршрутом',
-            'Структура и тексты с нуля под ваш бизнес',
-          ],
-        },
-        {
-          title: 'Конверсия и автоматизация',
-          items: [
-            'Квиз или калькулятор для клиентов',
-            'Приём заявок на Email и связь через MAX',
-            'Мгновенный поиск, фильтры по тегам и словарь',
-          ],
-        },
-        {
-          title: 'Инфраструктура и код',
-          items: [
-            'Перенос на ваш домен и настройка корпоративной почты',
-            'Установка сайта как мобильного приложения (PWA)',
-            'Переключатель светлой и тёмной темы',
-            'Ускорение загрузки действующего сайта',
-            'Русская и английская версии сайта',
-          ],
-        },
-      ],
-      extrasNote: 'Нужные функции обсудим перед стартом — подскажу, что действительно пригодится вашему бизнесу, а на чём можно сэкономить.',
+      extrasTitle: 'Нужны нестандартные модули (обмен с 1С, МойСклад, онлайн-оплата, парсинг прайсов)?',
+      extrasBody: 'Соберите точную конфигурацию в калькуляторе выше или опишите задачу при обращении.',
+      extrasAction: 'Перейти к калькулятору',
     },
     benefits: {
       kicker: '05 — ЧТО ВЫ ПОЛУЧИТЕ',
@@ -1012,6 +1031,10 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       kicker: '04 — PRICING',
       title: 'Website and system development packages',
       intro: 'Clear starting prices, with scope and timing agreed in advance. I work remotely across Russia as a registered self-employed developer and provide a receipt.',
+      groups: {
+        websites: 'Websites for customer acquisition',
+        systems: 'Automation systems and CRM',
+      },
       select: 'Discuss this package',
       configure: 'Configure in calculator',
       guarantee: 'Estimates up to RUB 25,000 have no prepayment. Above that, payments are 30% after prototype approval and 70% after handoff under contract.',
@@ -1026,74 +1049,87 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
           id: 'businessCard',
           kicker: '01 / START',
           title: 'Business card / Landing page',
+          subtitle: 'For a quick search-ad launch and demand testing',
           price: 'from 12,000 RUB',
-          features: ['One page for Yandex and 2GIS ads', 'Mobile-responsive layout', 'Basic SEO', 'Messenger inquiry buttons'],
+          features: [
+            'A sales-page structure tailored to your services and offer.',
+            'Mobile-ready layout and fast loading (Lighthouse 95+).',
+            'Inquiry form with messenger and email notifications.',
+            'Interactive directions map with a location pin and route.',
+            'Basic SEO, meta tags, and analytics setup.',
+            'Custom-domain setup and complete source handoff.',
+          ],
           term: 'Typical timing: 3–5 business days',
         },
         {
           id: 'company',
           kicker: '02 / COMPANY',
           title: 'Company website (3–5 pages)',
+          subtitle: 'For a complete presentation of your business, services, pricing, and portfolio',
           price: 'from 20,000 RUB',
-          features: ['3–5 pages: services, pricing, portfolio, and contacts', 'Mobile version', 'Inquiry form and map included'],
+          features: [
+            'Up to five tailored pages: home, services, pricing, work examples, and contacts.',
+            'Clear navigation, fast loading, and a responsive mobile layout.',
+            'Lead forms with anti-spam protection and a 152-FZ consent notice.',
+            'Maps, a messenger widget, and analytics goals on buttons.',
+            'Regional SEO markup for Omsk or your city in Russia.',
+            'Business email on your domain and repository handoff with instructions.',
+          ],
           term: 'Typical timing: 5–8 business days',
         },
         {
           id: 'catalog',
           kicker: '03 / CATALOG',
           title: 'Multi-page website / Catalog',
+          subtitle: 'For businesses with a wide range of products, equipment, or services',
           price: 'from 28,000 RUB',
-          features: ['Filters, search, and product or service cards', 'Admin panel included', 'Inquiries, map, and regional SEO'],
+          features: [
+            'Smart catalog with instant search, attribute filters, and sorting.',
+            'Detailed item pages with specifications, photo galleries, and an order button.',
+            'Convenient cart (order list) with recalculated totals and item counts.',
+            'Send the completed order instantly to a Telegram or MAX bot and by email.',
+            'Visual admin panel to update prices, photos, and availability without code.',
+            'Category SEO and automatic sitemap generation for search engines.',
+            'Basic scraping protection and complete source handoff.',
+          ],
           term: 'Typical timing: 8–12 business days',
         },
         {
           id: 'crm-basic',
           kicker: '04 / CRM START',
           title: 'Basic CRM / Lead tracking',
+          subtitle: 'For replacing chaos across Excel sheets and shared work chats',
           price: 'from 39,000 RUB',
-          features: ['Customer database, statuses, and staff roles', 'Telegram bot and admin panel', 'Replaces Excel without per-user monthly fees'],
+          features: [
+            'A shared customer database with inquiry history, comments, and deal records.',
+            'Configurable sales pipeline stages and task deadline tracking.',
+            'Role-based access with separate screens for managers and staff.',
+            'Instant Telegram bot alerts for new inquiries and status changes.',
+            'Search, manager filters, and reports in a convenient format.',
+            'Hosted on your server in Russia, with no monthly per-employee fee.',
+          ],
           term: 'Typical timing: 10–14 business days',
         },
         {
           id: 'crm-erp',
           kicker: '05 / B2B & ERP',
           title: 'Industry B2B system, turnkey',
+          subtitle: 'For manufacturing, service, and logistics companies with complex workflows',
           price: 'from 65,000 RUB',
-          features: ['Estimate calculators and inventory tracking', 'RBAC, PDFs, and invoices by tax ID', 'DaData and Telegram API integrations with customer accounts', 'Can pay back in 4–6 months compared with cloud CRM rental for teams of 5 or more'],
+          features: [
+            'Engineering quote calculators, route calculations, or stock control.',
+            'Auto-fill company details by tax ID and generate PDF invoices or contracts.',
+            'Client or field-specialist portals with mobile access.',
+            'Flexible role-based access (RBAC) and a log of employee actions.',
+            'External API integrations and scheduled backups.',
+            'Team onboarding, architecture documentation, and extended warranty support.',
+          ],
           term: 'Typical timing: 15–25 business days',
         },
       ],
-      extrasTitle: 'What else can be added to your website on request',
-      extras: [
-        {
-          title: 'Marketing & local SEO',
-          items: [
-            'Basic and regional SEO',
-            'Connect Yandex Metrica',
-            'Yandex or 2GIS map with a pin and route',
-            'Website structure and copy written for your business',
-          ],
-        },
-        {
-          title: 'Conversion & automation',
-          items: [
-            'A quiz or calculator for customers',
-            'Receive requests by email and contact clients on MAX',
-            'Instant search, tag filters, and glossary',
-          ],
-        },
-        {
-          title: 'Infrastructure & code',
-          items: [
-            'Move to your domain and configure business email',
-            'Installable Progressive Web App (PWA)',
-            'Light and dark theme switcher',
-            'Speed up an existing website',
-            'Russian and English versions',
-          ],
-        },
-      ],
-      extrasNote: 'We’ll discuss the right features before work starts. I’ll suggest what will help your business and where you can save.',
+      extrasTitle: 'Need a non-standard integration (1C, MoySklad, online payments, or price parsing)?',
+      extrasBody: 'Build an exact configuration in the calculator above or describe the task when you get in touch.',
+      extrasAction: 'Go to the calculator',
     },
     benefits: {
       kicker: '05 — WHAT YOU GET',

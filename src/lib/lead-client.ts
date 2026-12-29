@@ -35,6 +35,7 @@ export type LeadSubmission = {
   preferredMethod: PreferredMessenger;
   message: string;
   privacyConsent: boolean;
+  company_site?: string;
   botcheck?: string;
   selectedProjectName?: string;
   calculatorData?: CalculatorLeadData;
@@ -45,6 +46,16 @@ type Availability = {
   nextWindowText: string;
   freeSlots: number;
 };
+
+export class LeadSubmissionError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'LeadSubmissionError';
+  }
+}
 
 export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionResult> {
   const controller = new AbortController();
@@ -60,6 +71,7 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
         body: JSON.stringify({
           ...input,
           email: input.email ?? '',
+          company_site: input.company_site ?? '',
           botcheck: input.botcheck ?? '',
           website_url: '',
           pageUrl: `${window.location.origin}${window.location.pathname}`,
@@ -78,9 +90,13 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
       delivery?: LeadSubmissionResult['delivery'];
       receipt?: LeadReceipt;
       crmReceipt?: LeadReceipt;
+      message?: string;
     };
     if (!response.ok || result.success !== true) {
-      throw new Error('The lead endpoint did not accept the request.');
+      const message = response.status === 429 && typeof result.message === 'string'
+        ? result.message
+        : 'The lead endpoint did not accept the request.';
+      throw new LeadSubmissionError(message, response.status);
     }
 
     return {

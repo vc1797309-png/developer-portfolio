@@ -2,11 +2,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Braces, ChevronDown, Menu, MessageCircle, Moon, Sun, X } from 'lucide-react';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 import { localizedCalculatorPath } from '@/lib/calculator-routes';
-import { EMAIL_ADDRESS, MAX_URL, TELEGRAM_URL } from '@/lib/contact-links';
+import { EMAIL_ADDRESS, TELEGRAM_ENABLED } from '@/lib/contact-links';
 import { Toaster } from 'sonner';
+import DynamicContactLink from '@/components/dynamic-contact-link';
 
 const contactPhone = '+7 995 515 2981';
-const whatsappUrl = 'https://wa.me/79955152981';
 
 type CalculatorAppShellProps = {
   language: Language;
@@ -117,13 +117,13 @@ export function CalculatorAppShell({ language, routePath, hrefFor, children }: C
               </button>
               {contactOpen && (
                 <div className="quick-contact-panel" id={contactId} role="group" aria-label={language === 'ru' ? 'Выберите канал связи' : 'Choose a contact channel'} data-testid="calculator-contact-popover">
-                  <a href={MAX_URL} target="_blank" rel="noopener noreferrer" onClick={() => setContactOpen(false)} data-testid="calculator-contact-max">{copy.nav.max}</a>
+                  <DynamicContactLink channel="max" onClick={() => setContactOpen(false)} testId="calculator-contact-max">{copy.nav.max}</DynamicContactLink>
                   <a href={`mailto:${EMAIL_ADDRESS}`} onClick={() => setContactOpen(false)} data-testid="calculator-contact-email">{copy.contact.email}</a>
-                  {TELEGRAM_URL.trim()
-                    ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setContactOpen(false)} data-testid="calculator-contact-telegram">{copy.contact.telegram}</a>
+                  {TELEGRAM_ENABLED
+                    ? <DynamicContactLink channel="telegram" onClick={() => setContactOpen(false)} testId="calculator-contact-telegram">{copy.contact.telegram}</DynamicContactLink>
                     : <span aria-disabled="true">{copy.contact.telegramUnavailable}</span>}
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => setContactOpen(false)} data-testid="calculator-contact-whatsapp">{copy.nav.whatsapp}</a>
-                  <a href="tel:+79955152981" onClick={() => setContactOpen(false)} data-testid="calculator-contact-phone">{contactPhone}</a>
+                  <DynamicContactLink channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'} onClick={() => setContactOpen(false)} testId="calculator-contact-whatsapp">{copy.nav.whatsapp}</DynamicContactLink>
+                  <DynamicContactLink channel="phone" onClick={() => setContactOpen(false)} testId="calculator-contact-phone">{contactPhone}</DynamicContactLink>
                 </div>
               )}
             </div>
@@ -161,13 +161,13 @@ export function CalculatorAppShell({ language, routePath, hrefFor, children }: C
           <div className="calculator-footer-column calculator-footer-contacts">
             <span className="calculator-footer-label">{language === 'ru' ? 'Контакты' : 'Contact'}</span>
             <div className="footer-contact-links" aria-label={language === 'ru' ? 'Контакты' : 'Contact links'}>
-              <a className="footer-primary-contact" href={MAX_URL} target="_blank" rel="noopener noreferrer">{copy.nav.max}</a>
+              <DynamicContactLink className="footer-primary-contact" channel="max">{copy.nav.max}</DynamicContactLink>
               <a className="footer-primary-contact" href={`mailto:${EMAIL_ADDRESS}`}>{copy.contact.email}</a>
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{copy.nav.whatsapp}</a>
-              {TELEGRAM_URL.trim()
-                ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{copy.contact.telegram}</a>
+              <DynamicContactLink channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'}>{copy.nav.whatsapp}</DynamicContactLink>
+              {TELEGRAM_ENABLED
+                ? <DynamicContactLink channel="telegram">{copy.contact.telegram}</DynamicContactLink>
                 : <span aria-disabled="true">{copy.contact.telegramUnavailable}</span>}
-              <a className="calculator-footer-phone" href="tel:+79955152981">{contactPhone}</a>
+              <DynamicContactLink className="calculator-footer-phone" channel="phone">{contactPhone}</DynamicContactLink>
             </div>
             <a
               className="footer-metrika"

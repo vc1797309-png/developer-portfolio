@@ -23,12 +23,14 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import { EMAIL_ADDRESS, MAX_URL, TELEGRAM_URL, createEmailDraftUrl } from './lib/contact-links';
+import { EMAIL_ADDRESS, TELEGRAM_ENABLED, createEmailDraftUrl } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import { getBvOsAvailability, submitLead, type LeadConfirmation, type LeadSubmissionResult } from './lib/lead-client';
+import { getBvOsAvailability, LeadSubmissionError, submitLead, type LeadConfirmation, type LeadSubmissionResult } from './lib/lead-client';
 import { Toaster, toast } from 'sonner';
 import ContactForm from './components/contact-form';
+import { AntiSpamField } from './components/anti-spam-field';
 import CrmRolePreview from './components/crm-role-preview';
+import DynamicContactLink from './components/dynamic-contact-link';
 import MaxDraftLink from './components/max-draft-link';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
@@ -39,6 +41,7 @@ import { hrefFor, hrefForCalculatorPage, getCalculatorRoute } from './lib/calcul
 import { getCalculatorSeo } from './lib/calculator-seo';
 import { PROJECT_ESTIMATE_SELECT_EVENT, type ContentSupport, type ProjectType } from './lib/project-cost-estimate';
 import { getSolutionFinderSelection } from './lib/solution-finder';
+import { useAntiSpam } from './lib/use-anti-spam';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
 import {
   Dialog,
@@ -107,9 +110,8 @@ function TelegramAction({
   testId: string;
   className?: string;
 }) {
-  const url = TELEGRAM_URL.trim();
   const actionClassName = `button button-secondary telegram-action${className ? ` ${className}` : ''}`;
-  if (!url) {
+  if (!TELEGRAM_ENABLED) {
     return (
       <button
         className={actionClassName}
@@ -124,15 +126,13 @@ function TelegramAction({
   }
 
   return (
-    <a
+    <DynamicContactLink
       className={actionClassName}
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-testid={testId}
+      channel="telegram"
+      testId={testId}
     >
       {label} <ArrowUpRight size={15} />
-    </a>
+    </DynamicContactLink>
   );
 }
 
@@ -190,13 +190,13 @@ function QuickContactMenu({
       </button>
       {open && (
         <div className="quick-contact-panel" id={menuId} role="group" aria-label={language === 'ru' ? 'Выберите канал связи' : 'Choose a contact channel'}>
-          <a href={MAX_URL} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-max`}>{t.nav.max}</a>
+          <DynamicContactLink channel="max" onClick={close} testId={`${testId}-max`}>{t.nav.max}</DynamicContactLink>
           <a href={`mailto:${EMAIL_ADDRESS}`} onClick={close} data-testid={`${testId}-email`}>{t.contact.email}</a>
-          {TELEGRAM_URL.trim()
-            ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-telegram`}>{t.contact.telegram}</a>
+          {TELEGRAM_ENABLED
+            ? <DynamicContactLink channel="telegram" onClick={close} testId={`${testId}-telegram`}>{t.contact.telegram}</DynamicContactLink>
             : <span aria-disabled="true">{t.contact.telegramUnavailable}</span>}
-          <a href={`https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить проект.' : 'Hello! I would like to discuss a project.')}`} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-whatsapp`}>{t.nav.whatsapp}</a>
-          <a href="tel:+79955152981" onClick={close} data-testid={`${testId}-phone`}>{language === 'ru' ? 'Позвонить' : 'Call'} · {contactPhone}</a>
+          <DynamicContactLink channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу обсудить проект.' : 'Hello! I would like to discuss a project.'} onClick={close} testId={`${testId}-whatsapp`}>{t.nav.whatsapp}</DynamicContactLink>
+          <DynamicContactLink channel="phone" onClick={close} testId={`${testId}-phone`}>{language === 'ru' ? 'Позвонить' : 'Call'} · {contactPhone}</DynamicContactLink>
         </div>
       )}
     </div>
@@ -379,6 +379,7 @@ function matchesProjectFilter(project: Project, filter: ProjectFilter) {
 
 function EngineeringAuditForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].audit;
+  const antiSpam = useAntiSpam(language);
   const [task, setTask] = useState('');
   const [contact, setContact] = useState('');
   const [method, setMethod] = useState<'max' | 'email' | 'telegram' | ''>('');
@@ -386,11 +387,30 @@ function EngineeringAuditForm({ language }: { language: Language }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
   const [receipt, setReceipt] = useState<LeadConfirmation | null>(null);
   const [attempted, setAttempted] = useState(false);
+  const [antiSpamError, setAntiSpamError] = useState('');
   const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAttempted(true);
+    setAntiSpamError('');
+    setReceipt(null);
+    if (antiSpam.getHoneypotValue()) {
+      setStatus('success');
+      antiSpam.startCooldown();
+      return;
+    }
     if (task.trim().length < 5 || contact.trim().length < 3 || (method === 'email' && !isValidEmail) || !consent || status === 'sending') return;
+    const antiSpamCheck = antiSpam.checkBeforeSubmit();
+    if (!antiSpamCheck.allowed) {
+      if (antiSpamCheck.reason === 'honeypot') {
+        setStatus('success');
+        antiSpam.startCooldown();
+        return;
+      }
+      setAntiSpamError(antiSpam.getBlockMessage(antiSpamCheck.reason));
+      setStatus('error');
+      return;
+    }
     setStatus('sending');
     try {
       const email = method === 'email' || isValidEmail ? contact.trim() : undefined;
@@ -404,10 +424,15 @@ function EngineeringAuditForm({ language }: { language: Language }) {
         preferredMethod: method || (isValidEmail ? 'email' : 'max'),
         message: `${language === 'ru' ? 'Запрос на инженерный разбор' : 'Engineering review request'}:\n${task.trim()}`,
         privacyConsent: true,
+        company_site: antiSpam.getHoneypotValue(),
       });
       setReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setStatus(result.delivery === 'logged' ? 'logged' : 'success');
-    } catch {
+      antiSpam.startCooldown();
+    } catch (error) {
+      if (error instanceof LeadSubmissionError && error.status === 429) {
+        setAntiSpamError(error.message);
+      }
       setStatus('error');
     }
   };
@@ -424,7 +449,8 @@ function EngineeringAuditForm({ language }: { language: Language }) {
           <h2 id="audit-heading">{copy.title}</h2>
           <p className="section-intro">{copy.intro}</p>
         </div>
-        <form className="audit-form" onSubmit={submit} noValidate data-testid="form-engineering-audit">
+        <form className="audit-form" {...antiSpam.formInteractionProps} onSubmit={submit} noValidate data-testid="form-engineering-audit">
+          <AntiSpamField inputRef={antiSpam.honeypotRef} testId="honeypot-audit" />
           <label htmlFor="audit-task">{copy.taskLabel}</label>
           <input id="audit-task" value={task} onChange={(event) => { setTask(event.target.value); setStatus('idle'); }} maxLength={1000} required data-testid="input-audit-task" placeholder={copy.taskPlaceholder} aria-invalid={attempted && task.trim().length < 5} aria-describedby={attempted && task.trim().length < 5 ? 'audit-task-error' : undefined} />
           {attempted && task.trim().length < 5 && <p className="audit-field-error" id="audit-task-error" role="alert" data-testid="error-audit-task">{copy.taskError}</p>}
@@ -446,13 +472,14 @@ function EngineeringAuditForm({ language }: { language: Language }) {
             </span>
           </label>
           {attempted && !consent && <p className="audit-field-error" id="audit-consent-error" role="alert" data-testid="error-audit-consent">{copy.consentError}</p>}
-          <button className="button button-primary audit-submit" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'} data-testid="button-submit-audit">
+          <button className="button button-primary audit-submit" type="submit" disabled={status === 'sending' || antiSpam.cooldownSeconds > 0} aria-busy={status === 'sending'} data-testid="button-submit-audit">
             {status === 'sending' ? copy.sending : copy.submit}
           </button>
           {status === 'success' && !receipt && <p role="status" className="audit-status is-success" data-testid="status-audit">{copy.success}</p>}
           {status === 'logged' && !receipt && <p role="status" className="audit-status is-logged" data-testid="status-audit">{copy.logged}</p>}
+          {antiSpam.cooldownSeconds > 0 && <p role="status" className="anti-spam-cooldown" data-testid="status-audit-cooldown">{antiSpam.cooldownMessage}</p>}
           {status === 'error' && <div className="audit-status is-error" role="alert" data-testid="status-audit">
-            <p>{copy.error}</p>
+            <p>{antiSpamError || copy.error}</p>
             <div className="audit-fallbacks">
               <MaxDraftLink className="button button-secondary" message={errorMessage} language={language} testId="link-audit-error-max">{copy.errorMax}</MaxDraftLink>
               <a className="button button-secondary" href={createEmailDraftUrl(language === 'ru' ? 'Инженерный разбор сайта или Excel' : 'Website or spreadsheet engineering review', errorMessage)} data-testid="link-audit-error-email">{copy.errorEmail}</a>
@@ -653,7 +680,6 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     ...t.projects.items[project.index],
   }));
   const visibleProjects = localizedProjects.filter((project) => matchesProjectFilter(project, activeFilter));
-  const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.')}`;
   const languageHref = language === 'ru'
     ? `${import.meta.env.BASE_URL}en/`
     : import.meta.env.BASE_URL === './' ? '../' : import.meta.env.BASE_URL;
@@ -936,6 +962,67 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
 
   const closeMenu = () => setMenuOpen(false);
   const openProject = (project: Project) => setSelectedProject(project);
+  const renderPricingCard = (plan: (typeof t.pricing.plans)[number]) => {
+    const isRecommended = !!recommendedProject && pricingEstimatorProjects[plan.id] === recommendedProject;
+    return (
+      <article className={`price-card${plan.id === 'company' || plan.id === 'crm-basic' ? ' price-featured' : ''}${plan.id === 'company' ? ' price-popular' : ''}${plan.id === 'crm-basic' ? ' price-payback' : ''}${plan.id.startsWith('crm-') ? ' price-crm' : ''}${isRecommended ? ' is-recommended' : ''} reveal${plan.id === 'company' || plan.id === 'crm-basic' ? ' reveal-late' : ''}`} key={plan.id} data-testid={`card-pricing-${plan.id}`}>
+        <div className={`price-card-header${plan.id === 'company' ? ' price-card-header-popular' : ''}${plan.id === 'crm-basic' ? ' price-card-header-payback' : ''}`}>
+          <div className="price-card-meta">
+            <span className="price-number">{plan.kicker}</span>
+            {plan.id === 'company' && (
+              <span className="price-popular-badge" data-testid="badge-popular-plan-company">
+                {language === 'ru' ? 'Популярный выбор' : 'Popular choice'}
+              </span>
+            )}
+            {plan.id === 'crm-basic' && (
+              <span className="price-payback-badge" data-testid="badge-payback-plan-crm-basic">
+                {language === 'ru' ? 'Окупаемость ~6 мес.' : 'Payback ~6 months'}
+              </span>
+            )}
+          </div>
+          {isRecommended && <span className="price-recommended" data-testid={`badge-recommended-plan-${plan.id}`}>{t.solutionFinder.recommendation}</span>}
+          <h3>{plan.title}</h3>
+          {plan.subtitle && <p className="price-subtitle" data-testid={`text-pricing-subtitle-${plan.id}`}>{plan.subtitle}</p>}
+          <p className="price-amount">{plan.price}</p>
+        </div>
+        <ul className="price-features">
+          {plan.features.map((feature) => (
+            <li key={feature}>
+              <Check size={14} aria-hidden="true" />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="price-term">{plan.term}</p>
+        <button
+          className="button button-primary price-select"
+          type="button"
+          onClick={() => requestPricingDiscussion(plan)}
+          data-testid={`button-price-select-${plan.id}`}
+        >
+          {t.pricing.select} <ArrowUpRight size={15} />
+        </button>
+        <a
+          className="button button-secondary price-select price-email-select"
+          href={createEmailDraftUrl(
+            language === 'ru' ? `Обсуждение тарифа: ${plan.title}` : `Package inquiry: ${plan.title}`,
+            pricingMessage(plan, language),
+          )}
+          data-testid={`link-price-email-${plan.id}`}
+        >
+          {t.contact.email} <ArrowUpRight size={15} />
+        </a>
+        <button
+          className="button button-secondary price-select price-estimator-select"
+          type="button"
+          onClick={() => selectEstimatorProject(pricingEstimatorProjects[plan.id])}
+          data-testid={`button-price-estimate-${plan.id}`}
+        >
+          {t.pricing.configure}
+        </button>
+      </article>
+    );
+  };
 
   return (
     <div className={`portfolio${showMobileCta ? ' has-mobile-cta' : ''}`} id="top" data-theme={theme}>
@@ -1289,71 +1376,39 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               <div><p className="section-kicker">{t.pricing.kicker}</p><h2>{t.pricing.title}</h2></div>
               <p className="section-intro">{t.pricing.intro}</p>
             </div>
-            <div className="pricing-grid">
-              {t.pricing.plans.map((plan) => {
-                const isRecommended = !!recommendedProject && pricingEstimatorProjects[plan.id] === recommendedProject;
-                return (
-                <article className={`price-card${plan.id === 'company' || plan.id === 'crm-basic' ? ' price-featured' : ''}${plan.id.startsWith('crm-') ? ' price-crm' : ''}${isRecommended ? ' is-recommended' : ''} reveal${plan.id === 'company' || plan.id === 'crm-basic' ? ' reveal-late' : ''}`} key={plan.id} data-testid={`card-pricing-${plan.id}`}>
-                  <span className="price-number">{plan.kicker}</span>
-                  {isRecommended && <span className="price-recommended" data-testid={`badge-recommended-plan-${plan.id}`}>{t.solutionFinder.recommendation}</span>}
-                  <h3>{plan.title}</h3>
-                  <p className="price-amount">{plan.price}</p>
-                  <ul className="price-features">
-                    {plan.features.map((feature) => (
-                      <li key={feature}>
-                        <Check size={14} aria-hidden="true" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="price-term">{plan.term}</p>
-                  <button
-                    className="button button-primary price-select"
-                    type="button"
-                    onClick={() => requestPricingDiscussion(plan)}
-                    data-testid={`button-price-select-${plan.id}`}
-                  >
-                    {t.pricing.select} <ArrowUpRight size={15} />
-                  </button>
-                  <a
-                    className="button button-secondary price-select price-email-select"
-                    href={createEmailDraftUrl(
-                      language === 'ru' ? `Обсуждение тарифа: ${plan.title}` : `Package inquiry: ${plan.title}`,
-                      pricingMessage(plan, language),
-                    )}
-                    data-testid={`link-price-email-${plan.id}`}
-                  >
-                    {t.contact.email} <ArrowUpRight size={15} />
-                  </a>
-                  <button
-                    className="button button-secondary price-select price-estimator-select"
-                    type="button"
-                    onClick={() => selectEstimatorProject(pricingEstimatorProjects[plan.id])}
-                    data-testid={`button-price-estimate-${plan.id}`}
-                  >
-                    {t.pricing.configure}
-                  </button>
-                </article>
-              );})}
+            <div className="pricing-card-groups">
+              <div className="pricing-card-group" role="group" aria-label={t.pricing.groups.websites}>
+                <p className="pricing-group-label" data-testid="text-pricing-group-websites">{t.pricing.groups.websites}</p>
+                <div className="pricing-grid pricing-grid-sites">
+                  {t.pricing.plans.slice(0, 3).map(renderPricingCard)}
+                </div>
+              </div>
+              <div className="pricing-card-group" role="group" aria-label={t.pricing.groups.systems}>
+                <p className="pricing-group-label" data-testid="text-pricing-group-systems">{t.pricing.groups.systems}</p>
+                <div className="pricing-grid pricing-grid-systems">
+                  {t.pricing.plans.slice(3).map(renderPricingCard)}
+                </div>
+              </div>
             </div>
             <div className="pricing-options">
-              <h3 id="pricing-options-heading">{t.pricing.extrasTitle}</h3>
-              <div className="pricing-options-grid">
-                {t.pricing.extras.map(({ title, items }) => (
-                  <section className="pricing-extra-group" key={title} aria-label={title}>
-                    <h4>{title}</h4>
-                    <ul className="pricing-extra-list">
-                      {items.map((feature) => (
-                        <li key={feature}>
-                          <Check size={14} aria-hidden="true" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
+              <div className="pricing-options-copy">
+                <h3 id="pricing-options-heading">{t.pricing.extrasTitle}</h3>
+                <p>{t.pricing.extrasBody}</p>
               </div>
-              <p>{t.pricing.extrasNote}</p>
+              <a
+                className="button button-secondary pricing-options-action"
+                href="#cost-estimator"
+                onClick={(event) => {
+                  event.preventDefault();
+                  document.getElementById('cost-estimator')?.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                    block: 'start',
+                  });
+                }}
+                data-testid="link-pricing-estimator"
+              >
+                {t.pricing.extrasAction} <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
             </div>
             <div className="pricing-bottom">
               <p className="pricing-guarantee">{t.pricing.guarantee}</p>
@@ -1361,15 +1416,15 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                 {t.pricing.notes.map((note) => <p key={note}>{note}</p>)}
               </div>
               <div className="pricing-contact">
-                <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-max">{t.nav.max} <ArrowUpRight size={15} /></a>
+                <DynamicContactLink className="button button-primary" channel="max" testId="link-pricing-max">{t.nav.max} <ArrowUpRight size={15} /></DynamicContactLink>
                 <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-pricing-email">{t.contact.email} <ArrowUpRight size={15} /></a>
-                <a className="pricing-secondary-channel" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-pricing-whatsapp">{t.nav.whatsapp}</a>
+                <DynamicContactLink className="pricing-secondary-channel" channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'} testId="link-pricing-whatsapp">{t.nav.whatsapp}</DynamicContactLink>
                 <TelegramAction
                   label={t.contact.telegram}
                   unavailableLabel={t.contact.telegramUnavailable}
                   testId="link-pricing-telegram"
                 />
-                <a className="pricing-phone" href="tel:+79955152981">{contactPhone}</a>
+                <DynamicContactLink className="pricing-phone" channel="phone">{contactPhone}</DynamicContactLink>
               </div>
             </div>
           </div>
@@ -1620,20 +1675,20 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               </div>
               <div className="contact-side">
                 <div className="contact-actions">
-                  <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.maxAria} data-testid="link-contact-max">
+                  <DynamicContactLink className="button button-primary" channel="max" ariaLabel={t.contact.maxAria} testId="link-contact-max">
                     {t.nav.max} <ArrowUpRight size={15} />
-                  </a>
+                  </DynamicContactLink>
                   <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-contact-email-primary">
                     {t.contact.email} <ArrowUpRight size={15} />
                   </a>
                   <div className="contact-secondary-actions">
-                    {TELEGRAM_URL.trim()
-                      ? <a className="contact-secondary-link" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-telegram">{t.contact.telegram}</a>
+                    {TELEGRAM_ENABLED
+                      ? <DynamicContactLink className="contact-secondary-link" channel="telegram" testId="link-contact-telegram">{t.contact.telegram}</DynamicContactLink>
                       : <span className="contact-secondary-link" aria-disabled="true">{t.contact.telegramUnavailable}</span>}
-                    <a className="contact-secondary-link" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="link-contact-whatsapp">{t.nav.whatsapp}</a>
+                    <DynamicContactLink className="contact-secondary-link" channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'} testId="link-contact-whatsapp">{t.nav.whatsapp}</DynamicContactLink>
                   </div>
                 </div>
-                <p className="contact-number">{language === 'en' ? 'Phone:' : 'Телефон:'} <a href="tel:+79955152981">{contactPhone}</a></p>
+                <p className="contact-number">{language === 'en' ? 'Phone:' : 'Телефон:'} <DynamicContactLink channel="phone">{contactPhone}</DynamicContactLink></p>
                 <p className="contact-honesty">{t.contact.honesty}</p>
               </div>
               <div className="contact-form-wrap is-open" data-testid="contact-form-wrap">
@@ -1673,13 +1728,13 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           <a className="footer-github" href="https://github.com/vc1797309-png" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a className="footer-calculators" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} data-testid="link-footer-calculators">{t.nav.calculators}</a>
           <div className="footer-contact-links" aria-label={language === 'ru' ? 'Контакты' : 'Contact links'}>
-            <a className="footer-primary-contact" href={MAX_URL} target="_blank" rel="noopener noreferrer">{t.nav.max}</a>
+            <DynamicContactLink className="footer-primary-contact" channel="max">{t.nav.max}</DynamicContactLink>
             <a className="footer-primary-contact" href={`mailto:${EMAIL_ADDRESS}`}>{t.contact.email}</a>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{t.nav.whatsapp}</a>
-            {TELEGRAM_URL.trim()
-              ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{t.contact.telegram}</a>
+            <DynamicContactLink channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'}>{t.nav.whatsapp}</DynamicContactLink>
+            {TELEGRAM_ENABLED
+              ? <DynamicContactLink channel="telegram">{t.contact.telegram}</DynamicContactLink>
               : <span aria-disabled="true">{t.contact.telegramUnavailable}</span>}
-            <a href="tel:+79955152981">{contactPhone}</a>
+            <DynamicContactLink channel="phone">{contactPhone}</DynamicContactLink>
           </div>
           <a
             className="footer-metrika"
@@ -1746,6 +1801,7 @@ async function submitCalculatorInquiry(values: InquiryValues): Promise<LeadSubmi
     preferredMethod: 'email',
     message: values.summary,
     privacyConsent: values.consent,
+    company_site: values.company_site,
     calculatorData: values.calculatorData,
   });
 }

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bv-os-common.php';
+require_once __DIR__ . '/lead-rate-limit.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
@@ -136,41 +137,6 @@ function configValue(array $config, string $environmentKey, string $configKey): 
         return trim($environmentValue);
     }
     return trim((string) ($config[$configKey] ?? ''));
-}
-
-function checkRateLimit(string $ip): bool
-{
-    $file = sys_get_temp_dir() . '/developer-portfolio-contact-' . hash('sha256', $ip);
-    $handle = @fopen($file, 'c+');
-    if ($handle === false || !flock($handle, LOCK_EX)) {
-        if (is_resource($handle)) {
-            fclose($handle);
-        }
-        return false;
-    }
-
-    $now = time();
-    $stored = stream_get_contents($handle);
-    $timestamps = json_decode($stored === false ? '' : $stored, true);
-    $timestamps = is_array($timestamps)
-        ? array_values(array_filter($timestamps, static fn ($time): bool => is_int($time) && $time > $now - 900))
-        : [];
-
-    if (count($timestamps) >= 5) {
-        flock($handle, LOCK_UN);
-        fclose($handle);
-        return false;
-    }
-
-    $timestamps[] = $now;
-    rewind($handle);
-    ftruncate($handle, 0);
-    fwrite($handle, json_encode($timestamps));
-    fflush($handle);
-    @chmod($file, 0600);
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return true;
 }
 
 function smtpReadResponse($socket, array $expectedCodes, string $stage): string
@@ -383,7 +349,15 @@ if ($legacyBvOsRequest) {
     $input['privacyConsent'] = true;
     $input['botcheck'] = inputText($input, 'website_url');
 }
-if (trim((string) ($input['botcheck'] ?? $input['website_url'] ?? '')) !== '') {
+$companySite = $input['company_site'] ?? '';
+$companySiteFilled = is_string($companySite) || is_numeric($companySite)
+    ? trim((string) $companySite) !== ''
+    : !empty($companySite);
+if (
+    $companySiteFilled ||
+    inputText($input, 'botcheck') !== '' ||
+    inputText($input, 'website_url') !== ''
+) {
     respond(200, ['success' => true, 'delivery' => 'accepted']);
 }
 
@@ -420,8 +394,11 @@ if (array_key_exists('calculatorData', $input) && $input['calculatorData'] !== n
 }
 
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-if (!checkRateLimit($ip)) {
-    respond(429, ['success' => false, 'error' => 'rate_limit']);
+if (!checkLeadRateLimit($ip)) {
+    $message = inputText($input, 'language') === 'en'
+        ? 'Too many requests. Please try again in a few minutes.'
+        : 'Слишком много запросов, попробуйте через несколько минут';
+    respond(429, ['success' => false, 'error' => 'rate_limit', 'message' => $message]);
 }
 
 $config = [];
