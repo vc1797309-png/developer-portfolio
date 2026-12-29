@@ -35,6 +35,42 @@ for (const filePath of pages) {
   if (!robots.toLowerCase().includes('noindex') && !/^https:\/\//i.test(canonical)) errors.push(`${page}: indexable page needs an HTTPS canonical`);
   if (!robots.toLowerCase().includes('noindex') && canonical !== ogUrl) errors.push(`${page}: Open Graph URL must match canonical`);
   if (!robots.toLowerCase().includes('noindex') && (html.match(/<h1\b/gi) ?? []).length !== 1) errors.push(`${page}: expected one H1`);
+
+  if (!robots.toLowerCase().includes('noindex') && (page === 'index.html' || page === path.join('en', 'index.html'))) {
+    const isEnglish = page.startsWith('en/');
+    const jsonLd = firstMatch(html, /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    try {
+      const structuredData = JSON.parse(jsonLd);
+      const graph = Array.isArray(structuredData['@graph']) ? structuredData['@graph'] : [structuredData];
+      const service = graph.find((node) => node['@type'] === 'ProfessionalService');
+      const faqPage = graph.find((node) => node['@type'] === 'FAQPage');
+      if (!service) {
+        errors.push(`${page}: ProfessionalService structured data is missing`);
+      } else {
+        const address = service.address ?? {};
+        const servedPlaces = (Array.isArray(service.areaServed) ? service.areaServed : [service.areaServed])
+          .map((place) => typeof place === 'string' ? place : place?.name);
+        const expectedCity = isEnglish ? 'Omsk' : 'Омск';
+        const expectedCountry = isEnglish ? 'Russia' : 'Россия';
+        const expectedRegion = isEnglish ? 'Omsk Oblast' : 'Омская область';
+        if (service.telephone !== '+7 995 515 2981') errors.push(`${page}: ProfessionalService telephone is missing or incorrect`);
+        if (address.addressLocality !== expectedCity || address.addressRegion !== expectedRegion) {
+          errors.push(`${page}: ProfessionalService Omsk address is incomplete`);
+        }
+        if (!servedPlaces.includes(expectedCity) || !servedPlaces.includes(expectedCountry)) {
+          errors.push(`${page}: ProfessionalService must serve Omsk and Russia`);
+        }
+      }
+      if (!faqPage || !Array.isArray(faqPage.mainEntity) || faqPage.mainEntity.length === 0) {
+        errors.push(`${page}: FAQPage structured data is missing questions`);
+      }
+    } catch {
+      errors.push(`${page}: invalid or missing JSON-LD`);
+    }
+    if (!/name="geo\.region"\s+content="RU-OMS"/i.test(html) || !/name="geo\.placename"\s+content="Омск"/i.test(html)) {
+      errors.push(`${page}: Omsk geo metadata is missing`);
+    }
+  }
 }
 
 const sitemapPath = path.join(publicDirectory, 'sitemap.xml');

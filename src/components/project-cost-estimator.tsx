@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Building2,
   Calculator,
+  Check,
+  Copy,
+  LoaderCircle,
   FileText,
   Grid2X2,
   Layers,
@@ -23,11 +26,12 @@ import {
   type ProjectType,
 } from '../lib/project-cost-estimate';
 import { createEmailDraftUrl, TELEGRAM_URL } from '../lib/contact-links';
-import { submitLead, type LeadReceipt } from '../lib/lead-client';
+import { submitLead, type LeadConfirmation } from '../lib/lead-client';
 import { LeadConfirmationDialog } from './lead-confirmation-dialog';
 import MaxDraftLink from './max-draft-link';
 
 export type EstimatorLanguage = 'ru' | 'en';
+export const PROJECT_ESTIMATE_STATE_EVENT = 'developer-portfolio:estimate-state';
 
 const projectIcons = {
   landing: Layers,
@@ -64,7 +68,7 @@ const copy = {
       maps: 'Интерактивная карта Яндекс / 2ГИС',
       calculator: 'Калькулятор расчёта цены или квиз для клиентов',
       admin: 'Визуальная админ-панель: редактирование цен и фото без кода',
-      seo: 'Локальное SEO под Омск, Яндекс.Метрика и цели',
+      seo: 'Локальное SEO под Омск или ваш город РФ, Яндекс.Метрика и цели',
       documents: 'PDF-счета, договоры и заполнение по ИНН (DaData)',
       accounts: 'Личный кабинет или трекер статуса заказа',
     },
@@ -83,7 +87,7 @@ const copy = {
     base: 'Базовая ставка',
     ready: 'У меня есть фото и описание услуг',
     help: 'Нужно написать тексты и подобрать фото с нуля',
-    result: 'ИТОГОВАЯ СМЕТА',
+    result: 'ПРЕДВАРИТЕЛЬНАЯ СПЕЦИФИКАЦИЯ ПРОЕКТА',
     total: 'Итого',
     from: 'от',
     time: 'Ориентировочный срок запуска',
@@ -92,18 +96,23 @@ const copy = {
     paymentStaged: 'Поэтапная оплата по договору: 30% после утверждения прототипа, 70% после сдачи и проверки.',
     max: 'Отправить расчёт в MAX',
     email: 'Отправить расчёт на Email',
+    copySpecification: 'Скопировать спецификацию проекта',
+    specificationCopied: 'Спецификация скопирована',
+    specificationCopyError: 'Не удалось скопировать. Выделите текст сметы вручную.',
     whatsapp: 'Отправить в WhatsApp',
     phoneAction: 'Оставить номер для ответа',
     clientNameLabel: 'Как к вам обращаться?',
     clientNamePlaceholder: 'Ваше имя',
+    clientNameError: 'Укажите имя не короче двух символов.',
     phoneLabel: 'Ваш телефон для связи',
     phonePlaceholder: '+7 999 123-45-67',
+    phoneFieldError: 'Укажите номер телефона не короче семи символов.',
     phoneConsent: 'Согласен на обработку персональных данных по',
     privacyPolicy: 'Политике конфиденциальности',
     sendPhone: 'Отправить расчёт',
     sending: 'Отправляю…',
     phoneSuccess: 'Заявка принята. Свяжусь с вами по указанному номеру.',
-    phoneLogged: 'Расчёт записан на сервере. Если ответа не будет, напишите мне в MAX или на Email.',
+    phoneLogged: 'Не удалось подтвердить доставку расчёта. Продублируйте обращение в MAX или по Email.',
     phoneError: 'Не удалось отправить расчёт. Напишите мне в MAX или на Email.',
     phoneConsentRequired: 'Подтвердите согласие на обработку персональных данных.',
     estimateNote: 'Это расчёт по выбранным параметрам. Объём работ и итоговую цену фиксируем в договоре.',
@@ -130,7 +139,7 @@ const copy = {
       maps: 'Interactive Yandex / 2GIS map',
       calculator: 'Price calculator or customer quiz',
       admin: 'Visual admin panel: edit prices and photos without code',
-      seo: 'Omsk local SEO, Yandex Metrica, and goals',
+      seo: 'Local SEO for Omsk or your city in Russia, Yandex Metrica, and goals',
       documents: 'PDF invoices, contracts, and DaData lookup by tax ID',
       accounts: 'Customer account or order status tracker',
     },
@@ -149,7 +158,7 @@ const copy = {
     base: 'Base rate',
     ready: 'I have photos and service descriptions',
     help: 'Write the copy and source photos from scratch',
-    result: 'PROJECT ESTIMATE',
+    result: 'PRELIMINARY PROJECT SPECIFICATION',
     total: 'Total',
     from: 'from',
     time: 'Estimated launch time',
@@ -158,18 +167,23 @@ const copy = {
     paymentStaged: 'Contract installments: 30% after prototype approval, 70% after handoff and review.',
     max: 'Send estimate to MAX',
     email: 'Send estimate by email',
+    copySpecification: 'Copy project specification',
+    specificationCopied: 'Specification copied',
+    specificationCopyError: 'Could not copy. Select and copy the estimate manually.',
     whatsapp: 'Send via WhatsApp',
     phoneAction: 'Leave a phone number',
     clientNameLabel: 'What should I call you?',
     clientNamePlaceholder: 'Your name',
+    clientNameError: 'Enter a name with at least two characters.',
     phoneLabel: 'Your phone number',
     phonePlaceholder: '+7 999 123-45-67',
+    phoneFieldError: 'Enter a phone number with at least seven characters.',
     phoneConsent: 'I consent to personal data processing under the',
     privacyPolicy: 'Privacy Policy',
     sendPhone: 'Send estimate',
     sending: 'Sending…',
     phoneSuccess: 'Request received. I will contact you at the number provided.',
-    phoneLogged: 'Estimate recorded on the server. If you do not receive a reply, contact me on MAX or email.',
+    phoneLogged: 'Estimate delivery could not be confirmed. Please resend it through MAX or email.',
     phoneError: 'Could not send the estimate. Contact me on MAX or email.',
     phoneConsentRequired: 'Please consent to personal data processing.',
     estimateNote: 'This estimate uses your selections. We will confirm the project scope and final price in the contract.',
@@ -199,16 +213,23 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
   const [phone, setPhone] = useState('');
   const [phoneConsent, setPhoneConsent] = useState(false);
   const [phoneStatus, setPhoneStatus] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
-  const [leadReceipt, setLeadReceipt] = useState<LeadReceipt | null>(null);
+  const [phoneAttempted, setPhoneAttempted] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState({ name: false, phone: false, consent: false });
+  const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
+  const [specificationCopyStatus, setSpecificationCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const estimate = useMemo(() => calculateProjectEstimate({ project, modules, content }), [project, modules, content]);
 
   useEffect(() => {
+    setSpecificationCopyStatus('idle');
+  }, [project, modules, content]);
+
+  useEffect(() => {
     const selectProject = (event: Event) => {
-      const detail = (event as CustomEvent<{ project?: ProjectType }>).detail;
+      const detail = (event as CustomEvent<{ project?: ProjectType; content?: ContentSupport }>).detail;
       if (!detail?.project || !projectIds.includes(detail.project)) return;
       setProject(detail.project);
       setModules(['requests', 'maps']);
-      setContent('ready');
+      setContent(detail.content === 'help' ? 'help' : 'ready');
       setPhoneOpen(false);
       setClientName('');
       setPhoneStatus('idle');
@@ -233,11 +254,64 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
     `${t.messageTimeline}: ${timeline}`,
     `${t.messagePayment}: ${paymentLabel}`,
   ].join('\n\n');
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(PROJECT_ESTIMATE_STATE_EVENT, {
+      detail: {
+        project,
+        content,
+        totalPrice: estimate.totalPrice,
+        minDays: estimate.minDays,
+        maxDays: estimate.maxDays,
+        message,
+      },
+    }));
+  }, [project, modules, content, estimate.totalPrice, estimate.minDays, estimate.maxDays, message]);
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(message)}`;
   const emailUrl = createEmailDraftUrl(
     language === 'ru' ? 'Расчёт проекта с developer-omsk.ru' : 'Project estimate from developer-omsk.ru',
     message,
   );
+  const clientNameError = (phoneAttempted || phoneTouched.name) && clientName.trim().length < 2
+    ? t.clientNameError
+    : '';
+  const phoneFieldError = (phoneAttempted || phoneTouched.phone) && phone.trim().length < 7
+    ? t.phoneFieldError
+    : '';
+  const phoneConsentError = (phoneAttempted || phoneTouched.consent) && !phoneConsent
+    ? t.phoneConsentRequired
+    : '';
+  const copySpecification = async () => {
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(message);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      const field = document.createElement('textarea');
+      field.value = message;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.append(field);
+      field.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      } finally {
+        field.remove();
+      }
+    }
+    if (copied) {
+      setSpecificationCopyStatus('copied');
+    } else {
+      setSpecificationCopyStatus('error');
+    }
+  };
   const toggleModule = (id: ProjectModule) => {
     if (isProjectModuleIncluded(project, id)) return;
     setModules((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -245,12 +319,15 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
 
   const submitPhoneRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setPhoneAttempted(true);
+    setPhoneTouched({ name: true, phone: true, consent: true });
     if (!phoneConsent || clientName.trim().length < 2 || phone.trim().length < 7 || phoneStatus === 'sending') return;
     setPhoneStatus('sending');
     try {
       setLeadReceipt(null);
       const result = await submitLead({
         source: 'project-estimator',
+        language,
         sourceSection: 'Калькулятор сметы',
         name: clientName.trim(),
         contact: phone.trim(),
@@ -265,7 +342,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           estimatedDays: estimate.minDays,
         },
       });
-      setLeadReceipt(result.receipt ?? null);
+      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setPhoneStatus(result.delivery === 'logged' ? 'logged' : 'success');
     } catch {
       setPhoneStatus('error');
@@ -361,6 +438,12 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
         </p>
         <p className="pe-disclaimer" data-testid="estimate-disclaimer">{t.estimateNote}</p>
         <div className="pe-actions">
+          <button className="pe-share" type="button" onClick={copySpecification} aria-label={t.copySpecification} data-testid="button-copy-estimate-specification">
+            {specificationCopyStatus === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            {specificationCopyStatus === 'copied' ? t.specificationCopied : t.copySpecification}
+          </button>
+          {specificationCopyStatus === 'error' && <p className="pe-copy-status is-error" role="status" data-testid="status-copy-estimate-specification">{t.specificationCopyError}</p>}
+          {specificationCopyStatus === 'copied' && <p className="pe-copy-status" role="status" data-testid="status-copy-estimate-specification">{t.specificationCopied}</p>}
           <MaxDraftLink className="pe-share pe-share-primary" message={message} language={language} testId="link-estimate-max">{t.max}</MaxDraftLink>
           <a className="pe-share" href={emailUrl} data-testid="link-estimate-email">{t.email}</a>
           <div className="pe-secondary-channels">
@@ -372,7 +455,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           </button>
         </div>
         {phoneOpen && (
-          <form className="pe-phone-form" id="estimate-phone-form" onSubmit={submitPhoneRequest} data-testid="form-estimate-phone">
+          <form className="pe-phone-form" id="estimate-phone-form" onSubmit={submitPhoneRequest} noValidate data-testid="form-estimate-phone">
             <label htmlFor="estimate-name">{t.clientNameLabel}</label>
             <input
               id="estimate-name"
@@ -381,11 +464,15 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               required
               minLength={2}
               maxLength={80}
+              aria-invalid={Boolean(clientNameError)}
+              aria-describedby={clientNameError ? 'estimate-name-error' : undefined}
               autoComplete="name"
               placeholder={t.clientNamePlaceholder}
               onChange={(event) => { setClientName(event.target.value); setPhoneStatus('idle'); }}
+              onBlur={() => setPhoneTouched((current) => ({ ...current, name: true }))}
               data-testid="input-estimate-name"
             />
+            {clientNameError && <p className="pe-field-error" id="estimate-name-error" role="alert" data-testid="error-estimate-name">{clientNameError}</p>}
             <label htmlFor="estimate-phone">{t.phoneLabel}</label>
             <input
               id="estimate-phone"
@@ -394,24 +481,37 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
               required
               minLength={7}
               maxLength={40}
+              aria-invalid={Boolean(phoneFieldError)}
+              aria-describedby={phoneFieldError ? 'estimate-phone-error' : undefined}
               autoComplete="tel"
               placeholder={t.phonePlaceholder}
               onChange={(event) => { setPhone(event.target.value); setPhoneStatus('idle'); }}
+              onBlur={() => setPhoneTouched((current) => ({ ...current, phone: true }))}
               data-testid="input-estimate-phone"
             />
+            {phoneFieldError && <p className="pe-field-error" id="estimate-phone-error" role="alert" data-testid="error-estimate-phone">{phoneFieldError}</p>}
             <label className="pe-phone-consent">
-              <input type="checkbox" required checked={phoneConsent} onChange={(event) => setPhoneConsent(event.target.checked)} data-testid="checkbox-estimate-privacy" />
+              <input
+                type="checkbox"
+                checked={phoneConsent}
+                aria-invalid={Boolean(phoneConsentError)}
+                aria-describedby={phoneConsentError ? 'estimate-consent-error' : undefined}
+                onChange={(event) => setPhoneConsent(event.target.checked)}
+                onBlur={() => setPhoneTouched((current) => ({ ...current, consent: true }))}
+                data-testid="checkbox-estimate-privacy"
+              />
               <span>{t.phoneConsent} <a href="#contact" onClick={(event) => {
                 event.preventDefault();
                 document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                 window.dispatchEvent(new Event('portfolio:open-privacy-policy'));
               }}>{t.privacyPolicy}</a>.</span>
             </label>
-            <button className="pe-share pe-share-primary" type="submit" disabled={!phoneConsent || phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
-              {phoneStatus === 'sending' ? t.sending : t.sendPhone}
+            {phoneConsentError && <p className="pe-field-error" id="estimate-consent-error" role="alert" data-testid="error-estimate-consent">{phoneConsentError}</p>}
+            <button className="pe-share pe-share-primary" type="submit" disabled={!phoneConsent || phoneStatus === 'sending'} aria-busy={phoneStatus === 'sending'} data-testid="button-send-estimate-phone">
+              {phoneStatus === 'sending' ? <><LoaderCircle size={15} className="pe-submit-spinner" aria-hidden="true" />{t.sending}</> : t.sendPhone}
             </button>
-            {phoneStatus === 'success' && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneSuccess}</p>}
-            {phoneStatus === 'logged' && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneLogged}</p>}
+            {phoneStatus === 'success' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneSuccess}</p>}
+            {phoneStatus === 'logged' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneLogged}</p>}
             {phoneStatus === 'error' && <p className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">{t.phoneError}</p>}
           </form>
         )}
@@ -421,6 +521,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           language={language}
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
+          delivery={leadReceipt.delivery}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

@@ -24,11 +24,7 @@ export const additionalCalculatorBasePrices: Record<string, number> = {
   equipmentManipulatorShift: 20000,
   equipmentManipulatorHour: 3000,
   equipmentShiftDiscount: 0.9,
-  equipmentDistrictCentral: 1000,
-  equipmentDistrictKirovsky: 2200,
-  equipmentDistrictSovetsky: 1800,
-  equipmentDistrictLeninsky: 2600,
-  equipmentDistrictOktyabrsky: 1700,
+  equipmentCityDelivery: 1000,
   equipmentOutsideBase: 3500,
   equipmentOutsideKm: 85,
   furnitureWorkPerM: 19000,
@@ -64,13 +60,13 @@ const rate = (prices: Record<string, number>, key: string) => Math.max(0, prices
 export function createDefaultAdditionalCalculatorValue(slug: AdditionalCalculatorValue['slug']): AdditionalCalculatorValue {
   switch (slug) {
     case 'spectehnika-omsk':
-      return { slug, machine: 'crane25t', quantity: 1, unit: 'shifts', locationMode: 'district', district: 'central', distanceKm: 25 };
+      return { slug, machine: 'crane25t', quantity: 1, unit: 'shifts', city: 'Омск', locationMode: 'city', distanceKm: 25 };
     case 'mebel-zakaz':
       return { slug, layout: 'straight', lengthM: 3, facade: 'eggerLdsp', hardware: 'standard', countertop: 'laminate' };
     case 'zabory-vorota':
       return { slug, lengthM: 40, heightM: 1.8, material: 'corrugated', gate: 'swing', wicket: false };
     case 'cleaning-omsk':
-      return { slug, cleaningType: 'deep', areaM2: 80, bathrooms: 1, extras: { windows: false, furniture: false } };
+      return { slug, cleaningType: 'deep', city: 'Омск', locationMode: 'city', distanceKm: 25, areaM2: 80, bathrooms: 1, extras: { windows: false, furniture: false } };
   }
 }
 
@@ -85,9 +81,7 @@ export function getAdditionalRateOptions(
       equipmentDumptruck20Shift: 'Самосвал 20 т · смена', equipmentDumptruck20Hour: 'Самосвал 20 т · час',
       equipmentManipulatorShift: 'Манипулятор · смена', equipmentManipulatorHour: 'Манипулятор · час',
       equipmentShiftDiscount: 'Коэффициент скидки от 3 смен',
-      equipmentDistrictCentral: 'Доставка · Центральный округ', equipmentDistrictKirovsky: 'Доставка · Кировский округ',
-      equipmentDistrictSovetsky: 'Доставка · Советский округ', equipmentDistrictLeninsky: 'Доставка · Ленинский округ',
-      equipmentDistrictOktyabrsky: 'Доставка · Октябрьский округ', equipmentOutsideBase: 'Выезд за город · база',
+      equipmentCityDelivery: 'Подача техники · по городу', equipmentOutsideBase: 'Подача техники · за городом',
       equipmentOutsideKm: 'Выезд за город · километр',
       furnitureWorkPerM: 'Работа и сборка · за погонный метр',
       furnitureFacadeEggerLdspPerM: 'Фасад EGGER ЛДСП · за метр', furnitureFacadeMdfFilmPerM: 'Фасад МДФ плёнка · за метр',
@@ -109,9 +103,7 @@ export function getAdditionalRateOptions(
       equipmentDumptruck20Shift: '20 t dump truck · shift', equipmentDumptruck20Hour: '20 t dump truck · hour',
       equipmentManipulatorShift: 'Loader crane · shift', equipmentManipulatorHour: 'Loader crane · hour',
       equipmentShiftDiscount: 'Discount multiplier from 3 shifts',
-      equipmentDistrictCentral: 'Delivery · Central district', equipmentDistrictKirovsky: 'Delivery · Kirovsky district',
-      equipmentDistrictSovetsky: 'Delivery · Sovetsky district', equipmentDistrictLeninsky: 'Delivery · Leninsky district',
-      equipmentDistrictOktyabrsky: 'Delivery · Oktyabrsky district', equipmentOutsideBase: 'Outside-city dispatch · base',
+      equipmentCityDelivery: 'Equipment dispatch · within the city', equipmentOutsideBase: 'Equipment dispatch · outside the city',
       equipmentOutsideKm: 'Outside-city dispatch · per km',
       furnitureWorkPerM: 'Build and installation · per linear metre',
       furnitureFacadeEggerLdspPerM: 'EGGER chipboard front · per metre', furnitureFacadeMdfFilmPerM: 'Foil MDF front · per metre',
@@ -132,8 +124,7 @@ export function getAdditionalRateOptions(
     'spectehnika-omsk': [
       'equipmentCrane25tShift', 'equipmentCrane25tHour', 'equipmentBackhoeShift', 'equipmentBackhoeHour',
       'equipmentDumptruck20Shift', 'equipmentDumptruck20Hour', 'equipmentManipulatorShift', 'equipmentManipulatorHour',
-      'equipmentShiftDiscount', 'equipmentDistrictCentral', 'equipmentDistrictKirovsky', 'equipmentDistrictSovetsky',
-      'equipmentDistrictLeninsky', 'equipmentDistrictOktyabrsky', 'equipmentOutsideBase', 'equipmentOutsideKm',
+      'equipmentShiftDiscount', 'equipmentCityDelivery', 'equipmentOutsideBase', 'equipmentOutsideKm',
     ],
     'mebel-zakaz': [
       'furnitureWorkPerM', 'furnitureFacadeEggerLdspPerM', 'furnitureFacadeMdfFilmPerM', 'furnitureFacadeMdfEnamelPerM',
@@ -200,8 +191,8 @@ export function calculateAdditionalCalculatorEstimate(
       const rawRental = value.quantity * rate(prices, equipmentRateKey(value.machine, value.unit));
       const discountFactor = value.unit === 'shifts' && value.quantity >= 3 ? rate(prices, 'equipmentShiftDiscount') : 1;
       const works = round(rawRental * discountFactor);
-      const materials = value.locationMode === 'district'
-        ? rate(prices, `equipmentDistrict${value.district[0].toUpperCase()}${value.district.slice(1)}`)
+      const materials = value.locationMode === 'city'
+        ? rate(prices, 'equipmentCityDelivery')
         : round(rate(prices, 'equipmentOutsideBase') + value.distanceKm * rate(prices, 'equipmentOutsideKm') * 2);
       const machineName = {
         crane25t: { ru: 'автокран 25 т', en: '25 t mobile crane' },
@@ -209,22 +200,17 @@ export function calculateAdditionalCalculatorEstimate(
         dumptruck20: { ru: 'самосвал 20 т', en: '20 t dump truck' },
         manipulator: { ru: 'манипулятор', en: 'loader crane' },
       }[value.machine][language];
-      const districtName = {
-        central: { ru: 'Центральный', en: 'Central' },
-        kirovsky: { ru: 'Кировский', en: 'Kirovsky' },
-        sovetsky: { ru: 'Советский', en: 'Sovetsky' },
-        leninsky: { ru: 'Ленинский', en: 'Leninsky' },
-        oktyabrsky: { ru: 'Октябрьский', en: 'Oktyabrsky' },
-      }[value.district][language];
-      const location = value.locationMode === 'district'
-        ? districtName
-        : `${value.distanceKm} ${language === 'ru' ? 'км за городом' : 'km outside Omsk'}`;
+      const city = value.city.trim() || (language === 'ru' ? 'указанный город' : 'selected city');
+      const location = value.locationMode === 'city'
+        ? (language === 'ru' ? 'в пределах города' : 'within the city')
+        : `${value.distanceKm} ${language === 'ru' ? 'км за городом от' : 'km outside'} ${city}`;
       const details = [
         `${language === 'ru' ? 'Техника' : 'Equipment'}: ${machineName}`,
         `${language === 'ru' ? 'Аренда' : 'Rental'}: ${value.unit === 'shifts'
           ? language === 'ru' ? formatRussianCount(value.quantity, 'смена', 'смены', 'смен') : `${value.quantity} ${value.quantity === 1 ? 'shift' : 'shifts'}`
           : language === 'ru' ? formatRussianCount(value.quantity, 'час', 'часа', 'часов') : `${value.quantity} ${value.quantity === 1 ? 'hour' : 'hours'}`}`,
-        `${language === 'ru' ? 'Место' : 'Location'}: ${location}`,
+        `${language === 'ru' ? 'Город' : 'City'}: ${city}`,
+        `${language === 'ru' ? 'Зона подачи' : 'Dispatch zone'}: ${location}`,
         ...(discountFactor < 1 ? [`${language === 'ru' ? 'Скидка от 3 смен' : '3+ shift discount'}: ${Math.round((1 - discountFactor) * 100)}%`] : []),
       ];
       return {
@@ -298,10 +284,20 @@ export function calculateAdditionalCalculatorEstimate(
         deep: { ru: 'генеральная', en: 'deep clean' },
         postRenovation: { ru: 'после ремонта', en: 'post-renovation' },
       }[value.cleaningType][language];
+      const city = value.city.trim() || (language === 'ru' ? 'указанный город' : 'selected city');
       return {
         works, materials: 0, total: works, duration: formatCrewTime(crewHours, language),
         details: [
           `${language === 'ru' ? 'Уборка' : 'Cleaning'}: ${cleaningType}`,
+          `${language === 'ru' ? 'Город' : 'City'}: ${city}`,
+          `${language === 'ru' ? 'Зона выезда' : 'Service area'}: ${value.locationMode === 'city'
+            ? (language === 'ru' ? 'в пределах города' : 'within the city')
+            : `${value.distanceKm} ${language === 'ru' ? 'км за городом; выезд согласуется отдельно' : 'km outside the city; travel is agreed separately'}`}`,
+          ...(value.locationMode === 'outside'
+            ? [language === 'ru'
+              ? 'Стоимость выезда за город согласуется отдельно и не включена в эту оценку.'
+              : 'Out-of-town travel is agreed separately and is not included in this estimate.']
+            : []),
           `${language === 'ru' ? 'Площадь' : 'Area'}: ${value.areaM2} ${language === 'ru' ? 'м²' : 'm²'}`,
           `${language === 'ru' ? 'Санузлы' : 'Bathrooms'}: ${value.bathrooms}`,
           `${language === 'ru' ? 'Дополнительно' : 'Extras'}: ${[

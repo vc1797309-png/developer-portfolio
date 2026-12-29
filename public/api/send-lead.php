@@ -18,19 +18,24 @@ function respondSuccess(
     ?array $telegramPayload = null,
     ?string $botToken = null,
     ?string $chatId = null,
+    ?array $receipt = null,
     ?array $crmReceipt = null,
     bool $legacyBvOsRequest = false
 ): never
 {
     $response = ['success' => true, 'delivery' => $delivery];
+    if ($receipt !== null) {
+        $response['receipt'] = $receipt;
+    }
     if ($crmReceipt !== null) {
         $response['crmReceipt'] = $crmReceipt;
     }
-    if ($legacyBvOsRequest && $crmReceipt !== null) {
+    $legacyReceipt = $crmReceipt ?? $receipt;
+    if ($legacyBvOsRequest && $legacyReceipt !== null) {
         $response = [
             'ok' => true,
-            'leadNumber' => $crmReceipt['leadNumber'],
-            'estimatedResponseTime' => $crmReceipt['estimatedResponseTime'],
+            'leadNumber' => $legacyReceipt['leadNumber'],
+            'estimatedResponseTime' => $legacyReceipt['estimatedResponseTime'],
         ];
     }
     http_response_code(200);
@@ -248,6 +253,7 @@ function sendLeadEmail(array $smtp, string $recipient, array $lead): void
         $replyTo = filter_var($lead['email'], FILTER_VALIDATE_EMAIL) ? $lead['email'] : $username;
         $htmlRows = '';
         foreach ([
+            'Номер заявки' => (string) $lead['leadNumber'],
             'Источник' => $lead['source'],
             'Имя' => $lead['name'],
             'Email' => $lead['email'] !== '' ? $lead['email'] : '—',
@@ -441,6 +447,7 @@ $smtpConfigured = $smtp['host'] !== '' && preg_match('/^(465|587)$/', $smtp['por
     && filter_var($recipient, FILTER_VALIDATE_EMAIL) !== false;
 
 $lead = [
+    'leadNumber' => 'DO-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(3))),
     'source' => $source,
     'name' => $name,
     'email' => $email,
@@ -512,11 +519,20 @@ if (!$emailSent && $smtpConfigured && $crmReceipt === null) {
 }
 
 $delivery = $emailSent ? 'email' : ($crmReceipt !== null ? 'crm' : 'logged');
+$language = inputText($input, 'language') === 'en' ? 'en' : 'ru';
+$estimatedResponseTime = $delivery === 'logged'
+    ? ($language === 'en' ? 'within two hours after resending the request' : 'в течение 2 часов после повторной отправки заявки')
+    : ($crmReceipt['estimatedResponseTime'] ?? ($language === 'en' ? 'within two hours' : 'в течение 2 часов'));
+$receipt = [
+    'leadNumber' => $lead['leadNumber'],
+    'estimatedResponseTime' => $estimatedResponseTime,
+];
 respondSuccess(
     $delivery,
     $telegramPayload,
     $telegramPayload !== null ? $botToken : null,
     $telegramPayload !== null ? $chatId : null,
+    $receipt,
     $crmReceipt,
     $legacyBvOsRequest
 );

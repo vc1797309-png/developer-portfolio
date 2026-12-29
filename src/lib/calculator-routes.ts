@@ -37,6 +37,18 @@ export function hrefFor(path: string): string {
   return `${base}${normalizedPath}`;
 }
 
+export function resolveCalculatorHref(path: string, routePath: string, base: string): string {
+  const normalizedPath = path.replace(/^\/+/, '');
+  if (base !== './' && base !== '.') return `${base}${normalizedPath}`;
+
+  const depth = routePath.split('/').filter(Boolean).length;
+  return `${'../'.repeat(depth)}${normalizedPath}`;
+}
+
+export function hrefForCalculatorPage(path: string, routePath: string): string {
+  return resolveCalculatorHref(path, routePath, import.meta.env.BASE_URL);
+}
+
 export function localizedCalculatorPath(
   language: 'ru' | 'en',
   routePath: string,

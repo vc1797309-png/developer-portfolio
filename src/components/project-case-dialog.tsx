@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
   Dialog,
@@ -26,161 +26,90 @@ type ProjectCaseDialogProps = {
   project: ProjectDetails;
   visual: ReactNode;
   onOpenChange: (open: boolean) => void;
+  onWantSimilar: () => void;
   language: Language;
 };
 
-const tabsByLanguage = {
-  ru: [
-    { id: 'task', label: 'Задача' },
-    { id: 'solution', label: 'Решение' },
-    { id: 'result', label: 'Результат' },
-    { id: 'stack', label: 'Стек' },
-    { id: 'visual', label: 'Визуал' },
-  ],
-  en: [
-    { id: 'task', label: 'Brief' },
-    { id: 'solution', label: 'Approach' },
-    { id: 'result', label: 'Outcome' },
-    { id: 'stack', label: 'Stack' },
-    { id: 'visual', label: 'Visual' },
-  ],
-} as const;
+function ProjectStages({ project, language }: { project: ProjectDetails; language: Language }) {
+  const labels = language === 'ru'
+    ? ['Бизнес-задача', 'Инженерное решение', 'Коммерческое применение']
+    : ['Business task', 'Engineering solution', 'Commercial application'];
+  const values = [project.task, project.solution, project.result];
 
-type ProjectTab = (typeof tabsByLanguage.ru)[number]['id'];
+  return (
+    <ol className="project-case-architecture" aria-label={language === 'ru' ? 'Этапы инженерного кейса' : 'Engineering case stages'}>
+      {values.map((value, index) => (
+        <li key={labels[index]} data-testid={`project-case-architecture-step-${index + 1}`}>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          <h3>{labels[index]}</h3>
+          <p>{value}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function ProjectCaseDialog({
   project,
   visual,
   onOpenChange,
+  onWantSimilar,
   language,
 }: ProjectCaseDialogProps) {
-  const tabs = tabsByLanguage[language];
-  const [activeTab, setActiveTab] = useState<ProjectTab>('task');
-
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const tabButtons = Array.from(
-      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [],
-    );
-    const currentIndex = tabButtons.indexOf(event.currentTarget);
-    const nextIndex = event.key === 'ArrowRight'
-      ? (currentIndex + 1) % tabButtons.length
-      : event.key === 'ArrowLeft'
-        ? (currentIndex - 1 + tabButtons.length) % tabButtons.length
-        : event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? tabButtons.length - 1
-            : -1;
-
-    if (nextIndex >= 0) {
-      event.preventDefault();
-      const nextTab = tabButtons[nextIndex];
-      setActiveTab(nextTab.id.replace('project-tab-', '') as ProjectTab);
-      nextTab.focus();
-    }
-  };
-
-  const activeContent = activeTab === 'visual'
-    ? null
-    : project[activeTab];
-
-  if (language === 'ru') {
-    return (
-      <Dialog open onOpenChange={onOpenChange}>
-        <DialogContent className="project-dialog project-dialog-current" closeLabel="Закрыть окно" data-testid="dialog-project-details">
-          <DialogHeader className="project-dialog-header">
-            <p className="section-kicker">Кейс · {project.category}</p>
-            <DialogTitle className="project-dialog-title">{project.title}</DialogTitle>
-            <DialogDescription className="project-dialog-description">
-              {project.description}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="project-case-current">
-            <div className="dialog-visual">{visual}</div>
-            <section className="project-case-block" aria-labelledby="project-case-task">
-              <h3 id="project-case-task">Задача</h3>
-              <p>{project.task}</p>
-            </section>
-            <section className="project-case-block" aria-labelledby="project-case-solution">
-              <h3 id="project-case-solution">Решение</h3>
-              <p>{project.solution}</p>
-            </section>
-            <section className="project-case-block" aria-labelledby="project-case-features">
-              <h3 id="project-case-features">Фичи</h3>
-              <ul className="project-case-features">
-                {(project.features ?? []).map((feature) => <li key={feature}>{feature}</li>)}
-              </ul>
-            </section>
-            <section className="project-case-block" aria-labelledby="project-case-stack">
-              <h3 id="project-case-stack">Стек</h3>
-              <div className="project-stack project-case-stack" role="list" aria-label="Технологии проекта">
-                {project.stack.split(' · ').map((technology) => (
-                  <span role="listitem" key={technology}>{technology}</span>
-                ))}
-              </div>
-            </section>
-            {project.url && (
-              <div className="project-case-check">
-                <span className="project-case-check-label">Проверить</span>
-                <a className="button button-primary" href={project.url} target="_blank" rel="noopener noreferrer" data-testid="link-case-open-site">
-                  Открыть сайт <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
+  const ru = language === 'ru';
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="project-dialog" closeLabel="Close dialog" data-testid="dialog-project-details">
+      <DialogContent
+        className="project-dialog project-dialog-current"
+        closeLabel={ru ? 'Закрыть окно' : 'Close dialog'}
+        data-testid="dialog-project-details"
+      >
         <DialogHeader className="project-dialog-header">
-          <p className="section-kicker">Case study · {project.index}</p>
+          <p className="section-kicker">{ru ? `Инженерный разбор · ${project.index}` : `Engineering breakdown · ${project.index}`}</p>
           <DialogTitle className="project-dialog-title">{project.title}</DialogTitle>
-          <DialogDescription className="project-dialog-description">
-            {project.description}
-          </DialogDescription>
+          <DialogDescription className="project-dialog-description">{project.description}</DialogDescription>
         </DialogHeader>
 
-        <div className="project-tabs" role="tablist" aria-label={`Project sections “${project.title}”`}>
-          {tabs.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`project-tab-${id}`}
-              aria-selected={activeTab === id}
-              aria-controls="project-tabpanel"
-              tabIndex={activeTab === id ? 0 : -1}
-              className={`project-tab${activeTab === id ? ' is-active' : ''}`}
-              onClick={() => setActiveTab(id)}
-              onKeyDown={handleTabKeyDown}
-              data-testid={`tab-project-${id}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <div className="project-case-current">
+          <div className="dialog-visual">{visual}</div>
 
-        <div
-          className="project-tabpanel"
-          id="project-tabpanel"
-          role="tabpanel"
-          aria-labelledby={`project-tab-${activeTab}`}
-          tabIndex={0}
-          data-testid="panel-project-details"
-        >
-          {activeTab === 'visual' ? (
-            <div className="dialog-visual">{visual}</div>
-          ) : (
-            <dl className="dialog-fact">
-              <dt>{tabs.find((tab) => tab.id === activeTab)?.label}</dt>
-              <dd>{activeContent}</dd>
-            </dl>
-          )}
+          <section className="project-case-block" aria-labelledby="project-case-architecture-title">
+            <h3 id="project-case-architecture-title">{ru ? 'Три этапа решения' : 'Three stages'}</h3>
+            <ProjectStages project={project} language={language} />
+          </section>
+
+          <section className="project-case-block" aria-labelledby="project-case-features">
+            <h3 id="project-case-features">{ru ? 'Реализованные функции' : 'Implemented features'}</h3>
+            <ul className="project-case-features" data-testid="list-project-case-features">
+              {(project.features ?? []).map((feature) => <li key={feature}>{feature}</li>)}
+            </ul>
+          </section>
+
+          <section className="project-case-block">
+            <h3>{ru ? 'Технологический стек' : 'Technology stack'}</h3>
+            <p className="project-case-stack">{project.stack}</p>
+          </section>
+
+          <div className="project-case-check">
+            <a
+              className="button button-secondary"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-case-open-site"
+            >
+              {ru ? 'Открыть проект' : 'Open project'} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={onWantSimilar}
+              data-testid="button-project-case-estimator"
+            >
+              {ru ? 'Хочу похожее решение для своего проекта' : 'I want a similar solution for my project'}
+            </button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

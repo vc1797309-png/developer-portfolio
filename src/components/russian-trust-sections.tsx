@@ -104,8 +104,13 @@ const englishQuestions = [
   },
 ];
 
+export const faqQuestionsByLanguage = {
+  ru: russianQuestions,
+  en: englishQuestions,
+} as const;
+
 export default function RussianTrustSections({ language }: { language: 'ru' | 'en' }) {
-  const questions = language === 'ru' ? russianQuestions : englishQuestions;
+  const questions = faqQuestionsByLanguage[language];
   const [activeCategory, setActiveCategory] = useState(0);
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
   const categories = language === 'ru'

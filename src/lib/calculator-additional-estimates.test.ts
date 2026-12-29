@@ -19,10 +19,21 @@ test('heavy equipment receives the configured discount from the third shift', ()
 
 test('outside-city heavy equipment adds dispatch and round-trip distance', () => {
   const defaults = createDefaultAdditionalCalculatorValue('spectehnika-omsk');
-  const outside = { ...defaults, locationMode: 'outside' as const, distanceKm: 20 };
+  const outside = { ...defaults, city: 'Томск', locationMode: 'outside' as const, distanceKm: 20 };
   const estimate = calculateAdditionalCalculatorEstimate(outside, additionalCalculatorBasePrices, 'ru');
 
   assert.equal(estimate.materials, 3500 + 20 * 85 * 2);
+  assert.ok(estimate.details.some((line) => line.includes('Город: Томск')));
+  assert.ok(estimate.details.some((line) => line.includes('20 км за городом от Томск')));
+});
+
+test('city dispatch keeps the existing base delivery rate and uses the editable city name', () => {
+  const defaults = createDefaultAdditionalCalculatorValue('spectehnika-omsk');
+  const estimate = calculateAdditionalCalculatorEstimate(defaults, additionalCalculatorBasePrices, 'ru');
+
+  assert.equal(estimate.materials, additionalCalculatorBasePrices.equipmentCityDelivery);
+  assert.ok(estimate.details.some((line) => line.includes('Город: Омск')));
+  assert.equal(estimate.details.some((line) => line.includes('Омск')), true);
 });
 
 test('furniture layout and hardware choices change the estimate', () => {
@@ -55,11 +66,22 @@ test('cleaning shows crew time and optional service charges without material row
   assert.equal(expanded.total - basic.total, additionalCalculatorBasePrices.cleaningWindows + additionalCalculatorBasePrices.cleaningFurniture);
 });
 
+test('cleaning marks out-of-town travel as separately agreed and excludes it from the estimate', () => {
+  const defaults = createDefaultAdditionalCalculatorValue('cleaning-omsk');
+  const outside = { ...defaults, city: 'Томск', locationMode: 'outside' as const, distanceKm: 35 };
+  const estimate = calculateAdditionalCalculatorEstimate(outside, additionalCalculatorBasePrices, 'ru');
+
+  assert.equal(estimate.total, calculateAdditionalCalculatorEstimate(defaults, additionalCalculatorBasePrices, 'ru').total);
+  assert.ok(estimate.details.some((line) => line.includes('Томск')));
+  assert.ok(estimate.details.some((line) => line.toLowerCase().includes('стоимость выезда за город согласуется отдельно')));
+});
+
 test('admin rate lists are distinct and include editable coefficients', () => {
   const equipmentRates = getAdditionalRateOptions('spectehnika-omsk', 'ru');
   const furnitureRates = getAdditionalRateOptions('mebel-zakaz', 'en');
 
   assert.ok(equipmentRates.find((option) => option.key === 'equipmentShiftDiscount')?.step === 0.01);
+  assert.ok(equipmentRates.some((option) => option.key === 'equipmentCityDelivery'));
   assert.ok(furnitureRates.some((option) => option.key === 'furnitureWorkPerM'));
   assert.ok(!furnitureRates.some((option) => option.key.startsWith('equipment')));
 });

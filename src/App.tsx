@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
@@ -9,17 +9,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Leaf,
-  Mail,
   MessageCircle,
   Menu,
   Moon,
   Monitor,
   PackageCheck,
-  Phone,
   Ruler,
   Route,
   ScanLine,
-  Send,
   Server,
   Smartphone,
   Sun,
@@ -28,18 +25,20 @@ import {
 } from 'lucide-react';
 import { EMAIL_ADDRESS, MAX_URL, TELEGRAM_URL, createEmailDraftUrl } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import { getBvOsAvailability, submitLead, type LeadSubmissionResult } from './lib/lead-client';
+import { getBvOsAvailability, submitLead, type LeadConfirmation, type LeadSubmissionResult } from './lib/lead-client';
 import { Toaster, toast } from 'sonner';
 import ContactForm from './components/contact-form';
+import CrmRolePreview from './components/crm-role-preview';
 import MaxDraftLink from './components/max-draft-link';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
-import ProjectCostEstimator from './components/project-cost-estimator';
+import ProjectCostEstimator, { PROJECT_ESTIMATE_STATE_EVENT } from './components/project-cost-estimator';
 import BusinessSavings from './components/business-savings';
 import { CalculatorAppShell, CalculatorRouteFallback } from './components/calculators/CalculatorAppShell';
-import { hrefFor, getCalculatorRoute } from './lib/calculator-routes';
+import { hrefFor, hrefForCalculatorPage, getCalculatorRoute } from './lib/calculator-routes';
 import { getCalculatorSeo } from './lib/calculator-seo';
-import { PROJECT_ESTIMATE_SELECT_EVENT, type ProjectType } from './lib/project-cost-estimate';
+import { PROJECT_ESTIMATE_SELECT_EVENT, type ContentSupport, type ProjectType } from './lib/project-cost-estimate';
+import { getSolutionFinderSelection } from './lib/solution-finder';
 import type { EstimateSnapshot, InquiryValues } from './components/calculators/CalculatorToolPage';
 import {
   Dialog,
@@ -49,6 +48,7 @@ import {
   DialogTitle,
 } from './components/ui/dialog';
 import './portfolio.css';
+import { LeadConfirmationDialog } from './components/lead-confirmation-dialog';
 
 const ProjectCaseDialog = lazy(() => import('./components/project-case-dialog'));
 const CalculatorCatalogPage = lazy(() => import('./components/calculators/CalculatorCatalogPage').then((module) => ({ default: module.CalculatorCatalogPage })));
@@ -63,6 +63,8 @@ type Project = {
   solution: string;
   result: string;
   stack: string;
+  businessBenefit?: string;
+  engineeringFocus?: string;
   features?: string[];
   visual: 'literacy' | 'woodcraft' | 'mobile' | 'api' | 'health' | 'blueprint' | 'courier';
   image?: string;
@@ -131,6 +133,73 @@ function TelegramAction({
     >
       {label} <ArrowUpRight size={15} />
     </a>
+  );
+}
+
+function QuickContactMenu({
+  language,
+  label,
+  testId,
+  className = '',
+}: {
+  language: Language;
+  label: string;
+  testId: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const t = portfolioCopy[language];
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  const close = () => setOpen(false);
+
+  return (
+    <div className={`quick-contact-menu ${className}`.trim()} ref={rootRef}>
+      <button
+        ref={triggerRef}
+        className="button button-secondary quick-contact-trigger"
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+        data-testid={testId}
+      >
+        <MessageCircle size={16} aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+      {open && (
+        <div className="quick-contact-panel" id={menuId} role="group" aria-label={language === 'ru' ? 'Выберите канал связи' : 'Choose a contact channel'}>
+          <a href={MAX_URL} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-max`}>{t.nav.max}</a>
+          <a href={`mailto:${EMAIL_ADDRESS}`} onClick={close} data-testid={`${testId}-email`}>{t.contact.email}</a>
+          {TELEGRAM_URL.trim()
+            ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-telegram`}>{t.contact.telegram}</a>
+            : <span aria-disabled="true">{t.contact.telegramUnavailable}</span>}
+          <a href={`https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить проект.' : 'Hello! I would like to discuss a project.')}`} target="_blank" rel="noopener noreferrer" onClick={close} data-testid={`${testId}-whatsapp`}>{t.nav.whatsapp}</a>
+          <a href="tel:+79955152981" onClick={close} data-testid={`${testId}-phone`}>{language === 'ru' ? 'Позвонить' : 'Call'} · {contactPhone}</a>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -283,12 +352,10 @@ function getResponsiveWebpSrcSet(image: string, originalWidth: number) {
 
 const projectFilters = [
   { id: 'all', kind: 'all' },
-  { id: 'sites', kind: 'category' },
-  { id: 'react', kind: 'stack' },
-  { id: 'nextjs', kind: 'stack' },
-  { id: 'typescript', kind: 'stack' },
-  { id: 'html-css', kind: 'stack' },
-  { id: 'javascript', kind: 'stack' },
+  { id: 'calculators', kind: 'category' },
+  { id: 'pwa', kind: 'category' },
+  { id: 'knowledge', kind: 'category' },
+  { id: 'react-next', kind: 'stack' },
 ] as const;
 
 type ProjectFilter = (typeof projectFilters)[number]['id'];
@@ -297,21 +364,105 @@ function matchesProjectFilter(project: Project, filter: ProjectFilter) {
   switch (filter) {
     case 'all':
       return true;
-    case 'sites':
-      return project.category.startsWith('Сайт') || project.category.startsWith('Website');
-    case 'react':
-      return project.stack.split(' · ').some((technology) => technology === 'React' || technology === 'React Native');
-    case 'nextjs':
-      return project.stack.split(' · ').includes('Next.js');
-    case 'typescript':
-      return project.stack.split(' · ').includes('TypeScript');
-    case 'html-css':
-      return project.stack.includes('HTML') && project.stack.includes('CSS');
-    case 'javascript':
-      return project.stack.split(' · ').includes('JavaScript');
+    case 'calculators':
+      return project.index === '02' || project.index === '04';
+    case 'pwa':
+      return project.index === '05';
+    case 'knowledge':
+      return project.index === '01' || project.index === '02' || project.index === '03' || project.index === '04';
+    case 'react-next':
+      return project.stack.split(' · ').some((technology) => technology === 'React' || technology === 'Next.js');
     default:
       return false;
   }
+}
+
+function EngineeringAuditForm({ language }: { language: Language }) {
+  const copy = portfolioCopy[language].audit;
+  const [task, setTask] = useState('');
+  const [contact, setContact] = useState('');
+  const [method, setMethod] = useState<'max' | 'email' | 'telegram' | ''>('');
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
+  const [receipt, setReceipt] = useState<LeadConfirmation | null>(null);
+  const [attempted, setAttempted] = useState(false);
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAttempted(true);
+    if (task.trim().length < 5 || contact.trim().length < 3 || (method === 'email' && !isValidEmail) || !consent || status === 'sending') return;
+    setStatus('sending');
+    try {
+      const email = method === 'email' || isValidEmail ? contact.trim() : undefined;
+      const result = await submitLead({
+        source: 'contact-form',
+        language,
+        sourceSection: 'Бесплатный инженерный разбор сайта или Excel',
+        name: language === 'ru' ? 'Бесплатный инженерный разбор сайта или Excel' : 'Free website or spreadsheet engineering review',
+        contact: contact.trim(),
+        email,
+        preferredMethod: method || (isValidEmail ? 'email' : 'max'),
+        message: `${language === 'ru' ? 'Запрос на инженерный разбор' : 'Engineering review request'}:\n${task.trim()}`,
+        privacyConsent: true,
+      });
+      setReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
+      setStatus(result.delivery === 'logged' ? 'logged' : 'success');
+    } catch {
+      setStatus('error');
+    }
+  };
+  const errorMessage = [
+    language === 'ru' ? 'Здравствуйте! Хочу запросить бесплатный инженерный разбор.' : 'Hello! I’d like to request a free engineering review.',
+    task.trim(),
+    contact.trim(),
+  ].filter(Boolean).join('\n\n');
+  return (
+    <section className="section audit-section" id="engineering-audit" aria-labelledby="audit-heading">
+      <div className="container audit-layout">
+        <div>
+          <p className="section-kicker">{copy.kicker}</p>
+          <h2 id="audit-heading">{copy.title}</h2>
+          <p className="section-intro">{copy.intro}</p>
+        </div>
+        <form className="audit-form" onSubmit={submit} noValidate data-testid="form-engineering-audit">
+          <label htmlFor="audit-task">{copy.taskLabel}</label>
+          <input id="audit-task" value={task} onChange={(event) => { setTask(event.target.value); setStatus('idle'); }} maxLength={1000} required data-testid="input-audit-task" placeholder={copy.taskPlaceholder} aria-invalid={attempted && task.trim().length < 5} aria-describedby={attempted && task.trim().length < 5 ? 'audit-task-error' : undefined} />
+          {attempted && task.trim().length < 5 && <p className="audit-field-error" id="audit-task-error" role="alert" data-testid="error-audit-task">{copy.taskError}</p>}
+          <label htmlFor="audit-contact">{copy.contactLabel}</label>
+          <input id="audit-contact" value={contact} onChange={(event) => { setContact(event.target.value); setStatus('idle'); }} maxLength={120} required data-testid="input-audit-contact" placeholder={copy.contactPlaceholder} aria-invalid={attempted && (contact.trim().length < 3 || (method === 'email' && !isValidEmail))} aria-describedby={attempted && method === 'email' && !isValidEmail ? 'audit-email-error' : attempted && contact.trim().length < 3 ? 'audit-contact-error' : undefined} />
+          {attempted && contact.trim().length < 3 && <p className="audit-field-error" id="audit-contact-error" role="alert" data-testid="error-audit-contact">{copy.contactError}</p>}
+          {attempted && method === 'email' && contact.trim().length >= 3 && !isValidEmail && <p className="audit-field-error" id="audit-email-error" role="alert" data-testid="error-audit-email">{copy.contactEmailError}</p>}
+          <label htmlFor="audit-method">{copy.methodLabel}</label>
+          <select id="audit-method" value={method} onChange={(event) => { setMethod(event.target.value as typeof method); setStatus('idle'); }} data-testid="select-audit-method">
+            <option value="">{copy.methodOptions.none}</option>
+            <option value="max">{copy.methodOptions.max}</option>
+            <option value="email">{copy.methodOptions.email}</option>
+            <option value="telegram">{copy.methodOptions.telegram}</option>
+          </select>
+          <label className="audit-consent">
+            <input type="checkbox" checked={consent} onChange={(event) => { setConsent(event.target.checked); setStatus('idle'); }} required aria-invalid={attempted && !consent} aria-describedby={attempted && !consent ? 'audit-consent-error' : undefined} data-testid="checkbox-audit-consent" />
+            <span>{copy.consent}{' '}
+              <button type="button" onClick={() => window.dispatchEvent(new Event('portfolio:open-privacy-policy'))} data-testid="button-audit-open-policy">{copy.policy}</button>.
+            </span>
+          </label>
+          {attempted && !consent && <p className="audit-field-error" id="audit-consent-error" role="alert" data-testid="error-audit-consent">{copy.consentError}</p>}
+          <button className="button button-primary audit-submit" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'} data-testid="button-submit-audit">
+            {status === 'sending' ? copy.sending : copy.submit}
+          </button>
+          {status === 'success' && !receipt && <p role="status" className="audit-status is-success" data-testid="status-audit">{copy.success}</p>}
+          {status === 'logged' && !receipt && <p role="status" className="audit-status is-logged" data-testid="status-audit">{copy.logged}</p>}
+          {status === 'error' && <div className="audit-status is-error" role="alert" data-testid="status-audit">
+            <p>{copy.error}</p>
+            <div className="audit-fallbacks">
+              <MaxDraftLink className="button button-secondary" message={errorMessage} language={language} testId="link-audit-error-max">{copy.errorMax}</MaxDraftLink>
+              <a className="button button-secondary" href={createEmailDraftUrl(language === 'ru' ? 'Инженерный разбор сайта или Excel' : 'Website or spreadsheet engineering review', errorMessage)} data-testid="link-audit-error-email">{copy.errorEmail}</a>
+            </div>
+          </div>}
+        </form>
+      </div>
+      {receipt && <LeadConfirmationDialog language={language} leadNumber={receipt.leadNumber} estimatedResponseTime={receipt.estimatedResponseTime} delivery={receipt.delivery} open onOpenChange={(open) => { if (!open) setReceipt(null); }} />}
+    </section>
+  );
 }
 
 function detectLanguageFromPath(): Language {
@@ -353,7 +504,15 @@ function ProjectVisual({ project, language }: { project: Project; language: Lang
             decoding="async"
           />
         </picture>
+        <span className="project-focus project-focus-overlay" data-testid={`badge-project-focus-${project.index}`}>
+          {project.engineeringFocus}
+        </span>
         <span className="visual-caption"><ScanLine size={12} /> {portfolioCopy[language].projects.screenshotCaption}</span>
+        <div className="project-browser-bar" aria-hidden="true">
+          <span className="browser-dots"><i /><i /><i /></span>
+          <span className="browser-live">LIVE · R&amp;D</span>
+          <span className="browser-host">{project.url ? new URL(project.url).hostname : ''}</span>
+        </div>
       </div>
     );
   }
@@ -445,9 +604,17 @@ function ProjectVisual({ project, language }: { project: Project; language: Lang
 function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [language] = useState<Language>(() => initialLanguage ?? detectLanguageFromPath());
   const t = portfolioCopy[language];
+  const estimateProjectNames: Record<ProjectType, string> = {
+    landing: language === 'ru' ? 'Лендинг / сайт-визитка' : 'Landing page / business card',
+    company: language === 'ru' ? 'Сайт компании' : 'Company website',
+    catalog: language === 'ru' ? 'Каталог' : 'Catalog',
+    crm: language === 'ru' ? 'Базовая CRM' : 'Basic CRM',
+    erp: language === 'ru' ? 'B2B-система / ERP' : 'B2B system / ERP',
+  };
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
+  const [activeSection, setActiveSection] = useState('business-concepts');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [projectIndex, setProjectIndex] = useState(0);
   const [projectsPerView, setProjectsPerView] = useState(3);
@@ -457,6 +624,21 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [technologiesOpen, setTechnologiesOpen] = useState(false);
   const [activeHeroPreviewTab, setActiveHeroPreviewTab] = useState<HeroPreviewTabId>('crm');
+  const [activeCrmRole, setActiveCrmRole] = useState<'owner' | 'manager' | 'customer'>('owner');
+  const [finderGoal, setFinderGoal] = useState<'leads' | 'company' | 'excel' | null>(null);
+  const [finderMaterials, setFinderMaterials] = useState<ContentSupport | null>(null);
+  const recommendedProject = finderGoal && finderMaterials
+    ? getSolutionFinderSelection(finderGoal, finderMaterials).project
+    : null;
+  const [estimateSummary, setEstimateSummary] = useState({
+    project: 'landing' as ProjectType,
+    totalPrice: 12000,
+    minDays: 3,
+    maxDays: 5,
+    message: '',
+  });
+  const [estimateExpanded, setEstimateExpanded] = useState(false);
+  const [showFloatingEstimate, setShowFloatingEstimate] = useState(false);
   const [availability, setAvailability] = useState<{ isAvailable: boolean; nextWindowText: string; freeSlots: number } | null>(null);
   const [conceptPreview, setConceptPreview] = useState<{
     title: string;
@@ -541,6 +723,28 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     window.dispatchEvent(new CustomEvent(PROJECT_ESTIMATE_SELECT_EVENT, { detail: { project } }));
     document.getElementById('cost-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  const applySolutionFinder = () => {
+    if (!recommendedProject) return;
+    document.getElementById('cost-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const requestEstimateDiscussion = () => {
+    const message = estimateSummary.message || `${language === 'ru' ? 'Здравствуйте! Хочу обсудить предварительную смету.' : 'Hello! I would like to discuss this preliminary estimate.'}\n${t.floatingEstimate.project}: ${estimateProjectNames[estimateSummary.project]}\n${t.floatingEstimate.total}: ${new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US').format(estimateSummary.totalPrice)} ₽\n${t.floatingEstimate.days}: ${estimateSummary.minDays}–${estimateSummary.maxDays} ${language === 'ru' ? 'рабочих дней' : 'business days'}`;
+    window.dispatchEvent(new CustomEvent('developer-portfolio:contact-prefill', { detail: { message } }));
+    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const requestPricingDiscussion = (plan: (typeof t.pricing.plans)[number]) => {
+    window.dispatchEvent(new CustomEvent('developer-portfolio:contact-prefill', {
+      detail: { message: pricingMessage(plan, language) },
+    }));
+    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const closeAndScrollToEstimator = () => {
+    setSelectedProject(null);
+    window.requestAnimationFrame(() => {
+      document.getElementById('cost-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const handleHeroPreviewTabKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -570,6 +774,39 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   }, []);
 
   useEffect(() => {
+    const updateEstimate = (event: Event) => {
+      const detail = (event as CustomEvent<{ project?: ProjectType; totalPrice?: number; minDays?: number; maxDays?: number; message?: string }>).detail;
+      if (!detail?.project || typeof detail.totalPrice !== 'number' || typeof detail.minDays !== 'number' || typeof detail.maxDays !== 'number') return;
+      setEstimateSummary({
+        project: detail.project,
+        totalPrice: detail.totalPrice,
+        minDays: detail.minDays,
+        maxDays: detail.maxDays,
+        message: detail.message ?? '',
+      });
+    };
+    window.addEventListener(PROJECT_ESTIMATE_STATE_EVENT, updateEstimate);
+    return () => window.removeEventListener(PROJECT_ESTIMATE_STATE_EVENT, updateEstimate);
+  }, []);
+
+  useEffect(() => {
+    if (!finderGoal || !finderMaterials || !recommendedProject) return;
+    const selection = getSolutionFinderSelection(finderGoal, finderMaterials);
+    window.dispatchEvent(new CustomEvent(PROJECT_ESTIMATE_SELECT_EVENT, { detail: selection }));
+  }, [finderGoal, finderMaterials, recommendedProject]);
+
+  useEffect(() => {
+    const updateFloating = () => setShowFloatingEstimate(window.scrollY > window.innerHeight);
+    updateFloating();
+    window.addEventListener('scroll', updateFloating, { passive: true });
+    window.addEventListener('resize', updateFloating);
+    return () => {
+      window.removeEventListener('scroll', updateFloating);
+      window.removeEventListener('resize', updateFloating);
+    };
+  }, []);
+
+  useEffect(() => {
     const updateCardsPerView = () => {
       setConceptsPerView(window.innerWidth <= 680 ? 1 : window.innerWidth <= 900 ? 2 : 3);
     };
@@ -585,6 +822,20 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     updateProjectsPerView();
     window.addEventListener('resize', updateProjectsPerView);
     return () => window.removeEventListener('resize', updateProjectsPerView);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = ['business-concepts', 'b2b-concepts', 'cost-estimator', 'pricing', 'contact'];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter((section): section is HTMLElement => Boolean(section));
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+      if (current) setActiveSection(current.target.id);
+    }, { rootMargin: '-84px 0px -68% 0px', threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -699,29 +950,11 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             />
           </a>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-links">
-            <a href="#business-concepts" onClick={closeMenu}>{t.nav.projects}</a>
-            <a href="#b2b-concepts" onClick={closeMenu}>{t.nav.crm}</a>
-            <a href="#cost-estimator" onClick={closeMenu}>{t.nav.calculator}</a>
-            <a href="#pricing" onClick={closeMenu}>{t.nav.pricing}</a>
-            <a href="#contact" onClick={closeMenu}>{t.nav.contact}</a>
-            <div className="nav-contact-actions">
-              <a className="button button-primary nav-max" href={MAX_URL} target="_blank" rel="noopener noreferrer" onClick={closeMenu} data-testid="link-header-max">
-                {t.nav.max} <ArrowUpRight size={15} />
-              </a>
-              <a className="button button-secondary nav-email" href={`mailto:${EMAIL_ADDRESS}`} onClick={closeMenu} data-testid="link-header-email">
-                {t.contact.email} <ArrowUpRight size={15} />
-              </a>
-              <TelegramAction
-                label={t.contact.telegram}
-                unavailableLabel={t.contact.telegramUnavailable}
-                testId="link-header-telegram"
-                className="nav-telegram nav-secondary-channel"
-              />
-              <a className="nav-secondary-channel nav-whatsapp" href="https://wa.me/79955152981" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>{t.nav.whatsapp}</a>
-              <a className="nav-phone" href="tel:+79955152981" onClick={closeMenu} aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`} data-testid="link-header-phone">
-                {contactPhone}
-              </a>
-            </div>
+            <a className={activeSection === 'business-concepts' ? 'is-active' : ''} href="#business-concepts" aria-current={activeSection === 'business-concepts' ? 'location' : undefined} onClick={closeMenu}>{t.nav.projects}</a>
+            <a className={activeSection === 'b2b-concepts' ? 'is-active' : ''} href="#b2b-concepts" aria-current={activeSection === 'b2b-concepts' ? 'location' : undefined} onClick={closeMenu}>{t.nav.crm}</a>
+            <a className={activeSection === 'cost-estimator' ? 'is-active' : ''} href="#cost-estimator" aria-current={activeSection === 'cost-estimator' ? 'location' : undefined} onClick={closeMenu}>{t.nav.calculator}</a>
+            <a className={activeSection === 'pricing' ? 'is-active' : ''} href="#pricing" aria-current={activeSection === 'pricing' ? 'location' : undefined} onClick={closeMenu}>{t.nav.pricing}</a>
+            <a className={activeSection === 'contact' ? 'is-active' : ''} href="#contact" aria-current={activeSection === 'contact' ? 'location' : undefined} onClick={closeMenu}>{t.nav.contact}</a>
           </div>
           <div className="header-actions">
             <a className="language-toggle" href={languageHref} lang={language === 'ru' ? 'en' : 'ru'} aria-label={t.language.linkLabel} data-testid="link-language-toggle">{t.language.switchLabel}</a>
@@ -736,12 +969,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             >
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
-            <a className="header-quick-contact header-quick-priority" href={MAX_URL} target="_blank" rel="noopener noreferrer" aria-label={t.nav.max} data-testid="link-header-max-quick"><MessageCircle size={17} aria-hidden="true" /></a>
-            <a className="header-quick-contact header-quick-priority" href={`mailto:${EMAIL_ADDRESS}`} aria-label={t.contact.email} data-testid="link-header-email-quick"><Mail size={17} aria-hidden="true" /></a>
-            {TELEGRAM_URL.trim()
-              ? <a className="header-quick-contact header-quick-secondary" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t.contact.telegram} data-testid="link-header-telegram-quick"><Send size={17} aria-hidden="true" /></a>
-              : <button className="header-quick-contact header-quick-secondary" type="button" disabled aria-label={t.contact.telegramUnavailable}><Send size={17} aria-hidden="true" /></button>}
-            <a className="header-quick-contact header-quick-secondary" href="tel:+79955152981" aria-label={`${language === 'ru' ? 'Позвонить' : 'Call'} ${contactPhone}`} data-testid="link-header-phone-quick"><Phone size={17} aria-hidden="true" /></a>
+            <QuickContactMenu language={language} label={language === 'ru' ? 'Связаться' : 'Contact'} className="header-contact-menu" testId="button-header-contact-menu" />
             <button
               className="menu-toggle"
               type="button"
@@ -774,11 +1002,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     : (language === 'ru' ? 'Напишите, чтобы обсудить сроки' : 'Message me to discuss timing')}
               </p>
               <h1>
-                {t.hero.title.split(/(3–25)/g).map((part, index) =>
-                  part === '3–25'
-                    ? <span className="hero-duration-range" key={index}>{part}</span>
-                    : part
-                )}{' '}
+                {t.hero.title}{' '}
                 <span><span className="hero-key-accent">{t.hero.titleAccentLead}</span>{t.hero.titleAccent}</span>
               </h1>
               <p className="hero-copy">{t.hero.description}</p>
@@ -786,14 +1010,8 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                 <a className="button button-primary hero-primary" href="#cost-estimator" data-testid="link-hero-calculator">{t.hero.calculateCta} <ArrowUpRight size={16} /></a>
                 <a className="button button-secondary" href="#b2b-concepts" data-testid="link-hero-crm-demo">{t.hero.crmDemoCta} <ArrowUpRight size={16} /></a>
               </div>
-              <div className="hero-contact-actions" aria-label={language === 'ru' ? 'Связаться' : 'Contact'}>
-                <a className="button button-primary" href={MAX_URL} target="_blank" rel="noopener noreferrer" data-testid="link-hero-max">{t.nav.max} <ArrowUpRight size={15} /></a>
-                <a className="button button-secondary" href={`mailto:${EMAIL_ADDRESS}`} data-testid="link-hero-email">{t.contact.email} <ArrowUpRight size={15} /></a>
-              </div>
-              <div className="hero-secondary-channels">
-                <TelegramAction label={t.contact.telegram} unavailableLabel={t.contact.telegramUnavailable} testId="link-hero-telegram" />
-                <a href="https://wa.me/79955152981" target="_blank" rel="noopener noreferrer" data-testid="link-hero-whatsapp">{t.nav.whatsapp}</a>
-              </div>
+              <p className="hero-deal-line" data-testid="text-hero-deal-line">{t.hero.dealLine}</p>
+              <QuickContactMenu language={language} label={language === 'ru' ? 'Выбрать канал связи' : 'Choose a contact channel'} className="hero-contact-menu" testId="button-hero-contact-menu" />
               <p className="hero-direct-note" data-testid="text-hero-direct-note">{t.hero.directNote}</p>
               <ul className="hero-benefits" aria-label={language === 'ru' ? 'Преимущества работы' : 'Project benefits'}>
                 {t.hero.trustBadges.map((badge) => (
@@ -826,6 +1044,18 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                   </button>
                 ))}
               </div>
+              {activeHeroPreviewTab === 'crm' && (
+                <div className="crm-role-switch-wrap">
+                  <div className="crm-role-switch" role="group" aria-label={language === 'ru' ? 'Роль в CRM' : 'CRM role'} data-testid="group-crm-roles">
+                    {(['owner', 'manager', 'customer'] as const).map((role) => (
+                      <button key={role} type="button" aria-pressed={activeCrmRole === role} onClick={() => setActiveCrmRole(role)} data-testid={`button-crm-role-${role}`}>
+                        {t.hero.crmRoles[role]}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="crm-role-description" aria-live="polite" data-testid="text-crm-role-description">{t.hero.crmRoleDescriptions[activeCrmRole]}</p>
+                </div>
+              )}
               <div
                 id="hero-preview-panel"
                 className="hero-preview-panel"
@@ -840,26 +1070,28 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                       <span className="hero-browser-dots" aria-hidden="true"><i /><i /><i /></span>
                       <span className="hero-browser-address">{heroPreviewContent.windowTitle}</span>
                     </div>
-                    <img
-                      className="hero-preview-image"
-                      src={heroPreviewContent.image}
-                      srcSet={activeHeroPreviewTab === 'crm'
-                        ? undefined
-                        : getResponsiveWebpSrcSet(heroPreviewContent.image, 1440)}
-                      sizes="(max-width: 900px) calc(100vw - 72px), 44vw"
-                      alt={heroPreviewContent.alt}
-                      width="1440"
-                      height="900"
-                      fetchPriority="high"
-                      data-testid={`img-hero-preview-${activeHeroPreviewTab}`}
-                    />
+                    {activeHeroPreviewTab === 'crm' ? (
+                      <CrmRolePreview role={activeCrmRole} views={t.hero.crmRoleViews} language={language} />
+                    ) : (
+                      <img
+                        className="hero-preview-image"
+                        src={heroPreviewContent.image}
+                        srcSet={getResponsiveWebpSrcSet(heroPreviewContent.image, 1440)}
+                        sizes="(max-width: 900px) calc(100vw - 72px), 44vw"
+                        alt={heroPreviewContent.alt}
+                        width="1440"
+                        height="900"
+                        fetchPriority="high"
+                        data-testid={`img-hero-preview-${activeHeroPreviewTab}`}
+                      />
+                    )}
                   </div>
                   <figcaption className="hero-preview-details">
                     {activeHeroPreviewTab === 'crm' ? (
                       <>
                         <span className="hero-preview-badge">
                           <Check size={14} aria-hidden="true" />
-                          {language === 'ru' ? 'Живое демо в облаке' : 'Live cloud demo'}
+                          {language === 'ru' ? `Демо · ${t.hero.crmRoles[activeCrmRole]}` : `Demo · ${t.hero.crmRoles[activeCrmRole]}`}
                         </span>
                         <a
                           className="hero-preview-cta"
@@ -983,7 +1215,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               <p className="section-intro">{t.process.intro}</p>
             </div>
             <div className="process-grid">
-              {t.process.steps.map(({ title, text, detail }, index) => {
+              {t.process.steps.map(({ title, text, detail, artifact }, index) => {
                 const number = `0${index + 1}`;
                 const Icon = workflowIcons[index];
                 return (
@@ -992,11 +1224,55 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                   <h3>{title}</h3>
                   <p>{text}</p>
                   {detail && <p className="process-step-note">{detail}</p>}
+                  <p className="process-artifact" data-testid={`text-process-artifact-${number}`}><span>{language === 'ru' ? 'Результат этапа' : 'Stage result'}</span>{artifact.replace(language === 'ru' ? 'Результат этапа · ' : 'Stage result · ', '')}</p>
                   {index < t.process.steps.length - 1 && <ChevronRight className="step-next" size={17} aria-hidden="true" />}
                 </article>
               );})}
             </div>
             <div className="process-caption"><Workflow size={16} /><span>{t.process.caption}</span></div>
+          </div>
+        </section>
+
+        <section className="section solution-finder" aria-labelledby="solution-finder-heading" data-testid="solution-finder">
+          <div className="container">
+            <div className="section-head">
+              <div><p className="section-kicker">{t.solutionFinder.kicker}</p><h2 id="solution-finder-heading">{t.solutionFinder.title}</h2></div>
+              <p className="section-intro">{t.solutionFinder.intro}</p>
+            </div>
+            <fieldset className="finder-question">
+              <legend>{t.solutionFinder.goal}</legend>
+              <div className="finder-options">
+                {(['leads', 'company', 'excel'] as const).map((goal) => (
+                  <label className={`finder-option${finderGoal === goal ? ' is-selected' : ''}`} key={goal}>
+                    <input type="radio" name="finder-goal" checked={finderGoal === goal} onChange={() => setFinderGoal(goal)} data-testid={`input-finder-goal-${goal}`} />
+                    <span>{t.solutionFinder.goals[goal]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="finder-question">
+              <legend>{t.solutionFinder.materials}</legend>
+              <div className="finder-options">
+                {(['ready', 'help'] as const).map((materials) => (
+                  <label className={`finder-option${finderMaterials === materials ? ' is-selected' : ''}`} key={materials}>
+                    <input type="radio" name="finder-materials" checked={finderMaterials === materials} onChange={() => setFinderMaterials(materials)} data-testid={`input-finder-materials-${materials}`} />
+                    <span>{materials === 'ready' ? t.solutionFinder.ready : t.solutionFinder.help}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {finderGoal && finderMaterials && (
+              <div className="finder-recommendation" role="status" data-testid="status-finder-recommendation">
+                <div><span>{t.solutionFinder.recommendation}</span><strong>
+                  {finderGoal === 'leads'
+                    ? (language === 'ru' ? 'Лендинг / сайт-визитка' : 'Landing page / business card')
+                    : finderGoal === 'company'
+                      ? (language === 'ru' ? 'Сайт компании' : 'Company website')
+                      : (language === 'ru' ? 'Базовая CRM / учёт заявок' : 'Basic CRM / lead tracking')}
+                </strong></div>
+                <button className="button button-primary" type="button" onClick={applySolutionFinder} data-testid="button-apply-finder">{t.solutionFinder.apply}<ArrowUpRight size={15} /></button>
+              </div>
+            )}
           </div>
         </section>
 
@@ -1014,9 +1290,12 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               <p className="section-intro">{t.pricing.intro}</p>
             </div>
             <div className="pricing-grid">
-              {t.pricing.plans.map((plan) => (
-                <article className={`price-card${plan.id === 'company' || plan.id === 'crm-basic' ? ' price-featured' : ''}${plan.id.startsWith('crm-') ? ' price-crm' : ''} reveal${plan.id === 'company' || plan.id === 'crm-basic' ? ' reveal-late' : ''}`} key={plan.id}>
+              {t.pricing.plans.map((plan) => {
+                const isRecommended = !!recommendedProject && pricingEstimatorProjects[plan.id] === recommendedProject;
+                return (
+                <article className={`price-card${plan.id === 'company' || plan.id === 'crm-basic' ? ' price-featured' : ''}${plan.id.startsWith('crm-') ? ' price-crm' : ''}${isRecommended ? ' is-recommended' : ''} reveal${plan.id === 'company' || plan.id === 'crm-basic' ? ' reveal-late' : ''}`} key={plan.id} data-testid={`card-pricing-${plan.id}`}>
                   <span className="price-number">{plan.kicker}</span>
+                  {isRecommended && <span className="price-recommended" data-testid={`badge-recommended-plan-${plan.id}`}>{t.solutionFinder.recommendation}</span>}
                   <h3>{plan.title}</h3>
                   <p className="price-amount">{plan.price}</p>
                   <ul className="price-features">
@@ -1028,14 +1307,14 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     ))}
                   </ul>
                   <p className="price-term">{plan.term}</p>
-                  <MaxDraftLink
+                  <button
                     className="button button-primary price-select"
-                    message={pricingMessage(plan, language)}
-                    language={language}
-                    testId={`link-price-select-${plan.id}`}
+                    type="button"
+                    onClick={() => requestPricingDiscussion(plan)}
+                    data-testid={`button-price-select-${plan.id}`}
                   >
-                    {t.nav.max} <ArrowUpRight size={15} />
-                  </MaxDraftLink>
+                    {t.pricing.select} <ArrowUpRight size={15} />
+                  </button>
                   <a
                     className="button button-secondary price-select price-email-select"
                     href={createEmailDraftUrl(
@@ -1055,7 +1334,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     {t.pricing.configure}
                   </button>
                 </article>
-              ))}
+              );})}
             </div>
             <div className="pricing-options">
               <h3 id="pricing-options-heading">{t.pricing.extrasTitle}</h3>
@@ -1102,9 +1381,19 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               <div><p className="section-kicker">{t.benefits.kicker}</p><h2>{t.benefits.title}</h2></div>
               <p className="section-intro">{t.benefits.intro}</p>
             </div>
-            <div className="benefit-list reveal">
-              {t.benefits.items.map((benefit, index) => (
-                <div className="benefit-item" key={benefit} data-testid={`text-benefit-${index + 1}`}><span className="benefit-check"><Check size={16} /></span><p>{benefit}</p></div>
+            <div className="benefit-bento">
+              {t.benefits.cards.map((card, index) => (
+                <article className={`benefit-bento-card benefit-bento-card-${index + 1} reveal`} key={card.title} data-testid={`card-benefit-${index + 1}`}>
+                  <span className="benefit-bento-index">0{index + 1} / {card.label}</span>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  {card.comparison && (
+                    <div className="benefit-comparison" data-testid="panel-platform-comparison">
+                      <div><span>{language === 'ru' ? 'СВОЙ САЙТ' : 'CUSTOM SITE'}</span><strong>{card.comparison.custom}</strong></div>
+                      <div><span>{language === 'ru' ? 'КОНСТРУКТОР' : 'BUILDER'}</span><strong>{card.comparison.platform}</strong></div>
+                    </div>
+                  )}
+                </article>
               ))}
             </div>
             <p className="benefit-summary" data-testid="text-benefit-summary">{t.benefits.summary}</p>
@@ -1129,7 +1418,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     key={id}
                     data-testid={`filter-projects-${id}`}
                   >
-                    {t.projects.filters[id]}{id === 'all' && <span>{count}</span>}
+                    {id === 'all' ? `${t.projects.filters[id]} (${count})` : t.projects.filters[id]}
                   </button>
                 );
               })}
@@ -1149,8 +1438,8 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             >
               {visibleProjects.map((project, index) => (
                 <article
-                  className={`project-card reveal${index % 2 === 1 ? ' reveal-late' : ''}`}
-                  key={project.index}
+                  className={`project-card project-card-filtered reveal${index % 2 === 1 ? ' reveal-late' : ''}`}
+                  key={`${activeFilter}:${project.index}`}
                   role={visibleProjects.length > projectsPerView ? 'group' : undefined}
                   aria-roledescription={visibleProjects.length > projectsPerView ? (language === 'ru' ? 'Слайд' : 'Slide') : undefined}
                   aria-label={visibleProjects.length > projectsPerView ? `${index + 1} ${language === 'ru' ? 'из' : 'of'} ${visibleProjects.length}` : undefined}
@@ -1161,20 +1450,22 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     <div className="project-meta"><span className="project-index">{project.index}</span><span>{project.category}</span></div>
                     <h3>{project.title}</h3>
                     <p className="project-description">{project.description}</p>
-                    <div className="project-state"><span className="state-dot" />{project.state}</div>
+                    <p className="project-business-benefit" data-testid={`text-project-business-benefit-${project.index}`}><strong>{t.projects.businessBenefitLabel}</strong> {project.businessBenefit}</p>
                     <div className="project-stack" role="list" aria-label={language === 'ru' ? 'Технологии проекта' : 'Project technologies'}>
                       {project.stack.split(' · ').map((technology) => (
                         <span role="listitem" key={technology}>{technology}</span>
                       ))}
                     </div>
-                    {project.url && (
-                      <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)}>
-                        {t.projects.openSite} <ArrowUpRight size={13} />
-                      </a>
-                    )}
-                    <button className="case-open" type="button" onClick={() => openProject(project)} data-testid={`button-project-details-${project.index}`}>
-                      {t.projects.analyzeCase} <ChevronRight size={14} />
-                    </button>
+                    <div className="project-actions">
+                      {project.url && (
+                        <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)} data-testid={`link-project-open-${project.index}`}>
+                          {t.projects.openSite} <ArrowUpRight size={13} />
+                        </a>
+                      )}
+                      <button className="case-open" type="button" onClick={() => openProject(project)} data-testid={`button-project-details-${project.index}`}>
+                        {t.projects.analyzeCase} <ChevronRight size={14} />
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -1229,6 +1520,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               visual={<ProjectVisual project={selectedProject} language={language} />}
               language={language}
               onOpenChange={(open) => { if (!open) setSelectedProject(null); }}
+              onWantSimilar={closeAndScrollToEstimator}
             />
           </Suspense>
         )}
@@ -1314,6 +1606,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           </div>
         </section>
 
+        <EngineeringAuditForm language={language} />
         <RussianTrustSections language={language} />
 
         <section className="section contact" id="contact">
@@ -1404,6 +1697,27 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
         </div>
       </footer>
 
+      {showFloatingEstimate && (
+        <aside className={`floating-estimate${estimateExpanded ? ' is-expanded' : ''}`} aria-label={t.floatingEstimate.label} data-testid="panel-floating-estimate">
+          <button className="floating-estimate-toggle" type="button" aria-expanded={estimateExpanded} onClick={() => setEstimateExpanded((expanded) => !expanded)} data-testid="button-toggle-floating-estimate">
+            <span><i aria-hidden="true">EST.</i>{t.floatingEstimate.label}</span>
+            <span>{estimateExpanded ? t.floatingEstimate.collapse : t.floatingEstimate.expand}</span>
+          </button>
+          <div className="floating-estimate-compact" data-testid="text-floating-estimate-summary">
+            <span>{estimateProjectNames[estimateSummary.project]}</span>
+            <strong>{new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US').format(estimateSummary.totalPrice)} ₽</strong>
+            <span>{estimateSummary.minDays}–{estimateSummary.maxDays} {language === 'ru' ? 'раб. дн.' : 'business days'}</span>
+          </div>
+          {estimateExpanded && (
+            <div className="floating-estimate-content">
+              <p><span>{t.floatingEstimate.project}</span><strong>{estimateProjectNames[estimateSummary.project]}</strong></p>
+              <p><span>{t.floatingEstimate.total}</span><strong>{new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US').format(estimateSummary.totalPrice)} ₽</strong></p>
+              <p><span>{t.floatingEstimate.days}</span><strong>{estimateSummary.minDays}–{estimateSummary.maxDays} {language === 'ru' ? 'дн.' : 'days'}</strong></p>
+              <button type="button" className="button button-primary floating-estimate-cta" onClick={requestEstimateDiscussion} data-testid="button-floating-estimate-contact">{t.floatingEstimate.contact}<ArrowUpRight size={14} aria-hidden="true" /></button>
+            </div>
+          )}
+        </aside>
+      )}
       <a
         className={`mobile-contact-cta button button-primary${showMobileCta ? ' is-visible' : ''}`}
         href="#contact"
@@ -1424,6 +1738,7 @@ async function submitCalculatorInquiry(values: InquiryValues): Promise<LeadSubmi
   }
   return submitLead({
     source: 'calculator',
+    language: values.language,
     sourceSection: 'Калькулятор стоимости',
     name: values.name.trim(),
     email: values.email.trim(),
@@ -1461,6 +1776,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   if (!route) return <PortfolioHome initialLanguage={initialLanguage} />;
 
   const language = route.language ?? initialLanguage ?? 'ru';
+  const pageHrefFor = (path: string) => hrefForCalculatorPage(path, route.routePath);
   const lastSegment = typeof window === 'undefined'
     ? ''
     : window.location.pathname.split('/').filter(Boolean).at(-1) ?? '';
@@ -1471,7 +1787,7 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
         <CalculatorToolPage
           language={language}
           slug={route.slug}
-          hrefFor={hrefFor}
+          hrefFor={pageHrefFor}
           onInquiry={submitCalculatorInquiry}
           onDownloadPdf={downloadCalculatorPdf}
         />
@@ -1480,18 +1796,18 @@ function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           <div className="calc-shell">
             <p className="calc-eyebrow">{language === 'ru' ? '404 · калькулятор не найден' : '404 · calculator not found'}</p>
             <h1 className="calc-heading">{language === 'ru' ? 'Такого калькулятора пока нет' : 'This calculator is not available'}</h1>
-            <a className="calc-button" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')}>
+            <a className="calc-button" href={pageHrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')}>
               {language === 'ru' ? 'Вернуться к каталогу' : 'Back to calculators'}
             </a>
           </div>
         </main>
       ) : (
-        <CalculatorCatalogPage language={language} hrefFor={hrefFor} />
+        <CalculatorCatalogPage language={language} hrefFor={pageHrefFor} />
       )}
     </Suspense>
   );
 
-  return <CalculatorAppShell language={language} routePath={route.routePath}>{page}</CalculatorAppShell>;
+  return <CalculatorAppShell language={language} routePath={route.routePath} hrefFor={pageHrefFor}>{page}</CalculatorAppShell>;
 }
 
 export default App;

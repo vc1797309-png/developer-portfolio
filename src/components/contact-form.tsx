@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import {
   Form,
   FormControl,
@@ -21,7 +21,7 @@ import { TELEGRAM_URL, createEmailDraftUrl } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
 import MaxDraftLink from '@/components/max-draft-link';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
-import { submitLead, type LeadReceipt } from '@/lib/lead-client';
+import { submitLead, type LeadConfirmation } from '@/lib/lead-client';
 
 type ContactValues = {
   name: string;
@@ -38,12 +38,36 @@ export default function ContactForm({ language }: { language: Language }) {
   const whatsappUrl = `https://wa.me/79955152981?text=${encodeURIComponent(language === 'ru' ? 'Здравствуйте! Хочу обсудить сайт.' : 'Hello! I’d like to discuss a website.')}`;
   const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
-  const [leadReceipt, setLeadReceipt] = useState<LeadReceipt | null>(null);
+  const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
   const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
     defaultValues: { name: '', contact: '', preferredMethod: 'max', message: '', botcheck: '', privacyConsent: false },
+    mode: 'onChange',
+    reValidateMode: 'onChange',
   });
+  const { setValue } = form;
   const privacyConsent = form.watch('privacyConsent');
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const request = url.searchParams.get('calculator_request')?.trim();
+    if (!request) return;
+
+    setValue('message', request.slice(0, 500), { shouldDirty: true, shouldTouch: true });
+    url.searchParams.delete('calculator_request');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [setValue]);
+
+  useEffect(() => {
+    const prefillContactForm = (event: Event) => {
+      const message = (event as CustomEvent<{ message?: string }>).detail?.message?.trim();
+      if (!message) return;
+      setValue('message', message.slice(0, 500), { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+      window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('[data-testid="input-contact-message"]')?.focus(), 350);
+    };
+    window.addEventListener('developer-portfolio:contact-prefill', prefillContactForm);
+    return () => window.removeEventListener('developer-portfolio:contact-prefill', prefillContactForm);
+  }, [setValue]);
 
   useEffect(() => {
     const openPrivacyPolicy = () => setPrivacyPolicyOpen(true);
@@ -70,6 +94,7 @@ export default function ContactForm({ language }: { language: Language }) {
         : undefined;
       const result = await submitLead({
         source: 'contact-form',
+        language,
         sourceSection: 'Форма обратной связи',
         name: values.name.trim(),
         email: emailAddress,
@@ -80,7 +105,7 @@ export default function ContactForm({ language }: { language: Language }) {
         privacyConsent: values.privacyConsent,
       });
       form.reset();
-      setLeadReceipt(result.receipt ?? null);
+      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setSubmissionState(result.delivery === 'logged' ? 'logged' : 'success');
     } catch {
       setSubmissionState('error');
@@ -94,6 +119,7 @@ export default function ContactForm({ language }: { language: Language }) {
       <Form {...form}>
         <form
           className="contact-form ym-hide-content"
+          id="contact-form"
           method="POST"
           onSubmit={form.handleSubmit(submitRequest)}
           noValidate
@@ -189,6 +215,7 @@ export default function ContactForm({ language }: { language: Language }) {
                   data-testid="select-preferred-contact"
                   onChange={(event) => {
                     field.onChange(event);
+                    void form.trigger('contact');
                     setSubmissionState('idle');
                   }}
                 >
@@ -284,17 +311,18 @@ export default function ContactForm({ language }: { language: Language }) {
           type="submit"
           className="button button-primary contact-submit"
           disabled={!privacyConsent || submissionState === 'sending' || form.formState.isSubmitting}
+          aria-busy={submissionState === 'sending'}
           data-testid="button-contact-submit"
         >
-          {submissionState === 'sending' ? copy.sending : copy.submit}
+          {submissionState === 'sending' ? <><LoaderCircle size={15} className="contact-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.submit}
           {submissionState !== 'sending' && <ArrowUpRight size={15} />}
         </button>
-        {submissionState === 'success' && (
+        {submissionState === 'success' && !leadReceipt && (
           <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
             {copy.success}
           </p>
         )}
-        {submissionState === 'logged' && (
+        {submissionState === 'logged' && !leadReceipt && (
           <p className="contact-form-status is-success" role="status" data-testid="status-contact-form">
             {copy.logged}
           </p>
@@ -373,6 +401,7 @@ export default function ContactForm({ language }: { language: Language }) {
           language={language}
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
+          delivery={leadReceipt.delivery}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

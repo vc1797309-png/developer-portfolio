@@ -58,6 +58,8 @@
 .pe-payment-badge.is-staged { border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; }
 .pe-disclaimer { margin: 12px 0 0; color: var(--pe-muted); font-size: 11px; line-height: 1.55; }
 .pe-actions { display: grid; gap: 8px; margin-top: 16px; }
+.pe-copy-status { margin: -2px 0 0; color: #176b3a; font-size: 11px; line-height: 1.5; }
+.pe-copy-status.is-error { color: #a12620; }
 .pe-share { display: inline-flex; width: 100%; min-height: 43px; align-items: center; justify-content: center; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; color: #263650; background: #fff; cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.4; text-align: center; text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
 .pe-share:hover { border-color: var(--pe-accent); color: var(--pe-accent); }
 .pe-share:focus-visible { outline: 3px solid rgb(37 99 235 / 25%); outline-offset: 2px; }
@@ -71,6 +73,8 @@
 .pe-phone-form > label:not(.pe-phone-consent) { color: var(--pe-body); font-size: 12px; font-weight: 600; }
 .pe-phone-form > input[type="tel"], .pe-phone-form > input[type="text"] { width: 100%; min-width: 0; min-height: 43px; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 5px; color: #0f172a; background: #fff; font: inherit; font-size: 13px; }
 .pe-phone-form > input[type="tel"]:focus-visible, .pe-phone-form > input[type="text"]:focus-visible { border-color: var(--pe-accent); outline: 2px solid rgb(37 99 235 / 22%); outline-offset: 1px; }
+.pe-phone-form > input[aria-invalid="true"] { border-color: #a12620; }
+.pe-field-error { margin: -5px 0 2px; color: #a12620; font-size: 11px; line-height: 1.45; }
 .pe-phone-consent { display: flex; align-items: flex-start; gap: 8px; color: var(--pe-body); font-size: 10px; line-height: 1.5; }
 .pe-phone-consent input { width: 15px; height: 15px; flex: 0 0 15px; margin: 1px 0 0; accent-color: var(--pe-accent); }
 .pe-phone-consent a { color: var(--pe-accent); text-decoration: underline; text-underline-offset: 2px; }
@@ -112,3 +116,6 @@
 .portfolio[data-theme="dark"] .pe-payment-badge.is-staged { border-color: #385b89; color: #b8d4ff; background: #14233a; }
 .portfolio[data-theme="dark"] .pe-phone-status.is-success { color: #7fd59e; }
 .portfolio[data-theme="dark"] .pe-phone-status.is-error { color: #ff9c91; }
+.portfolio[data-theme="dark"] .pe-field-error { color: #ff9c91; }
+.portfolio[data-theme="dark"] .pe-copy-status { color: #7fd59e; }
+.portfolio[data-theme="dark"] .pe-copy-status.is-error { color: #ff9c91; }

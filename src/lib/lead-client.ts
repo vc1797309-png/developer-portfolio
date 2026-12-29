@@ -18,10 +18,16 @@ export type LeadReceipt = {
 export type LeadSubmissionResult = {
   delivery: 'email' | 'crm' | 'logged' | 'accepted';
   receipt?: LeadReceipt;
+  crmReceipt?: LeadReceipt;
+};
+
+export type LeadConfirmation = LeadReceipt & {
+  delivery: LeadSubmissionResult['delivery'];
 };
 
 export type LeadSubmission = {
   source: 'contact-form' | 'project-estimator' | 'calculator';
+  language?: 'ru' | 'en';
   sourceSection?: string;
   name: string;
   email?: string;
@@ -70,6 +76,7 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
     const result = await response.json() as {
       success?: boolean;
       delivery?: LeadSubmissionResult['delivery'];
+      receipt?: LeadReceipt;
       crmReceipt?: LeadReceipt;
     };
     if (!response.ok || result.success !== true) {
@@ -78,7 +85,8 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
 
     return {
       delivery: result.delivery ?? 'accepted',
-      receipt: result.crmReceipt,
+      receipt: result.receipt ?? result.crmReceipt,
+      crmReceipt: result.crmReceipt,
     };
   } finally {
     window.clearTimeout(timeoutId);

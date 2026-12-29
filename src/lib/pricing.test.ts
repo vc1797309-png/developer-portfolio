@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paymentFaqAnswers, portfolioCopy } from './portfolio-copy.ts';
+import { getSolutionFinderSelection } from './solution-finder.ts';
 
 test('Russian pricing shows the five packages, prices, and timelines', () => {
   const plans = portfolioCopy.ru.pricing.plans;
@@ -80,8 +81,22 @@ test('section numbers, technology groups, and compact Russian form placeholders 
   assert.equal(portfolioCopy.ru.projects.kicker.split(' ')[0], '06');
   assert.equal(portfolioCopy.ru.about.kicker.split(' ')[0], '07');
   assert.equal(portfolioCopy.ru.contact.kicker.split(' ')[0], '09');
-  assert.equal(portfolioCopy.ru.hero.title, 'Сайт или CRM для бизнеса в Омске за 3–25 дней —');
-  assert.equal(portfolioCopy.ru.hero.titleAccentLead + portfolioCopy.ru.hero.titleAccent, 'с прозрачной оплатой по договору');
+  assert.equal(
+    portfolioCopy.ru.hero.title + ' ' + portfolioCopy.ru.hero.titleAccentLead + portfolioCopy.ru.hero.titleAccent,
+    'Сайты и CRM для бизнеса в Омске и по всей России — с оплатой по договору',
+  );
+  assert.equal(portfolioCopy.ru.hero.eyebrow, 'Владислав Булов · Разработка сайтов и CRM · Омск и вся Россия');
+  assert.equal(
+    portfolioCopy.ru.seo.title,
+    'Создание сайтов и CRM в Омске и по всей России — Владислав Булов | Разработка под ключ',
+  );
+  assert.match(portfolioCopy.ru.seo.description, /в Омске и по всей России за 3–25 дней/);
+  assert.match(portfolioCopy.en.seo.title, /Omsk and Across Russia/);
+  assert.match(portfolioCopy.ru.hero.description, /личные встречи в Омске.*удалённая работа по всей РФ/i);
+  assert.ok(portfolioCopy.ru.hero.trustBadges.includes('Бесплатная консультация: лично в Омске или онлайн по всей России'));
+  assert.ok(portfolioCopy.ru.concepts.note.includes('Отраслевые решения, созданные на базе задач бизнеса Омска — легко адаптирую под ваш город и регион РФ.'));
+  assert.ok(portfolioCopy.ru.pricing.notes.some((note) => note.includes('личная встреча') && note.includes('онлайн-брифинг')));
+  assert.equal(portfolioCopy.ru.footer.brand, 'Веб-разработчик · Омск и РФ');
   assert.equal(portfolioCopy.ru.hero.directNote, 'Общаетесь напрямую с разработчиком, без менеджеров и навязанных допуслуг');
   assert.deepEqual(portfolioCopy.ru.about.techGroups.map(({ label }) => label), [
     'Frontend',
@@ -90,13 +105,22 @@ test('section numbers, technology groups, and compact Russian form placeholders 
   ]);
   assert.deepEqual(portfolioCopy.ru.about.techGroups[1].items, ['Python (FastAPI)', 'PHP 8.1', 'PostgreSQL', 'MySQL']);
   assert.deepEqual(portfolioCopy.ru.about.techGroups[2].items, ['Docker', 'S3', 'REST API', 'SEO']);
-  assert.match(portfolioCopy.ru.about.localPresence, /Работаю в Омске/);
+  assert.match(portfolioCopy.ru.about.localPresence, /Базируюсь в Омске/);
   assert.equal(portfolioCopy.ru.contact.form.namePlaceholder, 'Ваше имя');
-  assert.equal(portfolioCopy.ru.contact.form.contactPlaceholder, '+7 999 123-45-67, email или @username');
+  assert.equal(portfolioCopy.ru.contact.form.contactPlaceholder, 'Телефон, Email или @MAX');
   assert.equal(portfolioCopy.ru.contact.form.preferredContactOptions.max, 'MAX');
   assert.equal(portfolioCopy.ru.contact.form.preferredContactOptions.email, 'Email');
-  assert.equal(portfolioCopy.ru.contact.form.responseNote, 'Заявка сразу уходит мне на рабочую почту — отвечу в течение 2 часов или свяжусь в MAX по вашему номеру.');
-  assert.deepEqual(portfolioCopy.ru.benefits.items.length, 6);
+  assert.equal(portfolioCopy.ru.contact.form.responseNote, 'После отправки вы увидите номер обращения. Обычно отвечаю в течение 2 часов по выбранному способу связи.');
+  const publicFormCopy = JSON.stringify([
+    portfolioCopy.ru.contact.form,
+    portfolioCopy.en.contact.form,
+    portfolioCopy.ru.audit,
+    portfolioCopy.en.audit,
+    portfolioCopy.ru.contact.privacyPolicy,
+    portfolioCopy.en.contact.privacyPolicy,
+  ]);
+  assert.doesNotMatch(publicFormCopy, /SMTP/i);
+  assert.equal(portfolioCopy.ru.benefits.cards.length, 5);
   assert.equal(portfolioCopy.ru.benefits.summary, '5 готовых B2B-систем и CRM с живым демо.');
   assert.equal(portfolioCopy.ru.nav.crm, 'B2B и CRM');
   assert.equal(portfolioCopy.ru.nav.calculator, 'Калькулятор');
@@ -113,9 +137,9 @@ test('payment terms use one 25,000 RUB threshold in both languages', () => {
   assert.match(portfolioCopy.en.process.steps[3].text, /RUB 25,000.*30%.*70%/);
   assert.match(paymentFaqAnswers.ru, /25 000 ₽.*30%.*70%/);
   assert.match(paymentFaqAnswers.en, /RUB 25,000.*30%.*70%/);
-  assert.match(portfolioCopy.ru.benefits.items[3], /по СБП.*официального чека самозанятого/);
-  assert.match(portfolioCopy.ru.benefits.items[4], /исходный код.*инструкцию/);
-  assert.match(portfolioCopy.ru.benefits.items[5], /14 дней/);
+  assert.match(portfolioCopy.ru.benefits.cards[3].body, /по СБП.*официального чека самозанятого/);
+  assert.match(portfolioCopy.ru.benefits.cards[1].body, /исходн.*код.*README.*инструкц/);
+  assert.match(portfolioCopy.ru.benefits.cards[3].body, /14 дней/);
 
   const paymentCopy = JSON.stringify([
     portfolioCopy.ru.pricing,
@@ -128,6 +152,35 @@ test('payment terms use one 25,000 RUB threshold in both languages', () => {
   ]);
   assert.match(paymentCopy, /4–6 месяцев/);
   assert.match(paymentCopy, /4–6 months/);
+});
+
+test('solution finder applies the chosen materials to the matching estimate without add-on modules', () => {
+  assert.deepEqual(getSolutionFinderSelection('leads', 'ready'), { project: 'landing', content: 'ready' });
+  assert.deepEqual(getSolutionFinderSelection('company', 'help'), { project: 'company', content: 'help' });
+  assert.deepEqual(getSolutionFinderSelection('excel', 'ready'), { project: 'crm', content: 'ready' });
+});
+
+test('role previews and four process deliverables stay localized and evidence-based', () => {
+  for (const language of ['ru', 'en'] as const) {
+    const copy = portfolioCopy[language];
+    assert.deepEqual(Object.keys(copy.hero.crmRoleViews), ['owner', 'manager', 'customer']);
+    assert.deepEqual(copy.hero.crmRoleViews.owner.metrics.map(({ label }) => label), language === 'ru' ? ['Выручка', 'Касса'] : ['Revenue', 'Cash desk']);
+    assert.equal(copy.hero.crmRoleViews.manager.columns.length, 3);
+    assert.ok(copy.hero.crmRoleViews.manager.rows.some(({ district }) => district.length > 0));
+    assert.ok(copy.hero.crmRoleViews.customer.offers.length >= 3);
+    assert.equal(copy.process.steps.length, 4);
+    assert.ok(copy.process.steps.every(({ artifact }) => artifact.startsWith(language === 'ru' ? 'Результат этапа ·' : 'Stage result ·')));
+    assert.match(copy.process.steps[2].artifact, language === 'en' ? /mobile.*desktop/i : /мобильн.*десктопн/i);
+    assert.match(JSON.stringify(copy.benefits.cards), /14 days|14 дней/);
+    assert.match(JSON.stringify(copy.benefits.cards), /Lighthouse\s*95\+/i);
+    assert.match(JSON.stringify(copy.benefits.cards), /152-ФЗ|152-FZ/i);
+    assert.match(JSON.stringify(copy.benefits.cards), /российских серверах|servers in Russia/i);
+    assert.match(copy.process.steps[3].artifact, /GitHub/i);
+    assert.equal(copy.benefits.cards.length, 5);
+    assert.equal(copy.audit.methodOptions.max, 'MAX');
+    assert.equal(copy.audit.methodOptions.email, 'Email');
+    assert.ok(copy.audit.consent.length > 10);
+  }
 });
 
 test('the Siberian Master renovation project has Russian and English copy', () => {

@@ -23,11 +23,12 @@ const vite = await createServer({
 });
 
 try {
-  const [{ default: App }, { ErrorBoundary }] = await Promise.all([
+  const [{ default: App }, { ErrorBoundary }, { faqQuestionsByLanguage }, { portfolioCopy }] = await Promise.all([
     vite.ssrLoadModule('/src/App.tsx'),
     vite.ssrLoadModule('/src/components/error-boundary.tsx'),
+    vite.ssrLoadModule('/src/components/russian-trust-sections.tsx'),
+    vite.ssrLoadModule('/src/lib/portfolio-copy.ts'),
   ]);
-  const { portfolioCopy } = await vite.ssrLoadModule('/src/lib/portfolio-copy.ts');
   const htmlTemplate = await readFile(outputPath, 'utf8');
   const englishUrl = new URL('en/', siteBase).toString();
   const publishedProjectUrls = {
@@ -42,6 +43,16 @@ try {
     const isEnglish = language === 'en';
     const fullName = isEnglish ? 'Vladislav Bulov' : 'Владислав Булов';
     const pageDescription = portfolioCopy[language].seo.description;
+    const isHomePage = pageUrl === siteBase || pageUrl === englishUrl;
+    const faqPage = {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      mainEntity: faqQuestionsByLanguage[language].map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    };
     const projectWorks = Object.entries(portfolioCopy[language].projects.items).map(([id, project]) => {
       const url = publishedProjectUrls[id];
       return {
@@ -65,7 +76,12 @@ try {
           familyName: isEnglish ? 'Bulov' : 'Булов',
           url: pageUrl,
           jobTitle: isEnglish ? 'Freelance web developer' : 'Фрилансер по созданию сайтов',
-          address: { '@type': 'PostalAddress', addressLocality: isEnglish ? 'Omsk' : 'Омск', addressCountry: 'RU' },
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: isEnglish ? 'Omsk' : 'Омск',
+            addressRegion: isEnglish ? 'Omsk Oblast' : 'Омская область',
+            addressCountry: 'RU',
+          },
           email: 'tsf@chvladisl.ru',
           description: pageDescription,
           knowsAbout: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite', 'Tailwind CSS', 'PWA', 'SEO'],
@@ -78,7 +94,16 @@ try {
           url: pageUrl,
           telephone: '+7 995 515 2981',
           provider: { '@id': `${pageUrl}#person` },
-          areaServed: { '@type': 'City', name: isEnglish ? 'Omsk' : 'Омск' },
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: isEnglish ? 'Omsk' : 'Омск',
+            addressRegion: isEnglish ? 'Omsk Oblast' : 'Омская область',
+            addressCountry: 'RU',
+          },
+          areaServed: [
+            { '@type': 'City', name: isEnglish ? 'Omsk' : 'Омск' },
+            { '@type': 'Country', name: isEnglish ? 'Russia' : 'Россия' },
+          ],
           serviceType: isEnglish
             ? ['Landing pages', 'Business websites', 'Product and service catalogs', 'Basic CRM and lead tracking', 'Industry B2B systems / ERP']
             : ['Лендинги', 'Сайты компаний', 'Каталоги товаров и услуг', 'Базовая CRM и учёт заявок', 'Отраслевые B2B-системы и ERP'],
@@ -92,6 +117,7 @@ try {
           publisher: { '@id': `${pageUrl}#person` },
         },
         ...projectWorks,
+        ...(isHomePage ? [faqPage] : []),
       ],
     };
   };
@@ -160,7 +186,7 @@ try {
     { CalculatorAppShell },
     { CalculatorCatalogPage },
     { CalculatorToolPage },
-    { hrefFor, calculatorSlugs },
+    { resolveCalculatorHref, calculatorSlugs },
     { getCalculatorSeo },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/components/calculators/CalculatorAppShell.tsx'),
@@ -208,6 +234,7 @@ try {
   const renderCalculatorPage = async ({ language, routePath, relativeDirectory, baseHref, type, slug }) => {
     const english = language === 'en';
     const pageUrl = new URL(routePath.replace(/^\//, ''), siteBase).toString();
+    const hrefFor = (targetPath) => resolveCalculatorHref(targetPath, routePath, './');
     const { title: pageTitle, description: pageDescription } = getCalculatorSeo(language, slug);
     const activePage = type === 'catalog'
       ? React.createElement(CalculatorCatalogPage, { language, hrefFor })
@@ -221,7 +248,7 @@ try {
     const markup = renderToString(
       React.createElement(
         CalculatorAppShell,
-        { language, routePath },
+        { language, routePath, hrefFor },
         React.createElement(React.Suspense, { fallback: null }, activePage),
       ),
     );

@@ -18,3 +18,14 @@ test('every calculator has localized, distinct search metadata', () => {
     }
   }
 });
+
+test('equipment and cleaning calculators use city-neutral names in both languages', () => {
+  for (const slug of ['spectehnika-omsk', 'cleaning-omsk'] as const) {
+    const russian = getCalculatorSeo('ru', slug);
+    const english = getCalculatorSeo('en', slug);
+    assert.doesNotMatch(russian.title, /Омск/i);
+    assert.doesNotMatch(english.title, /Omsk/i);
+    assert.match(russian.description, /город|зон/i);
+    assert.match(english.description, /city|zone/i);
+  }
+});

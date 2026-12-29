@@ -25,12 +25,12 @@ const metadata: Record<CalculatorSlug, Record<'ru' | 'en', CalculatorSeoMetadata
   },
   'spectehnika-omsk': {
     en: {
-      title: 'Heavy Equipment Rental Calculator in Omsk — Vladislav Bulov',
-      description: 'Estimate heavy equipment rental in Omsk by machine type, shifts or hours, city district, or out-of-town distance. Review a clear delivery and dispatch estimate.',
+      title: 'Heavy Equipment Rental Calculator — Vladislav Bulov',
+      description: 'Estimate heavy equipment rental by machine type, shifts or hours, city, and dispatch zone. Review a clear, configurable delivery estimate.',
     },
     ru: {
-      title: 'Калькулятор спецтехники в Омске — Владислав Булов',
-      description: 'Рассчитайте аренду спецтехники в Омске: выберите кран, погрузчик, самосвал или манипулятор, смены либо часы, район города и выезд за его пределы.',
+      title: 'Калькулятор аренды спецтехники — Владислав Булов',
+      description: 'Выберите вид техники, смены или часы аренды, город и зону подачи. Получите предварительную оценку аренды и выезда за пределы города.',
     },
   },
   'mebel-zakaz': {
@@ -55,12 +55,12 @@ const metadata: Record<CalculatorSlug, Record<'ru' | 'en', CalculatorSeoMetadata
   },
   'cleaning-omsk': {
     en: {
-      title: 'Omsk Cleaning Service Calculator — Vladislav Bulov',
-      description: 'Estimate cleaning in Omsk by service type, floor area, and bathrooms. Add window or upholstery cleaning and review the estimated crew time.',
+      title: 'Cleaning Service Calculator — Vladislav Bulov',
+      description: 'Estimate cleaning by service area, city, cleaning type, floor area, and bathrooms. Add window or upholstery cleaning and review estimated crew time.',
     },
     ru: {
-      title: 'Калькулятор клининга в Омске — Владислав Булов',
-      description: 'Рассчитайте стоимость клининга в Омске по типу уборки, площади и числу санузлов. Добавьте мытьё окон или чистку мягкой мебели и оцените время бригады.',
+      title: 'Калькулятор стоимости клининга — Владислав Булов',
+      description: 'Рассчитайте стоимость клининга по городу и зоне выезда, типу уборки, площади и числу санузлов. Добавьте дополнительные услуги и оцените время бригады.',
     },
   },
 };
@@ -69,11 +69,11 @@ export function getCalculatorSeo(language: 'ru' | 'en', slug?: CalculatorSlug): 
   if (slug) return metadata[slug][language];
   return language === 'en'
     ? {
-        title: 'Business Calculators for Omsk — Vladislav Bulov',
-        description: 'Try six interactive calculators for apartment renovation, car detailing, heavy equipment, custom furniture, fences, and cleaning in Omsk. Demo prices are editable.',
+      title: 'Business Project Calculators — Vladislav Bulov',
+      description: 'Try six interactive calculators for renovation, car detailing, heavy equipment, custom furniture, fences, and cleaning. Demo prices are editable.',
       }
     : {
-        title: 'Калькуляторы для бизнеса в Омске — Владислав Булов',
-        description: 'Интерактивные калькуляторы для оценки ремонта квартир, детейлинга, аренды спецтехники, мебели, заборов и клининга в Омске. Демонстрационные ставки настраиваются.',
+      title: 'Калькуляторы для оценки бизнес-проектов — Владислав Булов',
+      description: 'Интерактивные калькуляторы для оценки ремонта, детейлинга, аренды спецтехники, мебели, заборов и клининга. Демонстрационные ставки можно настроить.',
       };
 }

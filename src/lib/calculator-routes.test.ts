@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getCalculatorRoute, localizedCalculatorPath } from './calculator-routes.ts';
+import { getCalculatorRoute, localizedCalculatorPath, resolveCalculatorHref } from './calculator-routes.ts';
 
 test('calculator catalog routes resolve with their locale', () => {
   assert.deepEqual(getCalculatorRoute('/developer-portfolio/calculators/'), {
@@ -43,4 +43,11 @@ test('supported calculator slugs retain the locale and slug', () => {
 test('language switching preserves catalog and calculator paths', () => {
   assert.equal(localizedCalculatorPath('en', '/calculators/auto-detailing/'), 'en/calculators/auto-detailing/');
   assert.equal(localizedCalculatorPath('ru', '/en/calculators/remont-kvartir/'), 'calculators/remont-kvartir/');
+});
+
+test('calculator links return to the portfolio root from nested static routes', () => {
+  assert.equal(resolveCalculatorHref('/', '/calculators/', './'), '../');
+  assert.equal(resolveCalculatorHref('/?test=1#contact', '/en/calculators/cleaning-omsk/', './'), '../../../?test=1#contact');
+  assert.equal(resolveCalculatorHref('/calculators/remont-kvartir/?mode=admin', '/calculators/', './'), '../calculators/remont-kvartir/?mode=admin');
+  assert.equal(resolveCalculatorHref('/calculators/', '/calculators/', '/developer-portfolio/'), '/developer-portfolio/calculators/');
 });

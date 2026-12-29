@@ -6,10 +6,8 @@ node_modules/
 *.tsbuildinfo
 /public/api/config.php
 /public/api/bv-os-config.php
-/dist/public/api/bv-os-config.php
 
 # Keep dist tracked for static shared-hosting deployment.
 
 # Generated deployment archive.
 /beget-deploy.zip
-public/api/bv-os-config.php

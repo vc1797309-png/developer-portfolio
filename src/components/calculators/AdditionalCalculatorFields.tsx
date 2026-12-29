@@ -9,8 +9,8 @@ export type AdditionalCalculatorValue =
       machine: 'crane25t' | 'backhoe' | 'dumptruck20' | 'manipulator';
       quantity: number;
       unit: 'shifts' | 'hours';
-      locationMode: 'district' | 'outside';
-      district: 'central' | 'kirovsky' | 'sovetsky' | 'leninsky' | 'oktyabrsky';
+      city: string;
+      locationMode: 'city' | 'outside';
       distanceKm: number;
     }
   | {
@@ -32,6 +32,9 @@ export type AdditionalCalculatorValue =
   | {
       slug: 'cleaning-omsk';
       cleaningType: 'maintenance' | 'deep' | 'postRenovation';
+      city: string;
+      locationMode: 'city' | 'outside';
+      distanceKm: number;
       areaM2: number;
       bathrooms: number;
       extras: { windows: boolean; furniture: boolean };
@@ -59,16 +62,12 @@ const text = {
     shifts: 'Смены',
     hours: 'Часы',
     unit: 'Единица аренды',
-    locationMode: 'Место работ',
-    district: 'В пределах Омска',
-    outside: 'За пределами города',
-    districtName: 'Район',
-    central: 'Центральный',
-    kirovsky: 'Кировский',
-    sovetsky: 'Советский',
-    leninsky: 'Ленинский',
-    oktyabrsky: 'Октябрьский',
-    distanceKm: 'Расстояние от Омска',
+    city: 'Город',
+    locationMode: 'Зона подачи',
+    cityZone: 'В пределах города',
+    outside: 'За городом',
+    distanceKm: 'Расстояние за городом',
+    cleaningTravelNote: 'Стоимость выезда за город согласуется отдельно и не включена в эту оценку.',
     km: 'км',
     layout: 'Планировка кухни',
     straight: 'Прямая',
@@ -120,16 +119,12 @@ const text = {
     shifts: 'Shifts',
     hours: 'Hours',
     unit: 'Rental unit',
-    locationMode: 'Work location',
-    district: 'Within Omsk',
+    city: 'City',
+    locationMode: 'Dispatch zone',
+    cityZone: 'Within the city',
     outside: 'Outside the city',
-    districtName: 'District',
-    central: 'Central',
-    kirovsky: 'Kirovsky',
-    sovetsky: 'Sovetsky',
-    leninsky: 'Leninsky',
-    oktyabrsky: 'Oktyabrsky',
-    distanceKm: 'Distance from Omsk',
+    distanceKm: 'Distance outside the city',
+    cleaningTravelNote: 'Out-of-town travel is agreed separately and is not included in this estimate.',
     km: 'km',
     layout: 'Kitchen layout',
     straight: 'Straight',
@@ -262,6 +257,11 @@ function EquipmentFields({ value, onChange, language }: {
 }) {
   const copy = text[language];
   return <>
+    <Section title={copy.city} testId="section-equipment-city">
+      <input className="calc-field" type="text" autoComplete="address-level2" maxLength={60} value={value.city}
+        onChange={(event) => onChange({ ...value, city: event.currentTarget.value })}
+        aria-label={copy.city} data-testid="input-equipment-city" />
+    </Section>
     <SelectSection title={copy.machine} testId="machine" options={['crane25t', 'backhoe', 'dumptruck20', 'manipulator'] as const}
       selected={value.machine} onSelect={(machine) => onChange({ ...value, machine })} testPrefix="equipment-machine" language={language} />
     <Section title={copy.quantity} testId="section-equipment-quantity">
@@ -278,11 +278,10 @@ function EquipmentFields({ value, onChange, language }: {
           onSelect={(unit) => onChange({ ...value, unit })} testPrefix="equipment-unit" language={language} />
       </div>
     </Section>
-    <SelectSection title={copy.locationMode} testId="location-mode" options={['district', 'outside'] as const}
+    <SelectSection title={copy.locationMode} testId="location-mode" options={['city', 'outside'] as const}
       selected={value.locationMode} onSelect={(locationMode) => onChange({ ...value, locationMode })} testPrefix="equipment-location" language={language} />
-    {value.locationMode === 'district' ? (
-      <SelectSection title={copy.districtName} testId="district" options={['central', 'kirovsky', 'sovetsky', 'leninsky', 'oktyabrsky'] as const}
-        selected={value.district} onSelect={(district) => onChange({ ...value, district })} testPrefix="equipment-district" language={language} />
+    {value.locationMode === 'city' ? (
+      <p className="calc-field-hint">{copy.cityZone}</p>
     ) : (
       <Section title={copy.distanceKm} testId="section-equipment-distance">
         <RangeField id="additional-equipment-distance" label={copy.distanceKm} value={value.distanceKm} min={1} max={250} step={1}
@@ -378,6 +377,20 @@ function CleaningFields({ value, onChange, language }: {
 }) {
   const copy = text[language];
   return <>
+    <Section title={copy.city} testId="section-cleaning-city">
+      <input className="calc-field" type="text" autoComplete="address-level2" maxLength={60} value={value.city}
+        onChange={(event) => onChange({ ...value, city: event.currentTarget.value })}
+        aria-label={copy.city} data-testid="input-cleaning-city" />
+    </Section>
+    <SelectSection title={copy.locationMode} testId="cleaning-location" options={['city', 'outside'] as const}
+      selected={value.locationMode} onSelect={(locationMode) => onChange({ ...value, locationMode })} testPrefix="cleaning-location" language={language} />
+    {value.locationMode === 'outside' && (
+      <Section title={copy.distanceKm} testId="section-cleaning-distance">
+        <RangeField id="additional-cleaning-distance" label={copy.distanceKm} value={value.distanceKm} min={1} max={250} step={1}
+          suffix={copy.km} onChange={(distanceKm) => onChange({ ...value, distanceKm })} testId="cleaning-distance" />
+        <p className="calc-field-hint">{copy.cleaningTravelNote}</p>
+      </Section>
+    )}
     <SelectSection title={copy.cleaningType} testId="cleaning-type" options={['maintenance', 'deep', 'postRenovation'] as const}
       selected={value.cleaningType} onSelect={(cleaningType) => onChange({ ...value, cleaningType })} testPrefix="cleaning-type" language={language} />
     <Section title={copy.areaM2} testId="section-cleaning-area">

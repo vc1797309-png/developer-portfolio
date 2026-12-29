@@ -328,7 +328,7 @@ export default function B2BConcepts({ language }: { language: Language }) {
       <div className="container">
         <div className="b2b-heading">
           <div>
-            <p className="b2b-kicker">{isRu ? '02 — B2B-СИСТЕМЫ И CRM · ОМСК' : '02 — B2B SYSTEMS & CRM · OMSK'}</p>
+            <p className="b2b-kicker">{isRu ? '02 — ОТРАСЛЕВЫЕ CRM И B2B-СИСТЕМЫ' : '02 — INDUSTRY CRM & B2B SYSTEMS'}</p>
             <h2 id="b2b-heading">{isRu ? 'Рабочие системы для бизнеса — уже в деле' : 'Business systems that are already at work'}</h2>
           </div>
           <p>{isRu

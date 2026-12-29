@@ -1,4 +1,5 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { LoaderCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,7 @@ import {
 } from '@/lib/calculator-additional-estimates';
 import { AdditionalCalculatorFields, type AdditionalCalculatorValue } from './AdditionalCalculatorFields';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
-import type { CalculatorLeadData, LeadReceipt, LeadSubmissionResult } from '@/lib/lead-client';
+import type { CalculatorLeadData, LeadConfirmation, LeadSubmissionResult } from '@/lib/lead-client';
 import './calculators.css';
 
 type Language = 'ru' | 'en';
@@ -29,6 +30,7 @@ type CarZone = 'hood' | 'bumper' | 'fenders' | 'headlights' | 'roof' | 'doors';
 type PriceOverrides = Record<string, number>;
 
 export type InquiryValues = {
+  language: Language;
   name: string;
   email: string;
   consent: boolean;
@@ -55,15 +57,15 @@ export type CalculatorToolPageProps = {
 const labels = {
   ru: {
     back: 'Все калькуляторы', demo: 'Все суммы — настраиваемые демонстрационные оценки, не оферта и не фиксированная цена.',
-    clientMode: 'Глазами клиента', adminMode: 'Настройка прайса (админка)', embedMode: 'Код для вставки',
+    clientMode: 'Режим клиента', adminMode: 'Демо-админка цен', embedMode: 'Код для вставки',
     works: 'Работы', materials: 'Материалы', duration: 'Срок', total: 'Итого',
-    estimate: 'Предварительная смета', pdf: 'Скачать PDF', inquiryTitle: 'Обсудить проект',
+    estimate: 'Предварительная смета', pdf: 'Скачать PDF', copyEstimate: 'Скопировать смету', estimateCopied: 'Смета скопирована', estimateCopyError: 'Не удалось скопировать смету. Выделите её и скопируйте вручную.', inquiryTitle: 'Обсудить проект',
     inquiryCopy: 'Оставьте контакты — текущая конфигурация будет приложена к обращению.',
-    name: 'Имя', email: 'Электронная почта', consent: 'Согласен(на) на обработку персональных данных для ответа на обращение.',
+    name: 'Имя', email: 'Электронная почта', nameError: 'Укажите имя не короче двух символов.', emailError: 'Укажите действующий адрес Email.', consent: 'Согласен(на) на обработку персональных данных для ответа на обращение.',
     privacyLead: 'Перед отправкой вы передаёте имя, электронную почту и параметры расчёта. Подробнее — в',
     privacy: 'политике конфиденциальности', send: 'Отправить обращение', sending: 'Отправка…',
     success: 'Заявка принята. Свяжусь с вами по Email или в MAX.',
-    logged: 'Обращение записано на сервере. Если ответа не будет, напишите мне в MAX или на Email.',
+    logged: 'Не удалось подтвердить доставку обращения. Продублируйте его в MAX или по Email.',
     error: 'Не удалось отправить обращение. Проверьте данные и попробуйте ещё раз.',
     pdfSuccess: 'PDF подготовлен.', pdfError: 'Не удалось подготовить PDF. Попробуйте ещё раз.',
     consentError: 'Подтвердите согласие, чтобы отправить персональные данные.',
@@ -84,15 +86,15 @@ const labels = {
   },
   en: {
     back: 'All calculators', demo: 'All amounts are configurable demonstration estimates, not an offer or fixed price.',
-    clientMode: 'Customer view', adminMode: 'Pricing setup', embedMode: 'Embed code',
+    clientMode: 'Customer mode', adminMode: 'Pricing admin demo', embedMode: 'Embed code',
     works: 'Work', materials: 'Materials', duration: 'Duration', total: 'Total',
-    estimate: 'Preliminary estimate', pdf: 'Download PDF', inquiryTitle: 'Discuss your project',
+    estimate: 'Preliminary estimate', pdf: 'Download PDF', copyEstimate: 'Copy estimate', estimateCopied: 'Estimate copied', estimateCopyError: 'Could not copy the estimate. Select and copy it manually.', inquiryTitle: 'Discuss your project',
     inquiryCopy: 'Leave your contact details; the current configuration will be included with your inquiry.',
-    name: 'Name', email: 'Email', consent: 'I agree to the processing of my personal data so you can respond to my inquiry.',
+    name: 'Name', email: 'Email', nameError: 'Enter a name with at least two characters.', emailError: 'Enter a valid email address.', consent: 'I agree to the processing of my personal data so you can respond to my inquiry.',
     privacyLead: 'Before sending, you share your name, email, and estimate settings. Details are in the',
     privacy: 'privacy policy', send: 'Send inquiry', sending: 'Sending…',
     success: 'Inquiry sent to the work inbox. Thank you — I will be in touch.',
-    logged: 'Inquiry recorded on the server. If you do not receive a reply, contact me on MAX or email.',
+    logged: 'Inquiry delivery could not be confirmed. Please resend it through MAX or email.',
     error: 'The inquiry could not be sent. Check your details and try again.',
     pdfSuccess: 'PDF is ready.', pdfError: 'Could not prepare the PDF. Please try again.',
     consentError: 'Please provide consent before sending personal data.',
@@ -211,10 +213,10 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const titleBySlug: Record<CalculatorSlug, Record<Language, string>> = {
     'remont-kvartir': { ru: 'Ремонт квартир под ключ', en: 'Turnkey apartment renovation' },
     'auto-detailing': { ru: 'Детейлинг и оклейка авто плёнкой', en: 'Car detailing and paint protection film' },
-    'spectehnika-omsk': { ru: 'Аренда спецтехники в Омске', en: 'Heavy equipment rental in Omsk' },
+    'spectehnika-omsk': { ru: 'Расчёт аренды спецтехники', en: 'Heavy equipment rental estimate' },
     'mebel-zakaz': { ru: 'Мебель на заказ', en: 'Custom furniture' },
     'zabory-vorota': { ru: 'Заборы и автоматические ворота', en: 'Fences and gates' },
-    'cleaning-omsk': { ru: 'Клининг в Омске', en: 'Cleaning service in Omsk' },
+    'cleaning-omsk': { ru: 'Расчёт стоимости клининга', en: 'Cleaning service estimate' },
   };
   const title = titleBySlug[slug][language];
   const showMaterials = slug !== 'cleaning-omsk';
@@ -241,12 +243,27 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const additionalSlug: AdditionalCalculatorValue['slug'] = isAdditionalCalculator ? slug as AdditionalCalculatorValue['slug'] : 'spectehnika-omsk';
   const [additionalValue, setAdditionalValue] = useState<AdditionalCalculatorValue>(() => createDefaultAdditionalCalculatorValue(additionalSlug));
   const [customer, setCustomer] = useState({ name: '', email: '', consent: false });
+  const [inquiryAttempted, setInquiryAttempted] = useState(false);
+  const [inquiryTouched, setInquiryTouched] = useState({ name: false, email: false, consent: false });
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'logged' | 'error'>('idle');
-  const [leadReceipt, setLeadReceipt] = useState<LeadReceipt | null>(null);
+  const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
   const [pdfState, setPdfState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [formError, setFormError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
+  const [estimateCopyStatus, setEstimateCopyStatus] = useState('');
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'admin') setMode('admin');
+  }, []);
+  const inquiryNameError = (inquiryAttempted || inquiryTouched.name) && customer.name.trim().length < 2
+    ? copy.nameError
+    : '';
+  const inquiryEmailError = (inquiryAttempted || inquiryTouched.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(customer.email.trim())
+    ? copy.emailError
+    : '';
+  const inquiryConsentError = (inquiryAttempted || inquiryTouched.consent) && !customer.consent
+    ? copy.consentError
+    : '';
 
   const estimate = useMemo(() => {
     if (isRenovation) {
@@ -313,10 +330,10 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   const submitInquiry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError('');
-    setSubmitState('idle');
-    if (!customer.consent) {
-      setFormError(copy.consentError);
-      setSubmitState('error');
+    setInquiryAttempted(true);
+    setInquiryTouched({ name: true, email: true, consent: true });
+    if (customer.name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(customer.email.trim()) || !customer.consent) {
+      setSubmitState('idle');
       return;
     }
     setSubmitState('sending');
@@ -324,6 +341,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
       setLeadReceipt(null);
       const durationValue = Number(estimate.duration?.match(/\d+/)?.[0] ?? 0);
       const result = await onInquiry({
+        language,
         name: customer.name.trim(),
         email: customer.email.trim(),
         consent: customer.consent,
@@ -336,9 +354,11 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           estimatedDays: durationValue,
         },
       });
-      setLeadReceipt(result.receipt ?? null);
+      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
       setSubmitState(result.delivery === 'logged' ? 'logged' : 'success');
       setCustomer({ name: '', email: '', consent: false });
+      setInquiryAttempted(false);
+      setInquiryTouched({ name: false, email: false, consent: false });
     } catch {
       setSubmitState('error');
       setFormError(copy.error);
@@ -374,6 +394,34 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
       setCopyStatus(copy.copyError);
     }
   };
+  const copyEstimate = async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(configurationSummary);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = configurationSummary;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      } finally {
+        textarea.remove();
+      }
+    }
+    setEstimateCopyStatus(copied ? copy.estimateCopied : copy.estimateCopyError);
+  };
   const updatePrice = (key: string, value: number) => setPriceOverrides((current) => ({ ...current, [key]: Math.max(0, value) }));
   const renderAdditionalFields = () => {
     switch (slug) {
@@ -404,14 +452,14 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
   return (
     <main className="calc-page calc-workbench">
       <div className="calc-shell">
-        <a className="calc-back" href={hrefFor('/calculators')} data-testid="link-calculators-back"><span aria-hidden="true">←</span>{copy.back}</a>
+        <a className="calc-back" href={hrefFor(language === 'en' ? '/en/calculators/' : '/calculators/')} data-testid="link-calculators-back"><span aria-hidden="true">←</span>{copy.back}</a>
         <header className="calc-tool-header">
           <div><p className="calc-eyebrow">{companyName}</p><h1 className="calc-heading">{title}</h1></div>
           <aside className="calc-demo-notice">{copy.demo} {copy.currencyNote}</aside>
         </header>
-        <div className="calc-mode-tabs" role="tablist" aria-label={language === 'ru' ? 'Режим калькулятора' : 'Calculator mode'}>
+        <div className="calc-mode-tabs" role="group" aria-label={language === 'ru' ? 'Режим калькулятора' : 'Calculator mode'}>
           {(['client', 'admin', 'embed'] as Mode[]).map((item) => (
-            <button type="button" role="tab" aria-selected={mode === item} className="calc-mode-tab" key={item}
+            <button type="button" aria-pressed={mode === item} className="calc-mode-tab" key={item}
               onClick={() => setMode(item)} data-testid={`tab-mode-${item}`}>
               {copy[item === 'client' ? 'clientMode' : item === 'admin' ? 'adminMode' : 'embedMode']}
             </button>
@@ -519,30 +567,51 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
                 <button type="button" className="calc-button" onClick={downloadPdf} disabled={pdfState === 'sending'} data-testid="button-download-pdf">
                   {pdfState === 'sending' ? language === 'ru' ? 'Подготовка…' : 'Preparing…' : copy.pdf}
                 </button>
+                <button type="button" className="calc-button" onClick={copyEstimate} data-testid="button-copy-estimate">
+                  {copy.copyEstimate}
+                </button>
+                {estimateCopyStatus && <p className={`calc-form-message${estimateCopyStatus === copy.estimateCopyError ? ' error' : ''}`} role={estimateCopyStatus === copy.estimateCopyError ? 'alert' : 'status'} data-testid="status-copy-estimate">{estimateCopyStatus}</p>}
                 {pdfState === 'success' && <p className="calc-form-message success" role="status" data-testid="status-pdf-success">{copy.pdfSuccess}</p>}
                 {pdfState === 'error' && <p className="calc-form-message error" role="alert" data-testid="status-pdf-error">{copy.pdfError}</p>}
               </div>
             </aside>
           </div>
 
-          <form className="calc-panel calc-form-panel" onSubmit={submitInquiry}>
+          <form className="calc-panel calc-form-panel" onSubmit={submitInquiry} noValidate>
             <h2 className="calc-section-title">{copy.inquiryTitle}</h2>
             <p className="calc-section-copy">{copy.inquiryCopy}</p>
             <div className="calc-form-grid">
               <label><span className="calc-field-label">{copy.name}</span><input className="calc-field" type="text" name="name" autoComplete="name" minLength={2} required value={customer.name}
+                aria-invalid={Boolean(inquiryNameError)}
+                aria-describedby={inquiryNameError ? 'inquiry-name-error' : undefined}
+                onBlur={() => setInquiryTouched((current) => ({ ...current, name: true }))}
                 onChange={(event) => {
                   const name = event.currentTarget.value;
                   setCustomer((current) => ({ ...current, name }));
-                }} data-testid="input-inquiry-name" /></label>
+                  setSubmitState('idle');
+                  setFormError('');
+                }} data-testid="input-inquiry-name" />
+                {inquiryNameError && <span className="calc-field-error" id="inquiry-name-error" role="alert" data-testid="error-inquiry-name">{inquiryNameError}</span>}
+              </label>
               <label><span className="calc-field-label">{copy.email}</span><input className="calc-field" type="email" name="email" autoComplete="email" required value={customer.email}
+                aria-invalid={Boolean(inquiryEmailError)}
+                aria-describedby={inquiryEmailError ? 'inquiry-email-error' : undefined}
+                onBlur={() => setInquiryTouched((current) => ({ ...current, email: true }))}
                 onChange={(event) => {
                   const email = event.currentTarget.value;
                   setCustomer((current) => ({ ...current, email }));
-                }} data-testid="input-inquiry-email" /></label>
+                  setSubmitState('idle');
+                  setFormError('');
+                }} data-testid="input-inquiry-email" />
+                {inquiryEmailError && <span className="calc-field-error" id="inquiry-email-error" role="alert" data-testid="error-inquiry-email">{inquiryEmailError}</span>}
+              </label>
               <label className="calc-check-row calc-form-field-full"><input type="checkbox" checked={customer.consent} onChange={(event) => {
                 const consent = event.currentTarget.checked;
                 setCustomer((current) => ({ ...current, consent }));
-              }} data-testid="input-inquiry-consent" />{copy.consent}</label>
+                setSubmitState('idle');
+                setFormError('');
+              }} onBlur={() => setInquiryTouched((current) => ({ ...current, consent: true }))} aria-invalid={Boolean(inquiryConsentError)} aria-describedby={inquiryConsentError ? 'inquiry-consent-error' : undefined} data-testid="input-inquiry-consent" />{copy.consent}</label>
+              {inquiryConsentError && <p className="calc-field-error calc-form-field-full" id="inquiry-consent-error" role="alert" data-testid="error-inquiry-consent">{inquiryConsentError}</p>}
             </div>
             <p className="calc-privacy">
               {copy.privacyLead}{' '}
@@ -558,11 +627,11 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               </a>.
             </p>
             <div className="calc-actions-inline">
-              <button className="calc-button calc-button-primary" type="submit" disabled={submitState === 'sending'} data-testid="button-submit-inquiry">{submitState === 'sending' ? copy.sending : copy.send}</button>
+              <button className="calc-button calc-button-primary" type="submit" disabled={submitState === 'sending'} aria-busy={submitState === 'sending'} data-testid="button-submit-inquiry">{submitState === 'sending' ? <><LoaderCircle size={15} className="calc-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.send}</button>
             </div>
             {formError && <p className="calc-form-message error" role="alert" data-testid="status-inquiry-error">{formError}</p>}
-            {submitState === 'success' && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.success}</p>}
-            {submitState === 'logged' && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.logged}</p>}
+            {submitState === 'success' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.success}</p>}
+            {submitState === 'logged' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.logged}</p>}
           </form>
         </>}
 
@@ -641,6 +710,7 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           language={language}
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
+          delivery={leadReceipt.delivery}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

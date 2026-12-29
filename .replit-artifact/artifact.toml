@@ -26,3 +26,13 @@ to = "/index.html"
 [services.env]
 PORT = "19815"
 BASE_PATH = "/developer-portfolio/"
+[[services]]
+name = "api"
+paths = ["/developer-portfolio/api"]
+localPort = 19816
+
+[services.development]
+run = "php -S 0.0.0.0:$PORT -t public public/api/router.php"
+
+[services.env]
+PORT = "19816"
