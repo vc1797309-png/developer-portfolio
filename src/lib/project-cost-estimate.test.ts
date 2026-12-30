@@ -70,9 +70,14 @@ test('the complete project compatibility matrix matches the requested tariff rul
     ['pwa', [], []],
     ['launch', ['erp'], []],
     ['bilingual', [], []],
+    ['crmIntegration', [], []],
+    ['ymlFeed', ['catalog'], []],
+    ['deliveryMap', [], []],
+    ['onlinePayments', [], []],
+    ['accountingSync', [], []],
   ] as const;
 
-  assert.equal(projectModuleIds.length, 14);
+  assert.equal(projectModuleIds.length, 19);
   assert.deepEqual(
     [...new Set(projectModuleIds.map((moduleId) => projectModules[moduleId].category))].sort(),
     ['automation', 'conversion', 'infrastructure'],
@@ -145,6 +150,35 @@ test('content help and optional modules use the published prices and extra days'
   assert.equal(contentHelp.totalPrice, 15500);
   assert.equal(contentHelp.minDays, 4);
   assert.equal(contentHelp.maxDays, 6);
+});
+
+test('Russian integrations use the specified prices, timelines, and catalog YML inclusion', () => {
+  const options = [
+    ['crmIntegration', 4000, 1],
+    ['ymlFeed', 4500, 1],
+    ['deliveryMap', 6000, 2],
+    ['onlinePayments', 7000, 2],
+    ['accountingSync', 15000, 3],
+  ] as const;
+
+  for (const [moduleId, price, days] of options) {
+    assert.deepEqual(getProjectModuleEstimate('company', moduleId), { price, days });
+  }
+  assert.equal(getProjectModuleEstimate('catalog', 'ymlFeed').price, 0);
+
+  const selected = calculateProjectEstimate({
+    project: 'company',
+    modules: options.map(([moduleId]) => moduleId),
+    content: 'ready',
+  });
+  assert.equal(selected.totalPrice, 56500);
+  assert.equal(selected.additionalDays, 9);
+  assert.equal(selected.minDays, 14);
+  assert.equal(selected.maxDays, 17);
+
+  const catalog = calculateProjectEstimate({ project: 'catalog', modules: ['ymlFeed'], content: 'ready' });
+  assert.equal(catalog.totalPrice, 28000);
+  assert.equal(catalog.items.find(({ id }) => id === 'ymlFeed')?.price, 0);
 });
 
 test('no prepayment applies through RUB 25,000; higher totals use staged contract payments', () => {

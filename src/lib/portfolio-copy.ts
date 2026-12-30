@@ -76,8 +76,20 @@ export type PortfolioCopy = {
     crmRoles: { owner: string; manager: string; customer: string };
     crmRoleDescriptions: { owner: string; manager: string; customer: string };
     crmRoleViews: {
-      owner: { title: string; metrics: { label: string; value: string }[]; note: string };
-      manager: { title: string; columns: [string, string, string]; rows: { district: string; order: string; status: string }[]; note: string };
+      owner: {
+        title: string;
+        metrics: { label: string; value: string }[];
+        chartTitle: string;
+        chartSample: string;
+        breakEvenLabel: string;
+        note: string;
+      };
+      manager: {
+        title: string;
+        columns: [string, string, string, string];
+        rows: { district: string; order: string; assignment: string; status: string }[];
+        note: string;
+      };
       customer: { title: string; intro: string; offers: string[]; action: string; note: string };
     };
   };
@@ -165,6 +177,40 @@ export type PortfolioCopy = {
     intro: string;
     steps: { title: string; text: string; detail?: string; artifact: string }[];
     caption: string;
+  };
+  handover: {
+    kicker: string;
+    open: string;
+    title: string;
+    intro: string;
+    close: string;
+    readmeTitle: string;
+    readmeLines: string[];
+    checklistTitle: string;
+    checklist: string[];
+    npdLabel: string;
+    npdTitle: string;
+    npdDescription: string;
+    npdFormula: string;
+    npdNote: string;
+  };
+  leadStatusTracker: {
+    kicker: string;
+    open: string;
+    title: string;
+    intro: string;
+    codeLabel: string;
+    codePlaceholder: string;
+    submit: string;
+    checking: string;
+    invalid: string;
+    notFound: string;
+    rateLimited: string;
+    unavailable: string;
+    unknown: string;
+    stages: [string, string, string];
+    progressLabel: string;
+    close: string;
   };
   solutionFinder: {
     kicker: string; title: string; intro: string; goal: string; goals: { leads: string; company: string; excel: string };
@@ -310,23 +356,30 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       dealLine: 'Без предоплаты до 25 000 ₽ · Официальный договор и чек · Исходники в Git',
       crmRoles: { owner: 'Кабинет владельца', manager: 'Экран менеджера', customer: 'Интерфейс клиента' },
       crmRoleDescriptions: {
-        owner: 'Пример панели владельца со сводкой выручки и кассы.',
-        manager: 'Пример таблицы активных заказов по округам Омска.',
+        owner: 'Динамика выручки, отметка точки окупаемости и сверка кассы на одном демо-экране.',
+        manager: 'Активные заказы с округом, маршрутом или мастером и текущим статусом.',
         customer: 'Пример витрины, где клиент оформляет заказ.',
       },
       crmRoleViews: {
         owner: {
           title: 'Панель владельца',
-          metrics: [{ label: 'Выручка', value: 'Сводка' }, { label: 'Касса', value: 'Контроль' }],
-          note: 'Демо-экран · без реальных данных',
+          metrics: [
+            { label: 'Выручка', value: 'Динамика' },
+            { label: 'Точка окупаемости', value: 'Расчёт' },
+            { label: 'Контроль кассы', value: 'Сверка' },
+          ],
+          chartTitle: 'Динамика выручки',
+          chartSample: 'Условные данные · только демо',
+          breakEvenLabel: 'Точка окупаемости',
+          note: 'Демо-экран · без реальных данных бизнеса',
         },
         manager: {
           title: 'Активные заказы',
-          columns: ['Округ', 'Заказ', 'Статус'],
+          columns: ['Округ', 'Заказ', 'Маршрут / мастер', 'Статус'],
           rows: [
-            { district: 'Центральный', order: 'Заказ в работе', status: 'Назначен' },
-            { district: 'Ленинский', order: 'Новая заявка', status: 'Ожидает' },
-            { district: 'Кировский', order: 'Заказ в работе', status: 'В пути' },
+            { district: 'Центральный', order: 'Заказ в работе', assignment: 'Маршрут 01 · Мастер 01', status: 'Назначен' },
+            { district: 'Ленинский', order: 'Новая заявка', assignment: 'Маршрут 02 · Мастер 02', status: 'Ожидает' },
+            { district: 'Кировский', order: 'Заказ в работе', assignment: 'Маршрут 03 · Мастер 03', status: 'В пути' },
           ],
           note: 'Примерные записи · данные клиентов не используются',
         },
@@ -670,6 +723,63 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       ],
       caption: 'До 25 000 ₽ включительно — без предоплаты, после проверки на тестовом домене. Выше 25 000 ₽ — 30/70 по договору.',
     },
+    handover: {
+      kicker: 'ПЕРЕДАЧА ПРОЕКТА',
+      open: 'Посмотреть пакет передачи заказчику',
+      title: 'Что входит в пакет сдачи',
+      intro: 'Пример документации и проверок, которые помогают принять проект и продолжить работу с ним.',
+      close: 'Закрыть пакет передачи',
+      readmeTitle: 'Пример структуры README.md',
+      readmeLines: [
+        '# Проект: [название]',
+        '',
+        '## Что входит',
+        '- Страницы и основные сценарии',
+        '- Структура проекта и используемые технологии',
+        '',
+        '## Запуск и обновление',
+        '- Адрес тестовой и рабочей версии',
+        '- Порядок запуска, обновления и резервного копирования',
+        '',
+        '## Доступы и поддержка',
+        '- Доступы передаются отдельно безопасным способом',
+        '- Домен, хостинг и контакты поддержки',
+      ],
+      checklistTitle: 'Чек-лист приёмки · 8 пунктов',
+      checklist: [
+        'Сверить согласованный объём и страницы.',
+        'Проверить формы и доставку уведомлений.',
+        'Пройти основные сценарии на телефоне и компьютере.',
+        'Проверить ссылки, кнопки и ролевые доступы.',
+        'Проверить заголовки, метаданные и карту сайта.',
+        'Проверить согласие на обработку данных и политику.',
+        'Убедиться, что создана резервная копия и описано восстановление.',
+        'Получить исходный код, README, доступы и акт приёмки.',
+      ],
+      npdLabel: 'НПД',
+      npdTitle: 'Пример расчёта НПД',
+      npdDescription: 'Пример для оплаты 50 000 ₽ от организации или ИП:',
+      npdFormula: '50 000 ₽ × 6% = 3 000 ₽ налога · 47 000 ₽ после НПД до прочих расходов.',
+      npdNote: 'Иллюстрация, не налоговая консультация. Проверьте ставку и применимость режима для своей ситуации; чек формируется в приложении «Мой налог».',
+    },
+    leadStatusTracker: {
+      kicker: 'ЗАЯВКА / СТАТУС',
+      open: 'Проверить статус заявки',
+      title: 'Статус обращения',
+      intro: 'Введите номер заявки из подтверждения, например #OMSK-XXXX.',
+      codeLabel: 'Номер заявки',
+      codePlaceholder: '#OMSK-XXXX',
+      submit: 'Проверить статус',
+      checking: 'Запрашиваем статус…',
+      invalid: 'Укажите номер формата #OMSK-XXXX.',
+      notFound: 'Заявка с таким номером не найдена.',
+      rateLimited: 'Слишком много проверок подряд. Попробуйте позже.',
+      unavailable: 'Сервис статусов временно недоступен. Попробуйте позже.',
+      unknown: 'Заявка найдена, статус уточняется. Проверьте позже.',
+      stages: ['Заявка принята', 'Идёт разбор инженером', 'КП и прототип готовы'],
+      progressLabel: 'Этап обработки заявки',
+      close: 'Закрыть проверку статуса',
+    },
     solutionFinder: {
       kicker: 'ПОДБОР РЕШЕНИЯ', title: 'С чего начать?', intro: 'Два ответа помогут выбрать стартовый формат и подготовить смету без лишних опций.', goal: 'Какая задача важнее?', goals: { leads: 'Получать заявки', company: 'Представить компанию', excel: 'Заменить Excel-учёт' },
       materials: 'Материалы готовы?', ready: 'Да, есть тексты и фото', help: 'Нужна помощь со структурой и текстом', recommendation: 'Рекомендуемый вариант', apply: 'Показать смету',
@@ -820,23 +930,30 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
       dealLine: 'No prepayment up to RUB 25,000 · Written contract and receipt · Source in Git',
       crmRoles: { owner: 'Owner cabinet', manager: 'Manager screen', customer: 'Customer interface' },
       crmRoleDescriptions: {
-        owner: 'An example owner dashboard with revenue and cash summaries.',
-        manager: 'An example table of active orders by Omsk district.',
+        owner: 'Revenue trend, a break-even marker, and cash reconciliation in one demo view.',
+        manager: 'Active orders with district, route or technician assignment, and current status.',
         customer: 'An example storefront for customers to place an order.',
       },
       crmRoleViews: {
         owner: {
           title: 'Owner dashboard',
-          metrics: [{ label: 'Revenue', value: 'Summary' }, { label: 'Cash desk', value: 'Overview' }],
-          note: 'Demo screen · no real data',
+          metrics: [
+            { label: 'Revenue', value: 'Trend' },
+            { label: 'Break-even point', value: 'Estimate' },
+            { label: 'Cash control', value: 'Reconciliation' },
+          ],
+          chartTitle: 'Revenue trend',
+          chartSample: 'Illustrative data · demo only',
+          breakEvenLabel: 'Break-even point',
+          note: 'Demo screen · no real business data',
         },
         manager: {
           title: 'Active orders',
-          columns: ['District', 'Order', 'Status'],
+          columns: ['District', 'Order', 'Route / technician', 'Status'],
           rows: [
-            { district: 'Central', order: 'Order in progress', status: 'Assigned' },
-            { district: 'Leninsky', order: 'New request', status: 'Waiting' },
-            { district: 'Kirovsky', order: 'Order in progress', status: 'On route' },
+            { district: 'Central', order: 'Order in progress', assignment: 'Route 01 · Tech 01', status: 'Assigned' },
+            { district: 'Leninsky', order: 'New request', assignment: 'Route 02 · Tech 02', status: 'Waiting' },
+            { district: 'Kirovsky', order: 'Order in progress', assignment: 'Route 03 · Tech 03', status: 'On route' },
           ],
           note: 'Sample rows · no customer data',
         },
@@ -1155,6 +1272,63 @@ export const portfolioCopy: Record<Language, PortfolioCopy> = {
         { title: 'Accept, pay, and receive the site', text: 'For estimates up to RUB 25,000, there is no prepayment; pay after reviewing the website on a test domain. Above RUB 25,000, pay 30% after prototype approval and 70% after handoff and review under contract. I hand over the source files and access.', artifact: 'Stage result · acceptance record, receipt, source code, access, and GitHub repository.' },
       ],
       caption: 'Up to RUB 25,000: no prepayment, pay after review on a test domain. Above RUB 25,000: 30/70 under contract.',
+    },
+    handover: {
+      kicker: 'PROJECT HANDOFF',
+      open: 'Preview the client handoff package',
+      title: 'What the handoff package includes',
+      intro: 'A sample of the documentation and checks that help the client accept and maintain the project.',
+      close: 'Close handoff package',
+      readmeTitle: 'Sample README.md structure',
+      readmeLines: [
+        '# Project: [name]',
+        '',
+        '## What is included',
+        '- Pages and key user flows',
+        '- Project structure and technologies',
+        '',
+        '## Run and update',
+        '- Test and production URLs',
+        '- Run, update, and backup instructions',
+        '',
+        '## Access and support',
+        '- Access details are handed over through a separate secure channel',
+        '- Domain, hosting, and support contacts',
+      ],
+      checklistTitle: 'Acceptance checklist · 8 items',
+      checklist: [
+        'Compare delivered scope and pages with the agreement.',
+        'Test forms and notification delivery.',
+        'Walk through key flows on phone and desktop.',
+        'Check links, buttons, and role-based access.',
+        'Check headings, metadata, and sitemap.',
+        'Check the privacy notice and consent flow.',
+        'Confirm a backup exists and recovery steps are documented.',
+        'Receive source code, README, access, and acceptance record.',
+      ],
+      npdLabel: 'NPD',
+      npdTitle: 'Russian self-employed tax example',
+      npdDescription: 'Example for RUB 50,000 paid by a company or sole proprietor:',
+      npdFormula: 'RUB 50,000 × 6% = RUB 3,000 tax · RUB 47,000 after NPD, before other costs.',
+      npdNote: 'Illustrative only, not tax advice. Confirm the applicable rate and eligibility for your situation; the receipt is issued in the My Tax app.',
+    },
+    leadStatusTracker: {
+      kicker: 'REQUEST / STATUS',
+      open: 'Check request status',
+      title: 'Request status',
+      intro: 'Enter the request number shown in the confirmation, for example #OMSK-XXXX.',
+      codeLabel: 'Request number',
+      codePlaceholder: '#OMSK-XXXX',
+      submit: 'Check status',
+      checking: 'Checking status…',
+      invalid: 'Enter a number in the #OMSK-XXXX format.',
+      notFound: 'No request was found with that number.',
+      rateLimited: 'Too many checks. Please try again later.',
+      unavailable: 'The status service is temporarily unavailable. Please try again later.',
+      unknown: 'The request was found, but its status is not available yet. Please check again later.',
+      stages: ['Request received', 'Engineering review', 'Proposal and prototype ready'],
+      progressLabel: 'Request processing stage',
+      close: 'Close status checker',
     },
     solutionFinder: {
       kicker: 'SOLUTION FINDER', title: 'What should we start with?', intro: 'Two answers select a starting format and estimate without unnecessary options.', goal: 'What is the main goal?', goals: { leads: 'Bring in inquiries', company: 'Present the company', excel: 'Replace Excel tracking' },

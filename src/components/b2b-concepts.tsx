@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Language } from '../lib/portfolio-copy';
-import MaxDraftLink from './max-draft-link';
+import { isDemoUnavailable, readDemoHttpStatus, trackViewedDemo, type DemoHttpStatuses } from '../lib/bv-os-tracking';
 
 type System = {
   id: string;
@@ -267,7 +267,19 @@ function DashboardPreview({ system, language }: { system: System; language: Lang
   );
 }
 
-export default function B2BConcepts({ language }: { language: Language }) {
+export default function B2BConcepts({
+  language,
+  projectStatuses = {},
+  highlightSystemId,
+  onRequestAdaptation,
+  onRequestDemoAccess,
+}: {
+  language: Language;
+  projectStatuses?: DemoHttpStatuses;
+  highlightSystemId?: string;
+  onRequestAdaptation: (title: string, message: string) => void;
+  onRequestDemoAccess: (title: string) => void;
+}) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const programmaticIndexRef = useRef<number | null>(null);
@@ -323,6 +335,25 @@ export default function B2BConcepts({ language }: { language: Language }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!highlightSystemId) return;
+    const index = systems.findIndex((system) => system.id === highlightSystemId);
+    const viewport = carouselRef.current;
+    const card = cardRefs.current[index];
+    if (index < 0 || !viewport || !card) return;
+    const frame = requestAnimationFrame(() => {
+      const viewportBounds = viewport.getBoundingClientRect();
+      const cardBounds = card.getBoundingClientRect();
+      viewport.scrollLeft += cardBounds.left - viewportBounds.left - (viewport.clientWidth - card.clientWidth) / 2;
+      programmaticIndexRef.current = index;
+      setActiveIndex(index);
+      setActiveTab(systems[index].id);
+      if (programmaticTimerRef.current !== null) window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = window.setTimeout(() => { programmaticIndexRef.current = null; }, 750);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [highlightSystemId]);
+
   return (
     <section className="section b2b-showcase" id="b2b-concepts" aria-labelledby="b2b-heading" data-testid="section-b2b-concepts">
       <div className="container">
@@ -369,16 +400,19 @@ export default function B2BConcepts({ language }: { language: Language }) {
           <div className="b2b-carousel" ref={carouselRef} role="region" aria-label={isRu ? 'Карусель готовых систем' : 'Ready systems carousel'}>
             {systems.map((system, index) => (
               <article
-                className={`b2b-card${activeIndex === index ? ' is-current' : ''}`}
+                className={`b2b-card${activeIndex === index ? ' is-current' : ''}${highlightSystemId === system.id ? ' is-niche-highlight' : ''}`}
                 key={system.id}
                 ref={(element) => { cardRefs.current[index] = element; }}
                 aria-label={`${String(index + 1).padStart(2, '0')} / ${String(systems.length).padStart(2, '0')} — ${system.title}`}
                 data-testid={`card-b2b-${system.id}`}
+                data-niche-highlight={highlightSystemId === system.id || undefined}
               >
                 <div className="b2b-card-top">
                   <span>{String(index + 1).padStart(2, '0')} <i>/ {String(systems.length).padStart(2, '0')}</i></span>
                   <span className="b2b-status"><i />{system.screenshot
-                    ? (isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo')
+                    ? isDemoUnavailable(readDemoHttpStatus(projectStatuses, system.id, system.title))
+                      ? (isRu ? 'Демо временно недоступно' : 'Demo temporarily unavailable')
+                      : (isRu ? 'Готовое решение · Живое демо' : 'Ready solution · Live demo')
                     : (isRu ? 'Визуальный макет' : 'Interface mockup')}</span>
                 </div>
                 <div className="b2b-preview-wrap">
@@ -397,6 +431,7 @@ export default function B2BConcepts({ language }: { language: Language }) {
                 </div>
                 <div className="b2b-card-body">
                   <h3>{system.title}</h3>
+                  {highlightSystemId === system.id && <span className="niche-match-badge">{isRu ? 'Под ваш запрос' : 'Matched to your niche'}</span>}
                   <p className="b2b-description">{isRu ? system.description : system.descriptionEn}</p>
                   <div className="b2b-stack" aria-label={isRu ? 'Разделы системы' : 'System features'}>
                     {(isRu ? system.stack : system.stackEn).map((item) => <span key={item}>{item}</span>)}
@@ -406,23 +441,41 @@ export default function B2BConcepts({ language }: { language: Language }) {
                     {isRu ? system.replaces : system.replacesEn}
                   </p>
                   <div className="b2b-actions">
-                    <a
-                      className="b2b-demo-link"
-                      href={DEMO_URLS[system.id]}
-                      target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'}
-                      rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'}
-                      onClick={() => system.screenshot && toast.info(isRu
-                        ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
-                        : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...')}
-                      data-testid={`link-demo-b2b-${system.id}`}
+                    {system.screenshot && isDemoUnavailable(readDemoHttpStatus(projectStatuses, system.id, system.title)) ? (
+                      <button className="b2b-demo-link" type="button" onClick={() => onRequestDemoAccess(system.title)} data-testid={`button-demo-access-b2b-${system.id}`}>
+                        {isRu ? 'Запросить доступ к демо' : 'Request demo access'} <ArrowUpRight size={15} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <a
+                        className="b2b-demo-link"
+                        href={DEMO_URLS[system.id]}
+                        target={DEMO_URLS[system.id] === '#demo-link' ? undefined : '_blank'}
+                        rel={DEMO_URLS[system.id] === '#demo-link' ? undefined : 'noopener noreferrer'}
+                        onClick={() => {
+                          if (system.screenshot) {
+                            try { trackViewedDemo(window.sessionStorage, system.title); } catch { /* Optional tracking. */ }
+                            toast.info(isRu
+                              ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
+                              : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...');
+                          } else {
+                            try { trackViewedDemo(window.sessionStorage, system.title); } catch { /* Optional tracking. */ }
+                          }
+                        }}
+                        data-testid={`link-demo-b2b-${system.id}`}
+                      >
+                        {system.screenshot
+                          ? (isRu ? 'Открыть живое демо' : 'Open live demo')
+                          : (isRu ? 'Смотреть макет' : 'View mockup')} <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    )}
+                    <button
+                      className="b2b-order-link"
+                      type="button"
+                      onClick={() => onRequestAdaptation(system.title, makeContactMessage(system, language))}
+                      data-testid={`link-order-b2b-${system.id}`}
                     >
-                      {system.screenshot
-                        ? (isRu ? 'Открыть живое демо' : 'Open live demo')
-                        : (isRu ? 'Смотреть макет' : 'View mockup')} <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
-                    <MaxDraftLink className="b2b-order-link" message={makeContactMessage(system, language)} language={language} testId={`link-order-b2b-${system.id}`}>
-                      {isRu ? 'Написать в MAX' : 'Message on MAX'}
-                    </MaxDraftLink>
+                      {isRu ? 'Заказать адаптацию' : 'Request adaptation'} <ArrowUpRight size={15} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
               </article>

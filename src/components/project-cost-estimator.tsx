@@ -6,6 +6,8 @@ import {
   Calculator,
   Check,
   Copy,
+  CreditCard,
+  Database,
   LoaderCircle,
   FileText,
   Grid2X2,
@@ -42,6 +44,7 @@ import DynamicContactLink from './dynamic-contact-link';
 import { AntiSpamField } from './anti-spam-field';
 import { LeadConfirmationDialog } from './lead-confirmation-dialog';
 import MaxDraftLink from './max-draft-link';
+import { LeadFallbackActions } from './lead-fallback-actions';
 
 export type EstimatorLanguage = 'ru' | 'en';
 export const PROJECT_ESTIMATE_STATE_EVENT = 'developer-portfolio:estimate-state';
@@ -69,6 +72,11 @@ const moduleIcons = {
   pwa: Smartphone,
   launch: Server,
   bilingual: Languages,
+  crmIntegration: Workflow,
+  ymlFeed: FileText,
+  deliveryMap: MapPin,
+  onlinePayments: CreditCard,
+  accountingSync: Database,
 } as const;
 
 const copy = {
@@ -98,6 +106,11 @@ const copy = {
       pwa: 'Режим мобильного приложения (PWA + офлайн-доступ)',
       launch: 'Запуск под ключ: домен, сервер в РФ, SSL и документы 152-ФЗ',
       bilingual: 'Двуязычная версия сайта (RU / EN) с переключателем',
+      crmIntegration: 'Интеграция форм с Битрикс24, amoCRM или YCLIENTS',
+      ymlFeed: 'Автовыгрузка каталога на Авито, Яндекс и 2ГИС (YML-фид)',
+      deliveryMap: 'Расчёт доставки и карта ПВЗ (СДЭК, Яндекс Доставка)',
+      onlinePayments: 'Приём онлайн-оплаты (ЮKassa, Т-Банк, СБП)',
+      accountingSync: 'Обмен заказами и остатками с 1С / МойСклад (API / CommerceML)',
     },
     moduleFilterLabel: 'Категории модулей',
     moduleFilters: {
@@ -183,6 +196,11 @@ const copy = {
       pwa: 'Mobile app mode (PWA with offline access)',
       launch: 'Turnkey launch: domain, Russian server, SSL, and 152-FZ documents',
       bilingual: 'Russian and English website with a language switch',
+      crmIntegration: 'Connect forms with Bitrix24, amoCRM, or YCLIENTS',
+      ymlFeed: 'Publish a product catalog to Avito, Yandex, and 2GIS (YML feed)',
+      deliveryMap: 'Delivery calculation and pickup-point map (CDEK, Yandex Delivery)',
+      onlinePayments: 'Online payments (YooKassa, T-Bank, SBP)',
+      accountingSync: 'Sync orders and stock with 1C / MoySklad (API / CommerceML)',
     },
     moduleFilterLabel: 'Module categories',
     moduleFilters: {
@@ -256,11 +274,18 @@ const formatModuleDays = (days: number, language: EstimatorLanguage) => {
   return `+${days} ${days === 1 ? 'business day' : 'business days'}`;
 };
 
-export default function ProjectCostEstimator({ language = 'ru' }: { language?: EstimatorLanguage }) {
+export default function ProjectCostEstimator({
+  language = 'ru',
+  initialProject = 'landing',
+}: {
+  language?: EstimatorLanguage;
+  initialProject?: ProjectType;
+}) {
   const t = copy[language];
   const antiSpam = useAntiSpam(language);
-  const [project, setProject] = useState<ProjectType>('landing');
+  const [project, setProject] = useState<ProjectType>(initialProject);
   const [modules, setModules] = useState<ProjectModule[]>([]);
+  const [hasUserSelection, setHasUserSelection] = useState(false);
   const [activeModuleTab, setActiveModuleTab] = useState<ModuleTab>('all');
   const [content, setContent] = useState<ContentSupport>('ready');
   const [phoneOpen, setPhoneOpen] = useState(false);
@@ -283,6 +308,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
     const selectProject = (event: Event) => {
       const detail = (event as CustomEvent<{ project?: ProjectType; content?: ContentSupport }>).detail;
       if (!detail?.project || !projectIds.includes(detail.project)) return;
+      setHasUserSelection(true);
       setProject(detail.project);
       setModules([]);
       setContent(detail.content === 'help' ? 'help' : 'ready');
@@ -328,9 +354,10 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
         minDays: estimate.minDays,
         maxDays: estimate.maxDays,
         message,
+        hasUserSelection,
       },
     }));
-  }, [project, modules, content, estimate.totalPrice, estimate.minDays, estimate.maxDays, message]);
+  }, [project, modules, content, estimate.totalPrice, estimate.minDays, estimate.maxDays, message, hasUserSelection]);
   const emailUrl = createEmailDraftUrl(
     language === 'ru' ? 'Расчёт проекта с developer-omsk.ru' : 'Project estimate from developer-omsk.ru',
     message,
@@ -378,9 +405,11 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
   };
   const toggleModule = (id: ProjectModule) => {
     if (getProjectModuleStatus(project, id) !== 'optional') return;
+    setHasUserSelection(true);
     setModules((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   };
   const selectProjectType = (nextProject: ProjectType) => {
+    if (nextProject !== project) setHasUserSelection(true);
     setProject(nextProject);
     setModules((current) => current.filter((moduleId) => !isProjectModuleNotApplicable(nextProject, moduleId)));
   };
@@ -431,7 +460,16 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           estimatedDays: estimate.minDays,
         },
       });
-      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
+      setLeadReceipt(result.receipt ? {
+        ...result.receipt,
+        delivery: result.delivery,
+        crmFallback: result.crmFallback,
+        fallbackMessage: [
+          message,
+          `Имя: ${clientName.trim()}`,
+          `Контакт: ${phone.trim()}`,
+        ].join('\n'),
+      } : null);
       setPhoneStatus(result.delivery === 'logged' ? 'logged' : 'success');
       antiSpam.startCooldown();
     } catch (error) {
@@ -518,7 +556,7 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           <div className="pe-options">
             {(['ready', 'help'] as const).map((id) => (
               <label className={`pe-option${content === id ? ' is-selected' : ''}`} key={id}>
-                <input type="radio" name="content-support" value={id} checked={content === id} onChange={() => setContent(id)} data-testid={`input-content-${id}`} />
+                <input type="radio" name="content-support" value={id} checked={content === id} onChange={() => { if (id !== content) setHasUserSelection(true); setContent(id); }} data-testid={`input-content-${id}`} />
                 <span>{t[id]}<small>{formatMoney(id === 'help' ? 3500 : 0, language)} · {t.contentTiming[id]}</small></span>
               </label>
             ))}
@@ -640,7 +678,16 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
             {antiSpam.cooldownSeconds > 0 && <p className="pe-phone-status anti-spam-cooldown" role="status" data-testid="status-estimate-cooldown">{antiSpam.cooldownMessage}</p>}
             {phoneStatus === 'success' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneSuccess}</p>}
             {phoneStatus === 'logged' && !leadReceipt && <p className="pe-phone-status is-success" role="status" data-testid="status-estimate-phone">{t.phoneLogged}</p>}
-            {phoneStatus === 'error' && <p className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">{phoneStatusMessage || t.phoneError}</p>}
+            {phoneStatus === 'error' && (
+              <div className="pe-phone-status is-error" role="alert" data-testid="status-estimate-phone">
+                <p>{phoneStatusMessage || t.phoneError}</p>
+                <LeadFallbackActions
+                  language={language}
+                  message={[message, `Имя: ${clientName.trim()}`, `Контакт: ${phone.trim()}`].join('\n')}
+                  testIdPrefix="link-estimate-error"
+                />
+              </div>
+            )}
           </form>
         )}
       </aside>
@@ -650,6 +697,8 @@ export default function ProjectCostEstimator({ language = 'ru' }: { language?: E
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
           delivery={leadReceipt.delivery}
+          crmFallback={leadReceipt.crmFallback}
+          fallbackMessage={leadReceipt.fallbackMessage}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

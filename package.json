@@ -1,16 +1,6 @@
 {
-  "name": "@workspace/developer-portfolio",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts && node scripts/prerender.mjs && node scripts/validate-site-seo.mjs",
-    "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/pricing.test.ts src/lib/project-cost-estimate.test.ts src/lib/business-savings-model.test.ts src/lib/contact-links.test.ts src/lib/calculator-routes.test.ts src/lib/calculator-additional-estimates.test.ts src/lib/calculator-roi.test.ts src/lib/calculator-seo.test.ts",
-    "deploy:beget": "npm run build && python3 scripts/deploy-beget-ftps.py",
-    "test:anti-spam:php": "php scripts/test-lead-rate-limit.php"
+  "dependencies": {
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -73,7 +63,17 @@
     "wouter": "^3.3.5",
     "zod": "latest"
   },
-  "dependencies": {
-    "jspdf": "^4.2.1"
-  }
+  "name": "@workspace/developer-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "vite build --config vite.config.ts && node scripts/prerender.mjs && node scripts/validate-site-seo.mjs",
+    "deploy:beget": "npm run build && python3 scripts/deploy-beget-ftps.py",
+    "dev": "vite --config vite.config.ts --host 0.0.0.0",
+    "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
+    "test": "node --experimental-strip-types --test src/lib/pricing.test.ts src/lib/project-cost-estimate.test.ts src/lib/business-savings-model.test.ts src/lib/contact-links.test.ts src/lib/calculator-routes.test.ts src/lib/calculator-additional-estimates.test.ts src/lib/calculator-roi.test.ts src/lib/calculator-seo.test.ts src/lib/bv-os-tracking.test.ts src/lib/niche-personalization.test.ts src/lib/lead-status.test.ts src/lib/floating-estimate.test.ts",
+    "test:anti-spam:php": "php scripts/test-lead-rate-limit.php",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "type": "module",
+  "version": "0.0.0"
 }

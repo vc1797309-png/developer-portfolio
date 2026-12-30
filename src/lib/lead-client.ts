@@ -1,4 +1,6 @@
 import { createApiEndpointUrl } from './contact-links';
+import { getBvOsSessionContext } from './bv-os-tracking';
+import { saveLeadStatusCode } from './lead-status';
 
 export type PreferredMessenger = 'max' | 'email' | 'telegram' | 'whatsapp' | 'call';
 
@@ -19,10 +21,13 @@ export type LeadSubmissionResult = {
   delivery: 'email' | 'crm' | 'logged' | 'accepted';
   receipt?: LeadReceipt;
   crmReceipt?: LeadReceipt;
+  crmFallback?: boolean;
 };
 
 export type LeadConfirmation = LeadReceipt & {
   delivery: LeadSubmissionResult['delivery'];
+  crmFallback?: boolean;
+  fallbackMessage?: string;
 };
 
 export type LeadSubmission = {
@@ -39,12 +44,16 @@ export type LeadSubmission = {
   botcheck?: string;
   selectedProjectName?: string;
   calculatorData?: CalculatorLeadData;
+  viewedDemos?: string[];
 };
 
-type Availability = {
+export type Availability = {
   isAvailable: boolean;
   nextWindowText: string;
   freeSlots: number;
+  projectStatuses: Record<string, number>;
+  configured: boolean;
+  apiOk: boolean;
 };
 
 export class LeadSubmissionError extends Error {
@@ -60,7 +69,12 @@ export class LeadSubmissionError extends Error {
 export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionResult> {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 20000);
-  const params = new URLSearchParams(window.location.search);
+  let sessionContext = { viewedDemos: [] as string[], utm: { source: '', medium: '', campaign: '' } };
+  try {
+    sessionContext = getBvOsSessionContext(window.sessionStorage);
+  } catch {
+    // Optional attribution storage must never prevent a lead submission.
+  }
 
   try {
     const response = await fetch(
@@ -73,13 +87,10 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
           email: input.email ?? '',
           company_site: input.company_site ?? '',
           botcheck: input.botcheck ?? '',
-          website_url: '',
+          website_url: input.company_site ?? input.botcheck ?? '',
+          viewedDemos: input.viewedDemos ?? sessionContext.viewedDemos,
           pageUrl: `${window.location.origin}${window.location.pathname}`,
-          utm: {
-            source: params.get('utm_source') ?? '',
-            medium: params.get('utm_medium') ?? '',
-            campaign: params.get('utm_campaign') ?? '',
-          },
+          utm: sessionContext.utm,
         }),
         signal: controller.signal,
       },
@@ -90,6 +101,7 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
       delivery?: LeadSubmissionResult['delivery'];
       receipt?: LeadReceipt;
       crmReceipt?: LeadReceipt;
+      crmFallback?: boolean;
       message?: string;
     };
     if (!response.ok || result.success !== true) {
@@ -99,11 +111,61 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
       throw new LeadSubmissionError(message, response.status);
     }
 
-    return {
+    const submissionResult = {
       delivery: result.delivery ?? 'accepted',
-      receipt: result.receipt ?? result.crmReceipt,
+      receipt: result.crmReceipt ?? result.receipt,
       crmReceipt: result.crmReceipt,
+      crmFallback: result.crmFallback === true,
     };
+    if (result.crmReceipt) {
+      try {
+        saveLeadStatusCode(result.crmReceipt.leadNumber, window.localStorage);
+      } catch {
+        // Local status tracking is optional and cannot block a successful submission.
+      }
+    }
+    return submissionResult;
+  } catch (error) {
+    if (
+      !(error instanceof LeadSubmissionError) ||
+      ![400, 415, 422, 429].includes(error.status)
+    ) {
+      void reportBvOsTelemetry({
+        event: 'lead_submission_failed',
+        endpoint: '/api/send-lead',
+        error: error instanceof LeadSubmissionError ? `http_${error.status}` : 'network_or_timeout',
+      });
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
+export async function reportBvOsTelemetry(input: {
+  event: string;
+  endpoint: string;
+  error?: string;
+  status?: number;
+}): Promise<void> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 2500);
+  try {
+    await fetch(
+      createApiEndpointUrl(import.meta.env.BASE_URL, window.location.origin, 'telemetry/report'),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...input,
+          pageUrl: `${window.location.origin}${window.location.pathname}`,
+        }),
+        signal: controller.signal,
+        keepalive: true,
+      },
+    );
+  } catch {
+    // Telemetry is best effort and must never alter the lead flow.
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -111,16 +173,30 @@ export async function submitLead(input: LeadSubmission): Promise<LeadSubmissionR
 
 export async function getBvOsAvailability(): Promise<Availability | null> {
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 3000);
   try {
     const response = await fetch(
       createApiEndpointUrl(import.meta.env.BASE_URL, window.location.origin, 'bv-os-showcase.php'),
       { headers: { Accept: 'application/json' }, signal: controller.signal, cache: 'no-store' },
     );
     if (!response.ok) throw new Error('Availability is not configured.');
-    const payload = await response.json() as { availability?: Partial<Availability> | null } & Partial<Availability>;
+    const payload = await response.json() as {
+      availability?: Partial<Availability> | null;
+      projectStatuses?: Record<string, number>;
+      configured?: boolean;
+      apiOk?: boolean;
+    } & Partial<Availability>;
     const result = Object.hasOwn(payload, 'availability') ? payload.availability : payload;
-    if (!result) return null;
+    if (!result) {
+      return {
+        isAvailable: true,
+        nextWindowText: '',
+        freeSlots: 2,
+        projectStatuses: payload.projectStatuses ?? {},
+        configured: payload.configured === true,
+        apiOk: payload.apiOk !== false,
+      };
+    }
     if (
       typeof result.isAvailable !== 'boolean' ||
       typeof result.nextWindowText !== 'string' ||
@@ -128,7 +204,21 @@ export async function getBvOsAvailability(): Promise<Availability | null> {
     ) {
       throw new Error('Availability response was invalid.');
     }
-    return result as Availability;
+    return {
+      isAvailable: result.isAvailable,
+      nextWindowText: result.nextWindowText,
+      freeSlots: result.freeSlots,
+      projectStatuses: payload.projectStatuses ?? {},
+      configured: payload.configured === true,
+      apiOk: payload.apiOk !== false,
+    };
+  } catch (error) {
+    void reportBvOsTelemetry({
+      event: 'showcase_api_failed',
+      endpoint: '/api/bv-os-showcase',
+      error: error instanceof DOMException && error.name === 'AbortError' ? 'timeout' : 'network_or_invalid_response',
+    });
+    throw error;
   } finally {
     window.clearTimeout(timeoutId);
   }

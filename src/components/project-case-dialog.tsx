@@ -27,6 +27,9 @@ type ProjectCaseDialogProps = {
   visual: ReactNode;
   onOpenChange: (open: boolean) => void;
   onWantSimilar: () => void;
+  demoAvailable: boolean;
+  onRequestDemoAccess: () => void;
+  onOpenDemo: () => void;
   language: Language;
 };
 
@@ -54,6 +57,9 @@ export default function ProjectCaseDialog({
   visual,
   onOpenChange,
   onWantSimilar,
+  demoAvailable,
+  onRequestDemoAccess,
+  onOpenDemo,
   language,
 }: ProjectCaseDialogProps) {
   const ru = language === 'ru';
@@ -92,22 +98,34 @@ export default function ProjectCaseDialog({
           </section>
 
           <div className="project-case-check">
-            <a
-              className="button button-secondary"
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="link-case-open-site"
-            >
-              {ru ? 'Открыть проект' : 'Open project'} <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+            {project.url && demoAvailable ? (
+              <a
+                className="button button-secondary"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onOpenDemo}
+                data-testid="link-case-open-site"
+              >
+                {ru ? 'Открыть проект' : 'Open project'} <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            ) : project.url ? (
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={onRequestDemoAccess}
+                data-testid="button-case-request-demo-access"
+              >
+                {ru ? 'Запросить доступ к демо' : 'Request demo access'} <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            ) : null}
             <button
               className="button button-primary"
               type="button"
               onClick={onWantSimilar}
               data-testid="button-project-case-estimator"
             >
-              {ru ? 'Хочу похожее решение для своего проекта' : 'I want a similar solution for my project'}
+              {ru ? 'Заказать адаптацию' : 'Request an adaptation'}
             </button>
           </div>
         </div>

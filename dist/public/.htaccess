@@ -7,6 +7,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 RewriteRule ^api/send-lead/?$ api/send-lead.php [L,QSA]
 RewriteRule ^api/bv-os-showcase/?$ api/bv-os-showcase.php [L,QSA]
+RewriteRule ^api/telemetry/report/?$ api/bv-os-telemetry.php [L,QSA]
+RewriteRule ^api/lead-status/([A-Za-z0-9-]+)/?$ api/lead-status.php?code=$1 [L,QSA]
 
 SetEnvIf Request_URI "^/(en/)?calculators/" CALCULATOR_IFRAME
 
@@ -14,7 +16,7 @@ SetEnvIf Request_URI "^/(en/)?calculators/" CALCULATOR_IFRAME
   Require all denied
 </FilesMatch>
 
-<FilesMatch "^(contact|contact-status|send-lead|bv-os-showcase|bv-os-lead)\.php$">
+<FilesMatch "^(contact|contact-status|lead-status|send-lead|bv-os-showcase|bv-os-lead|bv-os-telemetry)\.php$">
   <IfModule mod_headers.c>
     Header always set Cache-Control "no-store, max-age=0"
   </IfModule>

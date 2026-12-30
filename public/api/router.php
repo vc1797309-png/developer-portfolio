@@ -18,12 +18,21 @@ if ($path === '/api/bv-os-showcase.php') {
     require __DIR__ . '/bv-os-showcase.php';
 }
 
+if ($path === '/api/telemetry/report') {
+    require __DIR__ . '/bv-os-telemetry.php';
+}
+
 if ($path === '/api/bv-os-lead.php') {
     require __DIR__ . '/bv-os-lead.php';
 }
 
 if ($path === '/api/contact-status.php') {
     require __DIR__ . '/contact-status.php';
+}
+
+if (preg_match('#^/api/lead-status/([^/]+)/?$#D', $path, $matches) === 1) {
+    $_GET['code'] = rawurldecode($matches[1]);
+    require __DIR__ . '/lead-status.php';
 }
 
 return false;

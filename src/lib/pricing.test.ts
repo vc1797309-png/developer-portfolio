@@ -229,9 +229,12 @@ test('role previews and four process deliverables stay localized and evidence-ba
   for (const language of ['ru', 'en'] as const) {
     const copy = portfolioCopy[language];
     assert.deepEqual(Object.keys(copy.hero.crmRoleViews), ['owner', 'manager', 'customer']);
-    assert.deepEqual(copy.hero.crmRoleViews.owner.metrics.map(({ label }) => label), language === 'ru' ? ['Выручка', 'Касса'] : ['Revenue', 'Cash desk']);
-    assert.equal(copy.hero.crmRoleViews.manager.columns.length, 3);
+    assert.deepEqual(copy.hero.crmRoleViews.owner.metrics.map(({ label }) => label), language === 'ru' ? ['Выручка', 'Точка окупаемости', 'Контроль кассы'] : ['Revenue', 'Break-even point', 'Cash control']);
+    assert.equal(copy.hero.crmRoleViews.manager.columns.length, 4);
     assert.ok(copy.hero.crmRoleViews.manager.rows.some(({ district }) => district.length > 0));
+    assert.ok(copy.hero.crmRoleViews.manager.rows.every(({ assignment }) => assignment.length > 0));
+    assert.ok(copy.hero.crmRoleViews.owner.chartTitle.length > 0);
+    assert.ok(copy.hero.crmRoleViews.owner.breakEvenLabel.length > 0);
     assert.ok(copy.hero.crmRoleViews.customer.offers.length >= 3);
     assert.equal(copy.process.steps.length, 4);
     assert.ok(copy.process.steps.every(({ artifact }) => artifact.startsWith(language === 'ru' ? 'Результат этапа ·' : 'Stage result ·')));
@@ -246,6 +249,23 @@ test('role previews and four process deliverables stay localized and evidence-ba
     assert.equal(copy.audit.methodOptions.email, 'Email');
     assert.ok(copy.audit.consent.length > 10);
   }
+});
+
+test('the handoff preview contains an eight-point checklist and localized status stages', () => {
+  for (const language of ['ru', 'en'] as const) {
+    const copy = portfolioCopy[language];
+    assert.equal(copy.handover.checklist.length, 8);
+    assert.ok(copy.handover.readmeLines[0].startsWith('# '));
+    assert.equal(copy.leadStatusTracker.stages.length, 3);
+    assert.ok(copy.leadStatusTracker.open.length > 0);
+  }
+  assert.equal(portfolioCopy.en.handover.kicker, 'PROJECT HANDOFF');
+  assert.equal(portfolioCopy.en.leadStatusTracker.kicker, 'REQUEST / STATUS');
+  assert.deepEqual(portfolioCopy.ru.leadStatusTracker.stages, [
+    'Заявка принята',
+    'Идёт разбор инженером',
+    'КП и прототип готовы',
+  ]);
 });
 
 test('the Siberian Master renovation project has Russian and English copy', () => {

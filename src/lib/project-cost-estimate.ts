@@ -13,7 +13,12 @@ export type ProjectModule =
   | 'notifications'
   | 'pwa'
   | 'launch'
-  | 'bilingual';
+  | 'bilingual'
+  | 'crmIntegration'
+  | 'ymlFeed'
+  | 'deliveryMap'
+  | 'onlinePayments'
+  | 'accountingSync';
 export type ContentSupport = 'ready' | 'help';
 export type ProjectModuleCategory = 'conversion' | 'automation' | 'infrastructure';
 export type ProjectModuleStatus = 'included' | 'optional' | 'not-applicable';
@@ -74,6 +79,11 @@ export const projectModules: Record<ProjectModule, ProjectModuleDefinition> = {
   pwa: { price: 4500, days: 1, category: 'infrastructure' },
   launch: { price: 2500, days: 1, category: 'infrastructure', includedIn: ['erp'] },
   bilingual: { price: 6000, days: 2, category: 'infrastructure' },
+  crmIntegration: { price: 4000, days: 1, category: 'automation' },
+  ymlFeed: { price: 4500, days: 1, category: 'automation', includedIn: ['catalog'] },
+  deliveryMap: { price: 6000, days: 2, category: 'automation' },
+  onlinePayments: { price: 7000, days: 2, category: 'automation' },
+  accountingSync: { price: 15000, days: 3, category: 'automation' },
 };
 
 export const projectModuleIds = Object.keys(projectModules) as ProjectModule[];

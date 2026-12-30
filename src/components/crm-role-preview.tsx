@@ -35,6 +35,18 @@ export default function CrmRolePreview({
               </div>
             ))}
           </div>
+          <div className="crm-owner-chart">
+            <div className="crm-owner-chart-heading">
+              <strong>{views.owner.chartTitle}</strong>
+              <span>{views.owner.chartSample}</span>
+            </div>
+            <svg viewBox="0 0 240 54" role="img" aria-label={`${views.owner.chartTitle} · ${views.owner.breakEvenLabel}`}>
+              <line className="crm-chart-grid-line" x1="4" y1="46" x2="236" y2="46" />
+              <line className="crm-chart-break-even" x1="4" y1="29" x2="236" y2="29" />
+              <polyline className="crm-chart-revenue" points="6,42 42,36 78,39 114,25 150,31 186,18 234,10" />
+            </svg>
+            <span className="crm-owner-break-even-label">{views.owner.breakEvenLabel}</span>
+          </div>
           <p className="crm-role-preview-note">{views.owner.note}</p>
         </>
       )}
@@ -48,10 +60,11 @@ export default function CrmRolePreview({
                 <tr>{views.manager.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
               </thead>
               <tbody>
-                {views.manager.rows.map(({ district, order, status }) => (
+                {views.manager.rows.map(({ district, order, assignment, status }) => (
                   <tr key={`${district}-${order}`}>
                     <td>{district}</td>
                     <td>{order}</td>
+                    <td>{assignment}</td>
                     <td><span className="crm-order-status">{status}</span></td>
                   </tr>
                 ))}

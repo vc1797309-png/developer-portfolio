@@ -2,7 +2,7 @@
   Require all denied
 </FilesMatch>
 
-<FilesMatch "^(contact|contact-status|send-lead|bv-os-showcase|bv-os-lead)\.php$">
+<FilesMatch "^(contact|contact-status|lead-status|send-lead|bv-os-showcase|bv-os-lead|bv-os-telemetry)\.php$">
   <IfModule mod_headers.c>
     Header always set Cache-Control "no-store, max-age=0"
   </IfModule>

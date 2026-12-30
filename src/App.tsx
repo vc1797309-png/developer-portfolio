@@ -25,13 +25,18 @@ import {
 } from 'lucide-react';
 import { EMAIL_ADDRESS, TELEGRAM_ENABLED, createEmailDraftUrl } from './lib/contact-links';
 import { portfolioCopy, type Language } from './lib/portfolio-copy';
-import { getBvOsAvailability, LeadSubmissionError, submitLead, type LeadConfirmation, type LeadSubmissionResult } from './lib/lead-client';
+import { getBvOsAvailability, LeadSubmissionError, reportBvOsTelemetry, submitLead, type Availability, type LeadConfirmation, type LeadSubmissionResult } from './lib/lead-client';
+import { captureCampaignAttribution, isDemoUnavailable, readDemoHttpStatus, trackViewedDemo } from './lib/bv-os-tracking';
+import { getNichePersonalization } from './lib/niche-personalization';
+import { isViewportRangeVisible, shouldShowFloatingEstimate, shouldShowMobileContactCta } from './lib/floating-estimate';
 import { Toaster, toast } from 'sonner';
 import ContactForm from './components/contact-form';
 import { AntiSpamField } from './components/anti-spam-field';
+import { LeadFallbackActions } from './components/lead-fallback-actions';
+import { HandoverPackageDialog } from './components/handover-package-dialog';
+import { LeadStatusTracker } from './components/lead-status-tracker';
 import CrmRolePreview from './components/crm-role-preview';
 import DynamicContactLink from './components/dynamic-contact-link';
-import MaxDraftLink from './components/max-draft-link';
 import RussianTrustSections from './components/russian-trust-sections';
 import B2BConcepts from './components/b2b-concepts';
 import ProjectCostEstimator, { PROJECT_ESTIMATE_STATE_EVENT } from './components/project-cost-estimator';
@@ -88,6 +93,14 @@ type BusinessConcept = {
 
 const heroPreviewTabIds: HeroPreviewTabId[] = ['crm', 'catalogs', 'websites'];
 const deliveryDemoUrl = 'https://omsk-delivery-55-euv5muuvnq-ey.a.run.app/';
+const defaultAvailability: Availability = {
+  isAvailable: true,
+  nextWindowText: '',
+  freeSlots: 2,
+  projectStatuses: {},
+  configured: false,
+  apiOk: true,
+};
 
 const contactPhone = '+7 995 515 2981';
 const workflowIcons = [ScanLine, Braces, Monitor, Check] as const;
@@ -360,6 +373,15 @@ const projectFilters = [
 
 type ProjectFilter = (typeof projectFilters)[number]['id'];
 
+function readInitialNichePersonalization() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return getNichePersonalization(window.location.search, window.sessionStorage);
+  } catch {
+    return getNichePersonalization(window.location.search);
+  }
+}
+
 function matchesProjectFilter(project: Project, filter: ProjectFilter) {
   switch (filter) {
     case 'all':
@@ -389,6 +411,11 @@ function EngineeringAuditForm({ language }: { language: Language }) {
   const [attempted, setAttempted] = useState(false);
   const [antiSpamError, setAntiSpamError] = useState('');
   const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
+  const errorMessage = [
+    language === 'ru' ? 'Здравствуйте! Хочу запросить бесплатный инженерный разбор.' : 'Hello! I’d like to request a free engineering review.',
+    task.trim(),
+    contact.trim(),
+  ].filter(Boolean).join('\n\n');
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAttempted(true);
@@ -426,7 +453,12 @@ function EngineeringAuditForm({ language }: { language: Language }) {
         privacyConsent: true,
         company_site: antiSpam.getHoneypotValue(),
       });
-      setReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
+      setReceipt(result.receipt ? {
+        ...result.receipt,
+        delivery: result.delivery,
+        crmFallback: result.crmFallback,
+        fallbackMessage: errorMessage,
+      } : null);
       setStatus(result.delivery === 'logged' ? 'logged' : 'success');
       antiSpam.startCooldown();
     } catch (error) {
@@ -436,11 +468,6 @@ function EngineeringAuditForm({ language }: { language: Language }) {
       setStatus('error');
     }
   };
-  const errorMessage = [
-    language === 'ru' ? 'Здравствуйте! Хочу запросить бесплатный инженерный разбор.' : 'Hello! I’d like to request a free engineering review.',
-    task.trim(),
-    contact.trim(),
-  ].filter(Boolean).join('\n\n');
   return (
     <section className="section audit-section" id="engineering-audit" aria-labelledby="audit-heading">
       <div className="container audit-layout">
@@ -480,14 +507,20 @@ function EngineeringAuditForm({ language }: { language: Language }) {
           {antiSpam.cooldownSeconds > 0 && <p role="status" className="anti-spam-cooldown" data-testid="status-audit-cooldown">{antiSpam.cooldownMessage}</p>}
           {status === 'error' && <div className="audit-status is-error" role="alert" data-testid="status-audit">
             <p>{antiSpamError || copy.error}</p>
-            <div className="audit-fallbacks">
-              <MaxDraftLink className="button button-secondary" message={errorMessage} language={language} testId="link-audit-error-max">{copy.errorMax}</MaxDraftLink>
-              <a className="button button-secondary" href={createEmailDraftUrl(language === 'ru' ? 'Инженерный разбор сайта или Excel' : 'Website or spreadsheet engineering review', errorMessage)} data-testid="link-audit-error-email">{copy.errorEmail}</a>
-            </div>
+            <LeadFallbackActions language={language} message={errorMessage} testIdPrefix="link-audit-error" />
           </div>}
         </form>
       </div>
-      {receipt && <LeadConfirmationDialog language={language} leadNumber={receipt.leadNumber} estimatedResponseTime={receipt.estimatedResponseTime} delivery={receipt.delivery} open onOpenChange={(open) => { if (!open) setReceipt(null); }} />}
+      {receipt && <LeadConfirmationDialog
+        language={language}
+        leadNumber={receipt.leadNumber}
+        estimatedResponseTime={receipt.estimatedResponseTime}
+        delivery={receipt.delivery}
+        crmFallback={receipt.crmFallback}
+        fallbackMessage={receipt.fallbackMessage}
+        open
+        onOpenChange={(open) => { if (!open) setReceipt(null); }}
+      />}
     </section>
   );
 }
@@ -507,6 +540,40 @@ function pricingMessage(plan: { title: string; price: string; term: string; feat
     `${language === 'ru' ? 'Срок' : 'Timeline'}: ${plan.term}`,
     `${language === 'ru' ? 'Включено' : 'Includes'}:\n${plan.features.map((feature) => `• ${feature}`).join('\n')}`,
   ].join('\n\n');
+}
+
+function rememberDemo(name: string) {
+  try {
+    trackViewedDemo(window.sessionStorage, name);
+  } catch {
+    // Journey tracking is optional and cannot block a link or request.
+  }
+}
+
+function ruSlotLabel(count: number) {
+  const remainder100 = count % 100;
+  const remainder10 = count % 10;
+  if (remainder100 >= 11 && remainder100 <= 14) return 'мест';
+  if (remainder10 === 1) return 'место';
+  if (remainder10 >= 2 && remainder10 <= 4) return 'места';
+  return 'мест';
+}
+
+function openContactWithContext(detail: {
+  message: string;
+  contextLabel: string;
+  selectedProjectName?: string;
+  sourceSection?: string;
+  calculatorData?: {
+    projectType: string;
+    modules: string[];
+    materialsOption?: string;
+    estimatedPrice: number;
+    estimatedDays: number;
+  };
+}) {
+  window.dispatchEvent(new CustomEvent('developer-portfolio:contact-prefill', { detail }));
+  document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function ProjectVisual({ project, language }: { project: Project; language: Language }) {
@@ -630,6 +697,7 @@ function ProjectVisual({ project, language }: { project: Project; language: Lang
 
 function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const [language] = useState<Language>(() => initialLanguage ?? detectLanguageFromPath());
+  const [nicheProfile] = useState(readInitialNichePersonalization);
   const t = portfolioCopy[language];
   const estimateProjectNames: Record<ProjectType, string> = {
     landing: language === 'ru' ? 'Лендинг / сайт-визитка' : 'Landing page / business card',
@@ -664,9 +732,10 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     maxDays: 5,
     message: '',
   });
+  const [hasEstimateSelection, setHasEstimateSelection] = useState(false);
   const [estimateExpanded, setEstimateExpanded] = useState(false);
   const [showFloatingEstimate, setShowFloatingEstimate] = useState(false);
-  const [availability, setAvailability] = useState<{ isAvailable: boolean; nextWindowText: string; freeSlots: number } | null>(null);
+  const [availability, setAvailability] = useState<Availability>(defaultAvailability);
   const [conceptPreview, setConceptPreview] = useState<{
     title: string;
     description: string;
@@ -733,6 +802,14 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     setConceptIndex(targetIndex);
   };
 
+  useEffect(() => {
+    if (nicheProfile?.target.surface !== 'concept') return;
+    const targetIndex = localizedConcepts.findIndex(({ id }) => id === nicheProfile.target.id);
+    if (targetIndex < 0) return;
+    const frame = requestAnimationFrame(() => scrollToConcept(targetIndex));
+    return () => cancelAnimationFrame(frame);
+  }, [nicheProfile?.niche, conceptsPerView, localizedConcepts.length]);
+
   const scrollToProject = (index: number) => {
     const track = projectTrackRef.current;
     if (!track) return;
@@ -755,20 +832,25 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   };
   const requestEstimateDiscussion = () => {
     const message = estimateSummary.message || `${language === 'ru' ? 'Здравствуйте! Хочу обсудить предварительную смету.' : 'Hello! I would like to discuss this preliminary estimate.'}\n${t.floatingEstimate.project}: ${estimateProjectNames[estimateSummary.project]}\n${t.floatingEstimate.total}: ${new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US').format(estimateSummary.totalPrice)} ₽\n${t.floatingEstimate.days}: ${estimateSummary.minDays}–${estimateSummary.maxDays} ${language === 'ru' ? 'рабочих дней' : 'business days'}`;
-    window.dispatchEvent(new CustomEvent('developer-portfolio:contact-prefill', { detail: { message } }));
-    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openContactWithContext({
+      message,
+      contextLabel: `${language === 'ru' ? 'Смета калькулятора' : 'Calculator estimate'}: ${estimateProjectNames[estimateSummary.project]} · ${new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US').format(estimateSummary.totalPrice)} ₽ · ${estimateSummary.minDays}–${estimateSummary.maxDays} ${language === 'ru' ? 'дн.' : 'days'}`,
+      selectedProjectName: estimateProjectNames[estimateSummary.project],
+      sourceSection: 'Калькулятор сметы',
+      calculatorData: {
+        projectType: estimateSummary.project,
+        modules: estimateSummary.message.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 20),
+        estimatedPrice: estimateSummary.totalPrice,
+        estimatedDays: estimateSummary.maxDays,
+      },
+    });
   };
   const requestPricingDiscussion = (plan: (typeof t.pricing.plans)[number]) => {
-    window.dispatchEvent(new CustomEvent('developer-portfolio:contact-prefill', {
-      detail: { message: pricingMessage(plan, language) },
-    }));
-    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const closeAndScrollToEstimator = () => {
-    setSelectedProject(null);
-    window.requestAnimationFrame(() => {
-      document.getElementById('cost-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openContactWithContext({
+      message: pricingMessage(plan, language),
+      contextLabel: `${language === 'ru' ? 'Выбран тариф' : 'Selected package'}: ${plan.title}`,
+      selectedProjectName: plan.title,
+      sourceSection: 'Тарифы',
     });
   };
 
@@ -792,17 +874,28 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   useEffect(() => {
     let active = true;
     getBvOsAvailability()
-      .then((result) => { if (active) setAvailability(result); })
+      .then((result) => {
+        if (!active || !result) return;
+        setAvailability({ ...result, freeSlots: Number.isFinite(result.freeSlots) ? result.freeSlots : 2 });
+        if (result.configured && !result.apiOk) {
+          void reportBvOsTelemetry({
+            event: 'showcase_api_failed',
+            endpoint: '/api/public/showcase',
+            error: 'crm_response_unavailable',
+          });
+        }
+      })
       .catch(() => {
-        // The availability badge keeps a neutral fallback if BV OS is not configured.
+        // The fallback badge remains visible when the CRM or its proxy is unavailable.
       });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
     const updateEstimate = (event: Event) => {
-      const detail = (event as CustomEvent<{ project?: ProjectType; totalPrice?: number; minDays?: number; maxDays?: number; message?: string }>).detail;
+      const detail = (event as CustomEvent<{ project?: ProjectType; totalPrice?: number; minDays?: number; maxDays?: number; message?: string; hasUserSelection?: boolean }>).detail;
       if (!detail?.project || typeof detail.totalPrice !== 'number' || typeof detail.minDays !== 'number' || typeof detail.maxDays !== 'number') return;
+      if (detail.hasUserSelection) setHasEstimateSelection(true);
       setEstimateSummary({
         project: detail.project,
         totalPrice: detail.totalPrice,
@@ -822,7 +915,15 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   }, [finderGoal, finderMaterials, recommendedProject]);
 
   useEffect(() => {
-    const updateFloating = () => setShowFloatingEstimate(window.scrollY > window.innerHeight);
+    const updateFloating = () => {
+      const protectedContentInView = ['.pricing-notes', '.footer'].some((selector) => {
+        const bounds = document.querySelector(selector)?.getBoundingClientRect();
+        return !!bounds && isViewportRangeVisible(bounds.top, bounds.bottom, window.innerHeight);
+      });
+      setShowFloatingEstimate(
+        shouldShowFloatingEstimate(hasEstimateSelection, window.scrollY, window.innerHeight, protectedContentInView),
+      );
+    };
     updateFloating();
     window.addEventListener('scroll', updateFloating, { passive: true });
     window.addEventListener('resize', updateFloating);
@@ -830,7 +931,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
       window.removeEventListener('scroll', updateFloating);
       window.removeEventListener('resize', updateFloating);
     };
-  }, []);
+  }, [hasEstimateSelection]);
 
   useEffect(() => {
     const updateCardsPerView = () => {
@@ -910,8 +1011,12 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
     const updateCta = () => {
       const contact = document.getElementById('contact');
       const contactBounds = contact?.getBoundingClientRect();
-      const contactInView = !!contactBounds && contactBounds.top < window.innerHeight && contactBounds.bottom > 0;
-      setShowMobileCta(window.scrollY > 400 && !contactInView);
+      const contactInView = !!contactBounds && isViewportRangeVisible(contactBounds.top, contactBounds.bottom, window.innerHeight);
+      const protectedContentInView = ['.pricing-notes', '.footer'].some((selector) => {
+        const bounds = document.querySelector(selector)?.getBoundingClientRect();
+        return !!bounds && isViewportRangeVisible(bounds.top, bounds.bottom, window.innerHeight);
+      });
+      setShowMobileCta(shouldShowMobileContactCta(window.scrollY, contactInView, protectedContentInView));
     };
     updateCta();
     window.addEventListener('scroll', updateCta, { passive: true });
@@ -961,7 +1066,10 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   }, [theme]);
 
   const closeMenu = () => setMenuOpen(false);
-  const openProject = (project: Project) => setSelectedProject(project);
+  const openProject = (project: Project) => {
+    rememberDemo(project.title);
+    setSelectedProject(project);
+  };
   const renderPricingCard = (plan: (typeof t.pricing.plans)[number]) => {
     const isRecommended = !!recommendedProject && pricingEstimatorProjects[plan.id] === recommendedProject;
     return (
@@ -1025,7 +1133,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
   };
 
   return (
-    <div className={`portfolio${showMobileCta ? ' has-mobile-cta' : ''}`} id="top" data-theme={theme}>
+    <div className={`portfolio${showMobileCta ? ' has-mobile-cta' : ''}${showFloatingEstimate ? ' has-floating-estimate' : ''}${estimateExpanded ? ' has-expanded-estimate' : ''}`} id="top" data-theme={theme}>
       <header className="site-header">
         <nav className="container nav-bar" aria-label={t.nav.aria}>
           <a className="brand" href="#top" onClick={closeMenu} aria-label={t.nav.home}>
@@ -1078,15 +1186,15 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
             <div className="hero-copy-block">
               <p className="eyebrow">{t.hero.eyebrow}</p>
               <p
-                className={`hero-availability${availability?.isAvailable ? ' is-available' : ''}`}
+                className={`hero-availability${availability.isAvailable ? ' is-available' : ''}`}
                 aria-live="polite"
                 data-testid="status-availability"
               >
-                {availability?.isAvailable
-                  ? `${availability.nextWindowText} · ${availability.freeSlots} ${language === 'ru' ? 'свободных слотов' : 'open slots'}`
-                  : availability
-                    ? (language === 'ru' ? 'Запись на следующую неделю' : 'Booking for next week')
-                    : (language === 'ru' ? 'Напишите, чтобы обсудить сроки' : 'Message me to discuss timing')}
+                {availability.isAvailable
+                  ? (language === 'ru'
+                    ? `Свободно ${availability.freeSlots} ${ruSlotLabel(availability.freeSlots)} на разработку · Омск и РФ`
+                    : `${availability.freeSlots} development slots available · Omsk & Russia`)
+                  : (availability.nextWindowText || (language === 'ru' ? 'Запись на следующую неделю · Омск и РФ' : 'Booking for next week · Omsk & Russia'))}
               </p>
               <h1>
                 {t.hero.title}{' '}
@@ -1178,20 +1286,43 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                       <>
                         <span className="hero-preview-badge">
                           <Check size={14} aria-hidden="true" />
-                          {language === 'ru' ? `Демо · ${t.hero.crmRoles[activeCrmRole]}` : `Demo · ${t.hero.crmRoles[activeCrmRole]}`}
+                          {isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, 'omsk-delivery-55', 'ОмскДоставка 55'))
+                            ? (language === 'ru' ? 'Демо временно недоступно' : 'Demo temporarily unavailable')
+                            : language === 'ru' ? `Демо · ${t.hero.crmRoles[activeCrmRole]}` : `Demo · ${t.hero.crmRoles[activeCrmRole]}`}
                         </span>
-                        <a
-                          className="hero-preview-cta"
-                          href={deliveryDemoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => toast.info(language === 'ru'
-                            ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
-                            : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...')}
-                          data-testid="link-hero-preview-live-demo"
-                        >
-                          {language === 'ru' ? 'Открыть живое демо →' : 'Open live demo →'}
-                        </a>
+                        {isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, 'omsk-delivery-55', 'ОмскДоставка 55')) ? (
+                          <button
+                            className="hero-preview-cta"
+                            type="button"
+                            onClick={() => openContactWithContext({
+                              message: language === 'ru'
+                                ? 'Здравствуйте! Хочу получить доступ к демо «ОмскДоставка 55».'
+                                : 'Hello! I would like access to the OmskDelivery 55 demo.',
+                              contextLabel: language === 'ru' ? 'Запрошен доступ к демо: ОмскДоставка 55' : 'Demo access requested: OmskDelivery 55',
+                              selectedProjectName: 'ОмскДоставка 55',
+                              sourceSection: 'Hero · CRM-демо',
+                            })}
+                            data-testid="button-hero-preview-request-access"
+                          >
+                            {language === 'ru' ? 'Запросить доступ к демо →' : 'Request demo access →'}
+                          </button>
+                        ) : (
+                          <a
+                            className="hero-preview-cta"
+                            href={deliveryDemoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              rememberDemo('ОмскДоставка 55');
+                              toast.info(language === 'ru'
+                                ? 'Запускаем облачный стенд в Google Cloud (первый старт занимает 3–5 секунд)...'
+                                : 'Starting the Google Cloud demo (the first start takes 3–5 seconds)...');
+                            }}
+                            data-testid="link-hero-preview-live-demo"
+                          >
+                            {language === 'ru' ? 'Открыть живое демо →' : 'Open live demo →'}
+                          </a>
+                        )}
                       </>
                     ) : (
                       <p className="hero-preview-caption">
@@ -1229,8 +1360,10 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                 {!showAllConcepts && <button className="concept-arrow" type="button" aria-label={language === 'ru' ? 'Следующий пример' : 'Next example'} disabled={conceptIndex >= localizedConcepts.length - conceptsPerView} onClick={() => scrollToConcept(conceptIndex + 1)} data-testid="button-concept-next"><ChevronRight size={19} /></button>}
               </div>
               <div className={`business-concept-grid${showAllConcepts ? ' is-grid' : ' is-carousel'}`} ref={conceptTrackRef} role="region" aria-roledescription={language === 'ru' ? 'Карусель' : 'Carousel'} aria-label={language === 'ru' ? 'Концепции сайтов для бизнеса' : 'Business website concepts'}>
-              {localizedConcepts.map(({ id, title, description, image, imageAlt, url, contactMessage }, index) => (
-                <article className="business-concept-card reveal" key={id} role="group" aria-roledescription={language === 'ru' ? 'Слайд' : 'Slide'} aria-label={`${index + 1} ${language === 'ru' ? 'из' : 'of'} ${localizedConcepts.length}`} data-testid={`card-business-concept-${id}`}>
+              {localizedConcepts.map(({ id, title, description, image, imageAlt, url, contactMessage }, index) => {
+                const isNicheMatch = nicheProfile?.target.surface === 'concept' && nicheProfile.target.id === id;
+                return (
+                <article className={`business-concept-card reveal${isNicheMatch ? ' is-niche-highlight' : ''}`} key={id} role="group" aria-roledescription={language === 'ru' ? 'Слайд' : 'Slide'} aria-label={`${index + 1} ${language === 'ru' ? 'из' : 'of'} ${localizedConcepts.length}`} data-niche-highlight={isNicheMatch || undefined} data-testid={`card-business-concept-${id}`}>
                   <picture className="concept-screenshot" data-testid={`visual-business-concept-${id}`}>
                     {image.endsWith('.webp') && <source type="image/webp" srcSet={getResponsiveWebpSrcSet(image, 1440)} sizes={projectImageSizes} />}
                     <img
@@ -1243,42 +1376,68 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     />
                   </picture>
                   <div className="business-concept-body">
+                    {isNicheMatch && <span className="niche-match-badge">{language === 'ru' ? 'Под ваш запрос' : 'Matched to your niche'}</span>}
                     <h3>{title}</h3>
                     <p>{description}</p>
                     <div className="concept-actions">
-                      {url ? (
+                      {url && !isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, id, title)) ? (
                       <a
                         className="button button-secondary concept-live-link"
                         href={url}
                         target={url.includes('.vercel.app') ? '_self' : '_blank'}
                         rel={url.includes('.vercel.app') ? undefined : 'noopener noreferrer'}
+                        onClick={() => rememberDemo(title)}
                         data-testid={`link-live-concept-${id}`}
                       >
                         {t.concepts.openSite} <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
-                      ) : (
+                      ) : url ? null : (
                         <button
                           className="button button-secondary concept-live-link"
                           type="button"
                           aria-haspopup="dialog"
-                          onClick={() => setConceptPreview({ title, description, image, imageAlt })}
+                          onClick={() => {
+                            rememberDemo(title);
+                            setConceptPreview({ title, description, image, imageAlt });
+                          }}
                           data-testid={`link-live-concept-${id}`}
                         >
                           {t.concepts.previewConcept} <ArrowUpRight size={15} aria-hidden="true" />
                         </button>
                       )}
-                      <MaxDraftLink
+                      <button
                         className="button button-primary concept-cta"
-                        message={contactMessage ?? t.concepts.whatsappMessage(title)}
-                        language={language}
+                        type="button"
+                        onClick={() => openContactWithContext({
+                          message: contactMessage ?? t.concepts.whatsappMessage(title),
+                          contextLabel: `${language === 'ru' ? 'Выбран прототип' : 'Selected concept'}: ${title}`,
+                          selectedProjectName: title,
+                          sourceSection: 'Каталог концептов',
+                        })}
                         data-testid={`link-business-concept-${id}`}
                       >
-                        {language === 'ru' ? t.nav.max : t.nav.max} <ArrowUpRight size={15} />
-                      </MaxDraftLink>
+                        {language === 'ru' ? 'Заказать адаптацию' : 'Request adaptation'} <ArrowUpRight size={15} />
+                      </button>
+                      {url && isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, id, title)) && (
+                        <button
+                          className="button button-secondary concept-live-link"
+                          type="button"
+                          onClick={() => openContactWithContext({
+                            message: language === 'ru' ? `Здравствуйте! Хочу получить доступ к демо «${title}».` : `Hello! I would like access to the “${title}” demo.`,
+                            contextLabel: `${language === 'ru' ? 'Запрошен доступ к демо' : 'Demo access requested'}: ${title}`,
+                            selectedProjectName: title,
+                            sourceSection: 'Каталог концептов',
+                          })}
+                          data-testid={`button-live-concept-request-access-${id}`}
+                        >
+                          {language === 'ru' ? 'Запросить доступ к демо' : 'Request demo access'} <ArrowUpRight size={15} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
               </div>
               {!showAllConcepts && <div className="concept-dots" role="group" aria-label={language === 'ru' ? 'Выбрать положение карусели' : 'Choose carousel position'}>
                 {Array.from({ length: Math.max(1, localizedConcepts.length - conceptsPerView + 1) }, (_, index) => (
@@ -1290,7 +1449,23 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
           </div>
         </section>
 
-        <B2BConcepts language={language} />
+        <B2BConcepts
+          language={language}
+          projectStatuses={availability.projectStatuses}
+          highlightSystemId={nicheProfile?.target.surface === 'b2b' ? nicheProfile.target.id : undefined}
+          onRequestAdaptation={(title, message) => openContactWithContext({
+            message,
+            contextLabel: `${language === 'ru' ? 'Выбрана система' : 'Selected system'}: ${title}`,
+            selectedProjectName: title,
+            sourceSection: 'B2B-системы и CRM',
+          })}
+          onRequestDemoAccess={(title) => openContactWithContext({
+            message: language === 'ru' ? `Здравствуйте! Хочу получить доступ к демо «${title}».` : `Hello! I would like access to the “${title}” demo.`,
+            contextLabel: `${language === 'ru' ? 'Запрошен доступ к демо' : 'Demo access requested'}: ${title}`,
+            selectedProjectName: title,
+            sourceSection: 'B2B-системы и CRM',
+          })}
+        />
         <div className="container">
           <BusinessSavings language={language} />
         </div>
@@ -1317,6 +1492,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               );})}
             </div>
             <div className="process-caption"><Workflow size={16} /><span>{t.process.caption}</span></div>
+            <HandoverPackageDialog copy={t.handover} />
           </div>
         </section>
 
@@ -1366,7 +1542,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
         <section className="section estimator-section" id="cost-estimator" aria-labelledby="estimator-heading">
           <div className="container">
             <p className="section-kicker">{language === 'ru' ? 'КАЛЬКУЛЯТОР СТОИМОСТИ' : 'PROJECT COST CALCULATOR'}</p>
-            <ProjectCostEstimator language={language} />
+            <ProjectCostEstimator language={language} initialProject={nicheProfile?.project} />
           </div>
         </section>
 
@@ -1513,9 +1689,20 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     </div>
                     <div className="project-actions">
                       {project.url && (
-                        <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)} data-testid={`link-project-open-${project.index}`}>
-                          {t.projects.openSite} <ArrowUpRight size={13} />
-                        </a>
+                        isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, project.index, project.title)) ? (
+                          <button className="project-link" type="button" onClick={() => openContactWithContext({
+                            message: language === 'ru' ? `Здравствуйте! Хочу получить доступ к демо «${project.title}».` : `Hello! I would like access to the “${project.title}” demo.`,
+                            contextLabel: `${language === 'ru' ? 'Запрошен доступ к демо' : 'Demo access requested'}: ${project.title}`,
+                            selectedProjectName: project.title,
+                            sourceSection: 'Портфолио',
+                          })} data-testid={`button-project-request-access-${project.index}`}>
+                            {language === 'ru' ? 'Запросить доступ к демо' : 'Request demo access'} <ArrowUpRight size={13} />
+                          </button>
+                        ) : (
+                          <a className="project-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={t.projects.openSiteAria(project.title)} onClick={() => rememberDemo(project.title)} data-testid={`link-project-open-${project.index}`}>
+                            {t.projects.openSite} <ArrowUpRight size={13} />
+                          </a>
+                        )
                       )}
                       <button className="case-open" type="button" onClick={() => openProject(project)} data-testid={`button-project-details-${project.index}`}>
                         {t.projects.analyzeCase} <ChevronRight size={14} />
@@ -1574,8 +1761,34 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
               project={selectedProject}
               visual={<ProjectVisual project={selectedProject} language={language} />}
               language={language}
+              demoAvailable={!isDemoUnavailable(readDemoHttpStatus(availability.projectStatuses, selectedProject.index, selectedProject.title))}
+              onOpenDemo={() => rememberDemo(selectedProject.title)}
+              onRequestDemoAccess={() => {
+                const project = selectedProject;
+                setSelectedProject(null);
+                window.requestAnimationFrame(() => openContactWithContext({
+                  message: language === 'ru'
+                    ? `Здравствуйте! Хочу получить доступ к демо «${project.title}».`
+                    : `Hello! I would like access to the “${project.title}” demo.`,
+                  contextLabel: `${language === 'ru' ? 'Запрошен доступ к демо' : 'Demo access requested'}: ${project.title}`,
+                  selectedProjectName: project.title,
+                  sourceSection: 'Портфолио · карточка проекта',
+                }));
+              }}
               onOpenChange={(open) => { if (!open) setSelectedProject(null); }}
-              onWantSimilar={closeAndScrollToEstimator}
+              onWantSimilar={() => {
+                const project = selectedProject;
+                if (!project) return;
+                setSelectedProject(null);
+                window.requestAnimationFrame(() => openContactWithContext({
+                  message: language === 'ru'
+                    ? `Здравствуйте! Хочу обсудить адаптацию проекта «${project.title}» под мой бизнес.`
+                    : `Hello! I would like to discuss adapting “${project.title}” for my business.`,
+                  contextLabel: `${language === 'ru' ? 'Выбран проект' : 'Selected project'}: ${project.title}`,
+                  selectedProjectName: project.title,
+                  sourceSection: 'Портфолио · карточка проекта',
+                }));
+              }}
             />
           </Suspense>
         )}
@@ -1688,6 +1901,7 @@ function PortfolioHome({ initialLanguage }: { initialLanguage?: Language } = {})
                     <DynamicContactLink className="contact-secondary-link" channel="whatsapp" message={language === 'ru' ? 'Здравствуйте! Хочу сайт' : 'Hello! I’d like a website.'} testId="link-contact-whatsapp">{t.nav.whatsapp}</DynamicContactLink>
                   </div>
                 </div>
+                <LeadStatusTracker language={language} />
                 <p className="contact-number">{language === 'en' ? 'Phone:' : 'Телефон:'} <DynamicContactLink channel="phone">{contactPhone}</DynamicContactLink></p>
                 <p className="contact-honesty">{t.contact.honesty}</p>
               </div>
@@ -1814,6 +2028,16 @@ async function downloadCalculatorPdf(snapshot: EstimateSnapshot) {
 function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   const route = typeof window === 'undefined' ? null : getCalculatorRoute(window.location.pathname);
   const calculatorSeo = route ? getCalculatorSeo(route.language, route.slug) : null;
+  useEffect(() => {
+    try {
+      captureCampaignAttribution(window.sessionStorage, window.location.search);
+      if (route?.slug) {
+        trackViewedDemo(window.sessionStorage, `Калькулятор: ${route.slug}`);
+      }
+    } catch {
+      // The site remains usable if the browser blocks session storage.
+    }
+  }, [route?.slug]);
   useEffect(() => {
     if (!route || !calculatorSeo) return;
     document.documentElement.lang = route.language;

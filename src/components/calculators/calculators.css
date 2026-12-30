@@ -251,6 +251,7 @@ a.calc-catalog-card:hover { border-color: var(--calc-blue); background: var(--ca
 .calc-form-field-full { grid-column: 1 / -1; }
 .calc-form-message { margin: 12px 0 0; color: var(--calc-muted); font-size: 12px; line-height: 1.5; }
 .calc-form-message.error { color: #b42318; }
+.calc-form-message.error p { margin: 0; }
 .dark .calc-field-error { color: #ff9c91; }
 .calc-form-message.success { color: #157347; }
 .calc-privacy { margin: 15px 0 0; color: var(--calc-muted); font-size: 11px; line-height: 1.6; }
