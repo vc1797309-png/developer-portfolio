@@ -7,12 +7,15 @@ import {
 } from '@/components/ui/dialog';
 import MaxDraftLink from '@/components/max-draft-link';
 import { createEmailDraftUrl } from '@/lib/contact-links';
+import { LeadFallbackActions } from '@/components/lead-fallback-actions';
 
 export function LeadConfirmationDialog({
   language,
   leadNumber,
   estimatedResponseTime,
   delivery,
+  crmFallback = false,
+  fallbackMessage,
   open,
   onOpenChange,
 }: {
@@ -20,6 +23,8 @@ export function LeadConfirmationDialog({
   leadNumber: string | number;
   estimatedResponseTime: string;
   delivery: 'email' | 'crm' | 'logged' | 'accepted';
+  crmFallback?: boolean;
+  fallbackMessage?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -31,7 +36,15 @@ export function LeadConfirmationDialog({
   const title = notConfirmed
     ? ru ? 'Подтвердите получение заявки' : 'Confirm request delivery'
     : ru ? 'Заявка принята' : 'Request received';
-  const description = notConfirmed
+  const description = crmFallback
+    ? ru
+      ? delivery === 'email'
+        ? 'Заявка отправлена на рабочую почту, но CRM временно недоступна. Если нужно, продублируйте её через любой канал ниже.'
+        : 'CRM временно недоступна, поэтому сохранение заявки в ней не подтверждено. Продублируйте обращение через любой канал ниже.'
+      : delivery === 'email'
+        ? 'Your request reached the work inbox, but the CRM is temporarily unavailable. You can also resend it through one of the channels below.'
+        : 'The CRM is temporarily unavailable, so request registration was not confirmed. Resend it through one of the channels below.'
+    : notConfirmed
     ? ru
       ? `Сайт принял форму, но не подтвердил доставку на рабочую почту. Для надёжности продублируйте обращение в MAX или Email. Ожидаемый срок ответа: ${estimatedResponseTime}.`
       : `The site accepted the form but could not confirm delivery to the work inbox. Please resend it through MAX or email. Estimated reply time: ${estimatedResponseTime}.`
@@ -57,7 +70,14 @@ export function LeadConfirmationDialog({
         <p className="lead-confirmation-number">
           {ru ? 'Номер заявки' : 'Request number'} <strong>#{leadNumber}</strong>
         </p>
-        {notConfirmed && (
+        {crmFallback && (
+          <LeadFallbackActions
+            language={language}
+            message={fallbackMessage || referenceMessage}
+            testIdPrefix="link-crm-fallback"
+          />
+        )}
+        {notConfirmed && !crmFallback && (
           <div className="lead-confirmation-actions">
             <MaxDraftLink
               className="button button-primary"

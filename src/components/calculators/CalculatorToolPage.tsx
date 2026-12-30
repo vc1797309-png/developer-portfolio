@@ -20,6 +20,8 @@ import {
 } from '@/lib/calculator-additional-estimates';
 import { AdditionalCalculatorFields, type AdditionalCalculatorValue } from './AdditionalCalculatorFields';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
+import { LeadFallbackActions } from '@/components/lead-fallback-actions';
+import { trackViewedDemo } from '@/lib/bv-os-tracking';
 import type { CalculatorLeadData, LeadConfirmation, LeadSubmissionResult } from '@/lib/lead-client';
 import './calculators.css';
 
@@ -321,6 +323,20 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
     return lines.join('\n');
   }, [title, copy, estimate, language, isRenovation, isDetailing, property, area, repair, bathroom, remontExtras, vehicle, film, zones, addons, showMaterials, estimateTimeLabel]);
 
+  const adaptationContext = `${language === 'ru' ? 'Смета калькулятора' : 'Calculator estimate'}: ${title} · ${formatMoney(estimate.total, language)} · ${estimate.duration}`;
+  const adaptationParams = new URLSearchParams({
+    calculator_request: configurationSummary.slice(0, 500),
+    calculator_context: adaptationContext,
+    calculator_project: title,
+    calculator_data: JSON.stringify({
+      projectType: slug,
+      modules: configurationSummary.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 20),
+      estimatedPrice: estimate.total,
+      estimatedDays: Number(estimate.duration?.match(/\d+/)?.[0] ?? 0),
+    }),
+  });
+  const adaptationHref = hrefFor(`/?${adaptationParams.toString()}#contact`);
+
   const embedUrl = typeof window === 'undefined'
     ? ''
     : (() => {
@@ -376,7 +392,16 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           estimatedDays: durationValue,
         },
       });
-      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
+      setLeadReceipt(result.receipt ? {
+        ...result.receipt,
+        delivery: result.delivery,
+        crmFallback: result.crmFallback,
+        fallbackMessage: [
+          configurationSummary,
+          `Имя: ${customer.name.trim()}`,
+          `Email: ${customer.email.trim()}`,
+        ].join('\n'),
+      } : null);
       setSubmitState(result.delivery === 'logged' ? 'logged' : 'success');
       antiSpam.startCooldown();
       setCustomer({ name: '', email: '', consent: false });
@@ -591,8 +616,18 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
                   {pdfState === 'sending' ? language === 'ru' ? 'Подготовка…' : 'Preparing…' : copy.pdf}
                 </button>
                 <button type="button" className="calc-button" onClick={copyEstimate} data-testid="button-copy-estimate">
-                  {copy.copyEstimate}
+                {copy.copyEstimate}
                 </button>
+              <a
+                className="calc-button calc-button-primary"
+                href={adaptationHref}
+                onClick={() => {
+                  try { trackViewedDemo(window.sessionStorage, `Калькулятор: ${title}`); } catch { /* Optional tracking. */ }
+                }}
+                data-testid="link-discuss-calculator-estimate"
+              >
+                {language === 'ru' ? 'Обсудить расчёт' : 'Discuss this estimate'}
+              </a>
                 {estimateCopyStatus && <p className={`calc-form-message${estimateCopyStatus === copy.estimateCopyError ? ' error' : ''}`} role={estimateCopyStatus === copy.estimateCopyError ? 'alert' : 'status'} data-testid="status-copy-estimate">{estimateCopyStatus}</p>}
                 {pdfState === 'success' && <p className="calc-form-message success" role="status" data-testid="status-pdf-success">{copy.pdfSuccess}</p>}
                 {pdfState === 'error' && <p className="calc-form-message error" role="alert" data-testid="status-pdf-error">{copy.pdfError}</p>}
@@ -654,7 +689,20 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
               <button className="calc-button calc-button-primary" type="submit" disabled={submitState === 'sending' || antiSpam.cooldownSeconds > 0} aria-busy={submitState === 'sending'} data-testid="button-submit-inquiry">{submitState === 'sending' ? <><LoaderCircle size={15} className="calc-submit-spinner" aria-hidden="true" />{copy.sending}</> : copy.send}</button>
             </div>
             {antiSpam.cooldownSeconds > 0 && <p className="calc-form-message anti-spam-cooldown" role="status" data-testid="status-inquiry-cooldown">{antiSpam.cooldownMessage}</p>}
-            {formError && <p className="calc-form-message error" role="alert" data-testid="status-inquiry-error">{formError}</p>}
+            {formError && (
+              <div className="calc-form-message error" role="alert" data-testid="status-inquiry-error">
+                <p>{formError}</p>
+                <LeadFallbackActions
+                  language={language}
+                  message={[
+                    configurationSummary,
+                    `Имя: ${customer.name.trim()}`,
+                    `Email: ${customer.email.trim()}`,
+                  ].join('\n')}
+                  testIdPrefix="link-calculator-error"
+                />
+              </div>
+            )}
             {submitState === 'success' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.success}</p>}
             {submitState === 'logged' && !leadReceipt && <p className="calc-form-message success" role="status" data-testid="status-inquiry-success">{copy.logged}</p>}
           </form>
@@ -709,7 +757,16 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           <textarea id="calc-embed-code" className="calc-code" readOnly value={embedCode} onFocus={(event) => event.currentTarget.select()} data-testid="text-embed-code" />
           <div className="calc-actions-inline">
             <button type="button" className="calc-button calc-button-primary" onClick={copyEmbed} data-testid="button-copy-embed">{copy.copy}</button>
-            <a className="calc-button" href={hrefFor('/#contact')} data-testid="link-request-adaptation">{copy.requestAdaptation}</a>
+            <a
+              className="calc-button"
+              href={adaptationHref}
+              onClick={() => {
+                try { trackViewedDemo(window.sessionStorage, `Калькулятор: ${title}`); } catch { /* Optional tracking. */ }
+              }}
+              data-testid="link-request-adaptation"
+            >
+              {copy.requestAdaptation}
+            </a>
           </div>
           {copyStatus && <p className="calc-form-message" role="status" data-testid="status-embed-copy">{copyStatus}</p>}
         </section>}
@@ -736,6 +793,8 @@ export function CalculatorToolPage({ language, slug, hrefFor, onInquiry, onDownl
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
           delivery={leadReceipt.delivery}
+          crmFallback={leadReceipt.crmFallback}
+          fallbackMessage={leadReceipt.fallbackMessage}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { ArrowUpRight, LoaderCircle } from 'lucide-react';
+import { ArrowUpRight, LoaderCircle, X } from 'lucide-react';
 import {
   Form,
   FormControl,
@@ -17,14 +17,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { TELEGRAM_ENABLED, createEmailDraftUrl } from '@/lib/contact-links';
 import { portfolioCopy, type Language } from '@/lib/portfolio-copy';
-import MaxDraftLink from '@/components/max-draft-link';
-import DynamicContactLink from '@/components/dynamic-contact-link';
 import { AntiSpamField } from '@/components/anti-spam-field';
 import { LeadConfirmationDialog } from '@/components/lead-confirmation-dialog';
-import { LeadSubmissionError, submitLead, type LeadConfirmation } from '@/lib/lead-client';
+import { LeadSubmissionError, submitLead, type CalculatorLeadData, type LeadConfirmation } from '@/lib/lead-client';
 import { useAntiSpam } from '@/lib/use-anti-spam';
+import { LeadFallbackActions } from '@/components/lead-fallback-actions';
 
 type ContactValues = {
   name: string;
@@ -35,6 +33,13 @@ type ContactValues = {
   privacyConsent: boolean;
 };
 
+type ContactContext = {
+  contextLabel: string;
+  selectedProjectName?: string;
+  sourceSection?: string;
+  calculatorData?: CalculatorLeadData;
+};
+
 export default function ContactForm({ language }: { language: Language }) {
   const copy = portfolioCopy[language].contact.form;
   const policyCopy = portfolioCopy[language].contact.privacyPolicy;
@@ -43,6 +48,7 @@ export default function ContactForm({ language }: { language: Language }) {
   const [submissionErrorMessage, setSubmissionErrorMessage] = useState('');
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false);
   const [leadReceipt, setLeadReceipt] = useState<LeadConfirmation | null>(null);
+  const [contactContext, setContactContext] = useState<ContactContext | null>(null);
   const submissionLock = useRef(false);
   const form = useForm<ContactValues>({
     defaultValues: { name: '', contact: '', preferredMethod: 'max', message: '', botcheck: '', privacyConsent: false },
@@ -55,18 +61,60 @@ export default function ContactForm({ language }: { language: Language }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     const request = url.searchParams.get('calculator_request')?.trim();
-    if (!request) return;
-
-    setValue('message', request.slice(0, 500), { shouldDirty: true, shouldTouch: true });
-    url.searchParams.delete('calculator_request');
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [setValue]);
+    const contextLabel = url.searchParams.get('calculator_context')?.trim();
+    const projectName = url.searchParams.get('calculator_project')?.trim();
+    const rawCalculatorData = url.searchParams.get('calculator_data');
+    let calculatorData: CalculatorLeadData | undefined;
+    if (rawCalculatorData) {
+      try {
+        const parsed = JSON.parse(rawCalculatorData) as Partial<CalculatorLeadData>;
+        if (
+          typeof parsed.projectType === 'string' &&
+          Array.isArray(parsed.modules) &&
+          parsed.modules.every((item) => typeof item === 'string') &&
+          typeof parsed.estimatedPrice === 'number' &&
+          typeof parsed.estimatedDays === 'number'
+        ) {
+          calculatorData = parsed as CalculatorLeadData;
+        }
+      } catch {
+        calculatorData = undefined;
+      }
+    }
+    if (request) {
+      setValue('message', request.slice(0, 500), { shouldDirty: true, shouldTouch: true });
+      setContactContext({
+        contextLabel: contextLabel || (language === 'ru' ? 'Смета калькулятора' : 'Calculator estimate'),
+        selectedProjectName: projectName || undefined,
+        sourceSection: 'Калькулятор',
+        calculatorData,
+      });
+      url.searchParams.delete('calculator_request');
+      url.searchParams.delete('calculator_context');
+      url.searchParams.delete('calculator_project');
+      url.searchParams.delete('calculator_data');
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [language, setValue]);
 
   useEffect(() => {
     const prefillContactForm = (event: Event) => {
-      const message = (event as CustomEvent<{ message?: string }>).detail?.message?.trim();
+      const detail = (event as CustomEvent<{
+        message?: string;
+        contextLabel?: string;
+        selectedProjectName?: string;
+        sourceSection?: string;
+        calculatorData?: CalculatorLeadData;
+      }>).detail;
+      const message = detail?.message?.trim();
       if (!message) return;
       setValue('message', message.slice(0, 500), { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+      setContactContext(detail.contextLabel ? {
+        contextLabel: detail.contextLabel,
+        selectedProjectName: detail.selectedProjectName,
+        sourceSection: detail.sourceSection,
+        calculatorData: detail.calculatorData,
+      } : null);
       window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('[data-testid="input-contact-message"]')?.focus(), 350);
     };
     window.addEventListener('developer-portfolio:contact-prefill', prefillContactForm);
@@ -118,7 +166,7 @@ export default function ContactForm({ language }: { language: Language }) {
       const result = await submitLead({
         source: 'contact-form',
         language,
-        sourceSection: 'Форма обратной связи',
+        sourceSection: contactContext?.sourceSection ?? 'Форма обратной связи',
         name: values.name.trim(),
         email: emailAddress,
         contact: values.contact.trim(),
@@ -127,9 +175,17 @@ export default function ContactForm({ language }: { language: Language }) {
         company_site: antiSpam.getHoneypotValue(),
         botcheck: values.botcheck,
         privacyConsent: values.privacyConsent,
+        selectedProjectName: contactContext?.selectedProjectName,
+        calculatorData: contactContext?.calculatorData,
       });
       form.reset();
-      setLeadReceipt(result.receipt ? { ...result.receipt, delivery: result.delivery } : null);
+      setContactContext(null);
+      setLeadReceipt(result.receipt ? {
+        ...result.receipt,
+        delivery: result.delivery,
+        crmFallback: result.crmFallback,
+        fallbackMessage: messageWithContact,
+      } : null);
       setSubmissionState(result.delivery === 'logged' ? 'logged' : 'success');
       antiSpam.startCooldown();
     } catch (error) {
@@ -167,6 +223,19 @@ export default function ContactForm({ language }: { language: Language }) {
           data-testid="form-contact"
         >
         <AntiSpamField inputRef={antiSpam.honeypotRef} testId="honeypot-contact" />
+        {contactContext && (
+          <div className="contact-context-chip" role="status" data-testid="status-contact-context">
+            <span>{contactContext.contextLabel}</span>
+            <button
+              type="button"
+              onClick={() => setContactContext(null)}
+              aria-label={language === 'ru' ? 'Сбросить выбранный контекст' : 'Clear selected context'}
+              data-testid="button-clear-contact-context"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
         <input
           type="text"
           {...form.register('botcheck')}
@@ -377,51 +446,16 @@ export default function ContactForm({ language }: { language: Language }) {
         {submissionState === 'error' && (
           <div className="contact-form-error" role="alert" data-testid="status-contact-form">
             <p className="contact-form-status is-error">{submissionErrorMessage || copy.error}</p>
-            <div className="contact-form-error-actions">
-              <MaxDraftLink
-                className="button button-primary"
-                message={[
-                  language === 'ru' ? 'Здравствуйте! Не удалось отправить заявку с сайта.' : 'Hello! I could not submit the website form.',
-                  `${copy.nameLabel}: ${form.getValues('name')}`,
-                  `${copy.contactLabel}: ${form.getValues('contact')}`,
-                  form.getValues('message'),
-                ].join('\n')}
-                language={language}
-                testId="link-contact-error-max"
-              >
-                {copy.errorMax} <ArrowUpRight size={14} />
-              </MaxDraftLink>
-              <a
-                className="button button-secondary"
-                href={createEmailDraftUrl(
-                  language === 'ru' ? 'Заявка с сайта developer-omsk.ru' : 'Inquiry from developer-omsk.ru',
-                  [
-                    `${copy.nameLabel}: ${form.getValues('name')}`,
-                    `${copy.contactLabel}: ${form.getValues('contact')}`,
-                    form.getValues('message'),
-                  ].join('\n'),
-                )}
-                data-testid="link-contact-error-email"
-              >
-                {copy.errorEmail} <ArrowUpRight size={14} />
-              </a>
-              <DynamicContactLink
-                className="button button-secondary"
-                channel="whatsapp"
-                message={language === 'ru' ? 'Здравствуйте! Не удалось отправить заявку с сайта.' : 'Hello! I could not submit the website form.'}
-              >
-                {copy.errorWhatsapp} <ArrowUpRight size={14} />
-              </DynamicContactLink>
-              {TELEGRAM_ENABLED ? (
-                <DynamicContactLink className="button button-secondary" channel="telegram">
-                  {copy.errorTelegram} <ArrowUpRight size={14} />
-                </DynamicContactLink>
-              ) : (
-                <button className="button button-secondary" type="button" disabled title={portfolioCopy[language].contact.telegramUnavailable}>
-                  {copy.errorTelegram} <ArrowUpRight size={14} />
-                </button>
-              )}
-            </div>
+            <LeadFallbackActions
+              language={language}
+              message={[
+                language === 'ru' ? 'Здравствуйте! Не удалось отправить заявку с сайта.' : 'Hello! I could not submit the website form.',
+                `${copy.nameLabel}: ${form.getValues('name')}`,
+                `${copy.contactLabel}: ${form.getValues('contact')}`,
+                form.getValues('message'),
+              ].join('\n')}
+              testIdPrefix="link-contact-error"
+            />
           </div>
         )}
         </form>
@@ -453,6 +487,8 @@ export default function ContactForm({ language }: { language: Language }) {
           leadNumber={leadReceipt.leadNumber}
           estimatedResponseTime={leadReceipt.estimatedResponseTime}
           delivery={leadReceipt.delivery}
+          crmFallback={leadReceipt.crmFallback}
+          fallbackMessage={leadReceipt.fallbackMessage}
           open={Boolean(leadReceipt)}
           onOpenChange={(open) => { if (!open) setLeadReceipt(null); }}
         />

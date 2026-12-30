@@ -21,10 +21,12 @@ function respondSuccess(
     ?string $chatId = null,
     ?array $receipt = null,
     ?array $crmReceipt = null,
-    bool $legacyBvOsRequest = false
+    bool $legacyBvOsRequest = false,
+    bool $crmFallback = false,
+    string $telemetrySource = 'contact-form'
 ): never
 {
-    $response = ['success' => true, 'delivery' => $delivery];
+    $response = ['success' => true, 'delivery' => $delivery, 'crmFallback' => $crmFallback];
     if ($receipt !== null) {
         $response['receipt'] = $receipt;
     }
@@ -37,6 +39,7 @@ function respondSuccess(
             'ok' => true,
             'leadNumber' => $legacyReceipt['leadNumber'],
             'estimatedResponseTime' => $legacyReceipt['estimatedResponseTime'],
+            'crmFallback' => $crmFallback,
         ];
     }
     http_response_code(200);
@@ -47,6 +50,17 @@ function respondSuccess(
     } else {
         @ob_flush();
         flush();
+    }
+
+    if ($crmFallback) {
+        $telemetry = [
+            'event' => 'website_lead_crm_delivery_failed',
+            'endpoint' => '/api/integrations/website-lead',
+            'source' => preg_replace('/[^A-Za-z0-9_.-]/', '', $telemetrySource) ?: 'contact-form',
+            'occurredAt' => gmdate(DATE_ATOM),
+        ];
+        bvOsTelemetryProxy($telemetry);
+        bvOsSendTelemetryTelegram($telemetry['event'], $telemetry['endpoint']);
     }
 
     if ($telegramPayload !== null && $botToken !== null && $chatId !== null) {
@@ -108,6 +122,36 @@ function normalizeCalculatorData(mixed $value): ?array
         'estimatedPrice' => (float) $price,
         'estimatedDays' => (int) $days,
     ];
+}
+
+function normalizeViewedDemos(mixed $value): array
+{
+    if (!is_array($value)) {
+        return [];
+    }
+    $names = [];
+    $seen = [];
+    foreach ($value as $item) {
+        if (!is_string($item)) {
+            continue;
+        }
+        $name = trim(preg_replace('/[\r\n\t]+/u', ' ', $item) ?? '');
+        if ($name === '' || textLength($name) > 120) {
+            continue;
+        }
+        $key = function_exists('mb_strtolower')
+            ? mb_strtolower($name, 'UTF-8')
+            : strtolower($name);
+        if (isset($seen[$key])) {
+            continue;
+        }
+        $seen[$key] = true;
+        $names[] = $name;
+        if (count($names) >= 30) {
+            break;
+        }
+    }
+    return $names;
 }
 
 function safePageUrl(string $candidate, string $hostHeader): string
@@ -370,6 +414,7 @@ $message = inputText($input, 'message');
 $sourceSection = preg_replace('/[\r\n\t]+/u', ' ', inputText($input, 'sourceSection')) ?? '';
 $selectedProjectName = preg_replace('/[\r\n\t]+/u', ' ', inputText($input, 'selectedProjectName')) ?? '';
 $calculatorData = normalizeCalculatorData($input['calculatorData'] ?? null);
+$viewedDemos = normalizeViewedDemos($input['viewedDemos'] ?? null);
 $consent = ($input['privacyConsent'] ?? $input['consent'] ?? false) === true;
 $allowedMethods = ['max', 'email', 'telegram', 'whatsapp', 'call'];
 $allowedSources = ['contact-form', 'project-estimator', 'calculator'];
@@ -446,6 +491,7 @@ $crmPayload = bvOsIsConfigured() ? [
     'sourceSection' => $sourceSection !== '' ? $sourceSection : $source,
     'selectedProjectName' => $selectedProjectName,
     'calculatorData' => $calculatorData,
+    'viewedDemos' => $viewedDemos,
     'utm' => $utm,
     'pageUrl' => $pageUrl,
     'website_url' => '',
@@ -474,6 +520,7 @@ try {
 }
 
 $crmReceipt = null;
+$crmFallback = false;
 if ($crmPayload !== null) {
     $crmResult = bvOsProxy('POST', $crmPayload);
     if (
@@ -483,12 +530,13 @@ if ($crmPayload !== null) {
         trim((string) ($crmResult['estimatedResponseTime'] ?? '')) !== ''
     ) {
         $crmReceipt = [
-            'leadNumber' => $crmResult['leadNumber'],
+            'leadNumber' => ltrim(trim((string) $crmResult['leadNumber']), '#'),
             'estimatedResponseTime' => trim((string) $crmResult['estimatedResponseTime']),
         ];
     } elseif ($crmResult !== null) {
         error_log('[developer-portfolio] BV OS returned an invalid lead receipt; primary delivery is unaffected.');
     }
+    $crmFallback = $crmReceipt === null;
 }
 
 if (!$emailSent && $smtpConfigured && $crmReceipt === null) {
@@ -511,5 +559,7 @@ respondSuccess(
     $telegramPayload !== null ? $chatId : null,
     $receipt,
     $crmReceipt,
-    $legacyBvOsRequest
+    $legacyBvOsRequest,
+    $crmFallback,
+    $source
 );
